@@ -76,7 +76,7 @@ public class NanoHTTPD
 		header.setProperty("Pragma", "no-cache");
 		header.setProperty("Expires", "0");
 
-		return serveFile( uri, header, myRootDir, true );
+		return serveFile( uri, header, myRootDir, false );
 	}
 
 	/**
@@ -877,14 +877,24 @@ public class NanoHTTPD
 		if ( res == null )
 		{
 			// Remove URL arguments
-			uri = uri.trim().replace( File.separatorChar, '/' );
+			uri = uri.trim().replace( '\\\\', '/' ).replace( File.separatorChar, '/' );
 			if ( uri.indexOf( '?' ) >= 0 )
 				uri = uri.substring(0, uri.indexOf( '?' ));
 
-			// Prohibit getting out of current directory
-			if ( uri.startsWith( ".." ) || uri.endsWith( ".." ) || uri.indexOf( "../" ) >= 0 )
+			// Reject traversal segments after URL decoding, including Windows separators.
+			boolean invalidPath = uri.indexOf( '\\0' ) >= 0;
+			String[] pathSegments = uri.split( "/" );
+			for ( String segment : pathSegments )
+			{
+				if ( "..".equals( segment ) )
+				{
+					invalidPath = true;
+					break;
+				}
+			}
+			if ( invalidPath )
 				res = new Response( HTTP_FORBIDDEN, MIME_PLAINTEXT,
-						"FORBIDDEN: Won't serve ../ for security reasons." );
+						"FORBIDDEN: Invalid path." );
 		}
 
 		AndroidFile f = new AndroidFile( homeDir, uri );
