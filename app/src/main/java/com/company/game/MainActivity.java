@@ -48,6 +48,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
 
         mwebView = (UtilsAwv) findViewById(R.id.myWebView);
         mwebView.setListener(this, this);
+        mwebView.addPermittedHostname("127.0.0.1");
         mwebView.setMixedContentAllowed(false);
         manager = new UtilsManager(this);
         manager.init();
