@@ -18,7 +18,7 @@
 - R8 ve resource shrinking ayarlarının gerçek Android release build yapılandırmasında değerlendirilmesi. WebView JavaScript bridge için keep kuralı mevcut; Gradle build dosyaları depoda bulunmadığından minify ayarı doğrulanamıyor.
 - Android 15/16 dahil farklı Android sürümlerinde edge-to-edge davranışının cihaz/emülatör testi.
 - Oyun için otomatik testler: stack çarpışma/kesme geometrisi, sıfır ve yüksek skor, hızlı ardışık dokunma, arka plana alma/geri dönme ve yön değişimi.
-- NanoHTTPD için istek boyutu/başlık sınırları, path traversal ve hata durumlarının güvenlik testi.
+- NanoHTTPD için istek boyutu/başlık sınırları ve hata durumlarının güvenlik testi.
 - WebView JavaScript bridge iframe'lerde de görünür. Güvenilmeyen frame içeriği eklenmesi halinde bridge erişimini sınırlandıran origin kontrollü bir mimari değerlendirilmelidir.
 - AdMob/UMP canlı davranışı, test reklam cihazı, EEA/UK izin akışı ve gizlilik seçeneklerinin gerçek cihazlarda doğrulanması.
 
