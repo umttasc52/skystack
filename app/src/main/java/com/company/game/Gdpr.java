@@ -1,8 +1,7 @@
 package com.company.game;
 
 import android.app.Activity;
-import android.content.SharedPreferences;
-import androidx.preference.PreferenceManager;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 
@@ -14,93 +13,67 @@ import com.google.android.ump.FormError;
 import com.google.android.ump.UserMessagingPlatform;
 
 public class Gdpr {
-    private String TAG = "Gradle";
-    private Boolean under_age = false;
+    private static final String TAG = "Gdpr";
+    private boolean underAge = false;
     private ConsentInformation consentInformation;
-    private ConsentForm consentForm;
     private Activity activity;
 
-
-    public void make(Activity activity){
-        if(!activity.getResources().getBoolean(R.bool.enable_gdpr)){
+    public void make(Activity activity) {
+        if (!activity.getResources().getBoolean(R.bool.enable_gdpr)) {
             return;
         }
-        // Here is GDPR  :
-        //================
+
         this.activity = activity;
+        underAge = activity.getResources().getBoolean(R.bool.under_age);
 
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this.activity);
-
-        if (sharedPreferences.getBoolean("already_viewed_gdpr", false)){
-            return;
-        }
-
-        under_age = activity.getResources().getBoolean(R.bool.under_age);
-
-        this.activity.setContentView(R.layout.activity_main);
-        // Set tag for underage of consent. false means users are not underage.
-        ConsentRequestParameters params = new ConsentRequestParameters
-                .Builder()
-                .setTagForUnderAgeOfConsent(under_age)
+        ConsentRequestParameters params = new ConsentRequestParameters.Builder()
+                .setTagForUnderAgeOfConsent(underAge)
                 .build();
 
         consentInformation = UserMessagingPlatform.getConsentInformation(activity);
         consentInformation.requestConsentInfoUpdate(
                 activity,
                 params,
-                new ConsentInformation.OnConsentInfoUpdateSuccessListener() {
-                    @Override
-                    public void onConsentInfoUpdateSuccess() {
-                        // The consent information state was updated.
-                        // You are now ready to check if a form is available.
-                        if (consentInformation.isConsentFormAvailable()) {
-                            loadForm();
-                        }
+                () -> {
+                    if (this.activity == null || this.activity.isFinishing()) return;
+                    if (consentInformation.isConsentFormAvailable()) {
+                        loadForm();
                     }
                 },
-                new ConsentInformation.OnConsentInfoUpdateFailureListener() {
-                    @Override
-                    public void onConsentInfoUpdateFailure(FormError formError) {
-                        // Handle the error.
-                    }
-                });
-
-    }
-
-    public void loadForm() {
-        UserMessagingPlatform.loadConsentForm(
-                activity,
-                new UserMessagingPlatform.OnConsentFormLoadSuccessListener() {
-                    @Override
-                    public void onConsentFormLoadSuccess(ConsentForm consentForm) {
-                        Gdpr.this.consentForm = consentForm;
-                        if(consentInformation.getConsentStatus() == ConsentInformation.ConsentStatus.REQUIRED) {
-                            consentForm.show(
-                                    activity,
-                                    new ConsentForm.OnConsentFormDismissedListener() {
-                                        @Override
-                                        public void onConsentFormDismissed(@Nullable FormError formError) {
-                                            // Handle dismissal by reloading form.
-                                            loadForm();
-                                        }
-                                    });
-
-                            SharedPreferences.Editor sharedPreferencesEditor =
-                                    PreferenceManager.getDefaultSharedPreferences(activity).edit();
-                            sharedPreferencesEditor.putBoolean("already_viewed_gdpr", true);
-                            sharedPreferencesEditor.apply();
-
-                        }
-
-                    }
-                },
-                new UserMessagingPlatform.OnConsentFormLoadFailureListener() {
-                    @Override
-                    public void onConsentFormLoadFailure(FormError formError) {
-                        // Handle the error
-                    }
-                }
+                formError -> Log.w(TAG, "Consent information update failed: " + formError.getMessage())
         );
     }
 
+    private void loadForm() {
+        UserMessagingPlatform.loadConsentForm(
+                activity,
+                form -> {
+                    if (activity == null || activity.isFinishing()) return;
+                    if (consentInformation.getConsentStatus() == ConsentInformation.ConsentStatus.REQUIRED) {
+                        form.show(activity, this::onFormDismissed);
+                    }
+                },
+                error -> Log.w(TAG, "Consent form load failed: " + error.getMessage())
+        );
+    }
+
+    private void onFormDismissed(@Nullable FormError error) {
+        if (error != null) {
+            Log.w(TAG, "Consent form dismissed with error: " + error.getMessage());
+        }
+        // Do not reload automatically: the UMP SDK retains the user's consent state.
+    }
+
+    public void showPrivacyOptionsForm() {
+        if (activity == null || activity.isFinishing() || consentInformation == null) return;
+        UserMessagingPlatform.showPrivacyOptionsForm(activity, error -> {
+            if (error != null) {
+                Log.w(TAG, "Privacy options form failed: " + error.getMessage());
+            }
+        });
+    }
+
+    public void onDestroy() {
+        activity = null;
+    }
 }
