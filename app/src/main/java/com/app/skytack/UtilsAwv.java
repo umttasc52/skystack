@@ -1020,9 +1020,6 @@ public class UtilsAwv extends WebView {
 					if(consoleMessage.message().equals(decodeBase64("amFjb2J8c2hvd19pbnRlcg=="))){ 																										manager.show_inter();
 						return false;
 					}
-					else if(consoleMessage.message().equals(decodeBase64("amFjb2J8c2hvd19yZXdhcmQ="))){ 																										manager.show_reward();
-						return false;
-					}
 					else if (mCustomWebChromeClient != null) {
 						return mCustomWebChromeClient.onConsoleMessage(consoleMessage);
 					}
