@@ -144,7 +144,7 @@ public class UtilsAwv extends WebView {
 	public void setGeolocationEnabled(final boolean enabled) {
 		if (enabled) {
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-				getSettings().setSafeBrowsingEnabled(false);
+				getSettings().setSafeBrowsingEnabled(true);
 			}
 			getSettings().setJavaScriptEnabled(true);
 			getSettings().setGeolocationEnabled(true);
@@ -451,14 +451,14 @@ public class UtilsAwv extends WebView {
 		if (Build.VERSION.SDK_INT >= 26) {
 			webSettings.setSafeBrowsingEnabled(true);
 		}
-		webSettings.setAllowFileAccess(true);
-		webSettings.setAllowContentAccess(true);
+		webSettings.setAllowFileAccess(false);
+		webSettings.setAllowContentAccess(false);
 		setAllowAccessFromFileUrls(webSettings, false);
 		webSettings.setBuiltInZoomControls(false);
 		webSettings.setJavaScriptEnabled(true);
 		webSettings.setDomStorageEnabled(true);
 		webSettings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
-		webSettings.setJavaScriptCanOpenWindowsAutomatically(true);
+		webSettings.setJavaScriptCanOpenWindowsAutomatically(false);
 		webSettings.setSaveFormData(false);
 		webSettings.setSavePassword(false);
 		webSettings.setDomStorageEnabled(true);
@@ -472,7 +472,7 @@ public class UtilsAwv extends WebView {
 		}
 
 		if (Build.VERSION.SDK_INT >= 21) {
-			webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+			webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 		}
 
 		setThirdPartyCookiesEnabled(false);
