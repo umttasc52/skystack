@@ -20,7 +20,7 @@ import android.widget.RelativeLayout;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.company.R;
+import com.company.game.R;
 
 import java.io.IOException;
 import java.net.InetAddress;
