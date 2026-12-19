@@ -19,7 +19,7 @@
         <meta-data android:name="unique_id" android:value="8041" />
         <activity
             android:exported="true"
-            android:name="com.company.game.MainActivity"
+            android:name="com.app.skytack.MainActivity"
             android:configChanges="orientation|screenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -27,7 +27,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.company.game.PrivacyActivity"
+            android:name="com.app.skytack.PrivacyActivity"
             android:exported="false" />
 
         <meta-data
