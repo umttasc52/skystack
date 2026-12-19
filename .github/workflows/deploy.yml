@@ -1,28 +1,41 @@
-name: Gainway FTP deployment test
+name: Gainway admin_panel deployment
 
 on:
   push:
     branches:
       - main
     paths:
-      - "server-test/**"
+      - "admin_panel/**"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
+concurrency:
+  group: gainway-admin-panel-deploy
+  cancel-in-progress: true
+
 jobs:
-  ftp-test:
-    name: Upload test file to hosting
+  deploy:
+    name: Deploy Laravel source to hosting
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Upload test file via FTP
+      - name: Upload admin_panel
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
-          local-dir: ./server-test/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}admin_panel/
+          local-dir: ./admin_panel/
+          exclude: |
+            **/.env
+            **/.env.*
+            **/vendor/**
+            **/node_modules/**
+            **/.git*
+            **/public/error_log
+            **/public/check.php
+            **/storage/logs/**
           dangerous-clean-slate: false
