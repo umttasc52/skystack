@@ -1154,6 +1154,8 @@ public class UtilsAwv extends WebView {
 		}
 
 		final Uri parsedUrl = Uri.parse(url);
+		final String scheme = parsedUrl.getScheme();
+		if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) return false;
 
 		// get the hostname of the URL that is to be checked
 		final String actualHost = parsedUrl.getHost();
