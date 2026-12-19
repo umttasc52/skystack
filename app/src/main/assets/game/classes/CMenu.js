@@ -8,6 +8,8 @@ function CMenu() {
     var _oFBg;
     var _oButPlay;
     var _oButShare;
+    var _oButMoreGames;
+    var _oButPrivacy;
     var _oFade;
     var _oAudioToggle;
     var _oContainerReset;
@@ -68,6 +70,9 @@ function CMenu() {
         };
 		_oButShare = new CGfxButton(_pStartPosShare.x, _pStartPosShare.y, oSprite, s_oStage);
         _oButShare.addEventListener(ON_MOUSE_UP, this._onButShareRelease, this);
+        var iFooterY = CANVAS_HEIGHT - 62;
+        _oButMoreGames = this._createFooterButton(CANVAS_WIDTH * 0.29, iFooterY, "More Games", "#245b86", this._onButMoreGamesRelease);
+        _oButPrivacy = this._createFooterButton(CANVAS_WIDTH * 0.71, iFooterY, "Privacy", "#34495e", this._onButPrivacyRelease);
 		
 		
 
@@ -139,6 +144,20 @@ function CMenu() {
         });
 
         this.refreshButtonPos(s_iOffsetX, s_iOffsetY);
+    };
+
+    this._createFooterButton = function(iX, iY, sLabel, sColor, fCallback) {
+        var oButton = new createjs.Container();
+        oButton.x = iX; oButton.y = iY;
+        var oBackground = new createjs.Shape();
+        oBackground.graphics.beginFill(sColor).drawRoundRect(-82, -23, 164, 46, 10);
+        oButton.addChild(oBackground);
+        var oLabel = new createjs.Text(sLabel, "bold 20px Arial", "#ffffff");
+        oLabel.textAlign = "center"; oLabel.textBaseline = "middle";
+        oButton.addChild(oLabel); oButton.cursor = "pointer";
+        oButton.addEventListener(ON_MOUSE_UP, fCallback, this);
+        s_oStage.addChild(oButton);
+        return oButton;
     };
 
     this.refreshButtonPos = function(iNewX, iNewY) {
