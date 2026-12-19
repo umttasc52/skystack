@@ -169,10 +169,12 @@ public class UtilsManager extends UtilsAdmob {
         });
     }
 
+    @Override
     public void on_destroy() {
         if (splashTimer != null) {
             splashTimer.cancel();
             splashTimer = null;
         }
+        super.on_destroy();
     }
 }
