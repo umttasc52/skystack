@@ -63,3 +63,21 @@
 - AdMob/UMP canlı davranışı, test reklam cihazı, EEA/UK izin akışı, gizlilik seçenekleri ve reklam yükleme retry senaryoları gerçek cihazlarda doğrulanmalıdır.
 
 **Denetim sonucu:** Kaynakta en az bir CI'ı doğrudan kıran hata ve birkaç çalışma zamanı/sağlamlık sorunu bulundu. Önce CI regex'i, ses callback'i, interstitial retry ve WebView restore akışı düzeltilmeli. Bu denetimde kaynak dosyalar değiştirilmedi; yalnızca bu rapor eklendi.
+
+
+## 19.12.2026 — Denetim bulguları için düzeltmeler
+
+Düzeltmeler `fix/source-audit-issues` dalına uygulandı; inceleme PR'ı: https://github.com/umttasc52/skystack/pull/1
+
+- CI HTML `src/href` eşleştirme döngüsü düzeltildi.
+- Howler `onload` parametresi gerçek callback fonksiyonu olacak şekilde düzeltildi.
+- Activity yeniden oluşturulduğunda WebView'in eski rastgele localhost portunu restore etmesi engellendi; yeni yerel sunucu URL'si tekrar yükleniyor.
+- İnternet kontrolü, doğrulanmış aktif ağ yetenekleri üzerinden yapılıyor.
+- Interstitial yükleme ve gösterim hatalarına gecikmeli exponential backoff retry eklendi; reklam izni kaldırıldığında ve Activity kapanırken retry iptal ediliyor.
+- WebView dosya seçici başlatılamazsa bekleyen callback'ler null ile tamamlanıp temizleniyor.
+- Pause panelindeki eksik `but_continue` sprite bağımlılığı kaldırıldı; container referansı ve unload akışı düzeltildi.
+- Help paneli eksik `CArrow`, `CBall`, `help_touch`, `help_mouse` ve `but_continue` varlıklarına ihtiyaç duymayacak şekilde yeniden yazıldı.
+- Credits panelindeki bulunmayan `logo_ctl` sprite bağımlılığı kaldırıldı ve gizli içerik temizliği düzeltildi.
+- Tanımsız `CHelp` ve `CCongratulations` sınıf referansları mevcut `CHelpPanel` ve `CWinPanel` sınıflarına yönlendirildi.
+
+**Doğrulama sınırı:** PR açıldı ve GitHub Actions statik doğrulaması tetiklendi. Bu workflow APK derlemesi yapmadığı için Android derlemesi, reklam SDK çalışma zamanı davranışı ve gerçek cihaz testi henüz doğrulanmış değildir. Hatasızlık garantisi verilmez; CI ve cihaz testleri tamamlanmadan release alınmamalıdır.
