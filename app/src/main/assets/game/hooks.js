@@ -123,9 +123,6 @@ var gradle = { log: function(val){val && console.log( gradle.isMobile && (typeof
 			//this.triggerEvent(document.getElementById('game'), 'click');
 		}
 		switch(ev){
-            case 'btn_more':
-                gradle.event_ext('show_more');
-                break;
             case 'btn_privacy':
                 gradle.event_ext('show_privacy');
                 break;
