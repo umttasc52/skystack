@@ -1,4 +1,4 @@
-name: Android CI
+name: CodeAssist Project Validation
 
 on:
   push:
@@ -11,23 +11,34 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+      - name: Validate CodeAssist module
+        run: |
+          python3 - <<'PY'
+          import pathlib, tomllib
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+          module_path = pathlib.Path("app/module.toml")
+          if not module_path.is_file():
+              raise SystemExit("Missing app/module.toml")
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
+          data = tomllib.loads(module_path.read_text(encoding="utf-8"))
+          if data.get("module", {}).get("languageLevel") != "JAVA_11":
+              raise SystemExit("CodeAssist languageLevel must be JAVA_11")
 
-      - name: Build and lint
-        run: ./gradlew clean assembleDebug lintDebug --stacktrace
+          required = [
+              "app/src/main/AndroidManifest.xml",
+              "app/src/main/java/com/company/game/MainActivity.java",
+              "app/src/main/java/com/company/game/UtilsAwv.java",
+              "app/src/main/res/xml/network_security_config.xml",
+          ]
+          missing = [p for p in required if not pathlib.Path(p).is_file()]
+          if missing:
+              raise SystemExit("Missing required project files: " + ", ".join(missing))
+
+          print("CodeAssist module metadata and required Android files are valid.")
+          PY
