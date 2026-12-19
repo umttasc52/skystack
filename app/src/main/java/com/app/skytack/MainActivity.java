@@ -128,7 +128,8 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
                     && capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
                     && capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
         }
-        return isConnectionAvailable();
+        android.net.NetworkInfo info = cm.getActiveNetworkInfo();
+        return info != null && info.isConnected();
     }
     int localPort = 0;
     private boolean startAndroidWebServer() {
