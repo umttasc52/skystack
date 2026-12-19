@@ -13,10 +13,10 @@ Bu inceleme kaynak kodu üzerinden yapıldı. Android SDK ile gerçek APK derlem
 
 ## Açık bulgular
 
-### P1 — “More Games” yanlış hedefe gidiyor
+### P1 — “More Games” hedef adresi eksik
 **Dosya:** `app/src/main/java/com/app/skytack/UtilsManager.java`, `more_games()`
 
-Aksiyon mevcut uygulamanın kendi Play Store sayfasını açıyor. Geliştiricinin uygulama kataloğu veya doğru “More Games” sayfası kullanılmalı. Doğru Play Store geliştirici/katalog URL'si verilmeden hedef değiştirilmemeli.
+Yanlış biçimde mevcut uygulamanın kendi mağaza sayfasına yönlendirme kaldırıldı. Geliştirici kataloğunun gerçek Play Store URL'si kodda olmadığı için özellik şimdilik kullanıcıya kullanılamadığını bildiriyor. Doğru katalog URL'si sağlanınca etkinleştirilebilir.
 
 ### P1 — Uygulamaya özel gizlilik ve mağaza beyanı doğrulaması gerekli
 **Dosyalar:** `PrivacyActivity.java`, `strings.xml`, UMP ve AdMob yapılandırması
@@ -33,8 +33,8 @@ Kaynaklarda üretim reklam kimlikleri ve `is_testing=false` ayarı bulunuyor. UM
 
 Uygulama eski fullscreen/translucent sistem pencere bayraklarını kullanıyor. Target SDK 36 ile Android 15 ve 16 cihazlarında oyun alanı, çentik, gesture navigation ve banner'ın çakışmadığı doğrulanmalı. Bu bir kaynak derleme hatası olarak değerlendirilmemeli; cihaz uyumluluk testidir.
 
-### P2 — “Rate” ve “More Games” dış uygulama yönlendirmeleri
-Play Store yüklü değilken rate yönlendirmesi web adresine düşüyor; “More Games” hatası yalnızca loglanıyor. Play Store bulunmayan cihazda ve uygun olmayan link durumunda kullanıcıya anlamlı geri bildirim verilip verilmediği test edilmeli.
+### P2 — Dış uygulama yönlendirmeleri
+Rate yönlendirmesinde Play Store ve web fallback'i bulunuyor; ikisi de açılamazsa kullanıcıya hata mesajı gösteriliyor. Share hedefi bulunmadığında da geri bildirim veriliyor. Bu akışlar cihazda doğrulanmalı.
 
 ### P2 — Yerel sunucu ve WebView yaşam döngüsü
 **Dosyalar:** `MainActivity.java`, `NanoHTTPD.java`, `UtilsAwv.java`
@@ -44,7 +44,7 @@ Oyun içeriği loopback arayüzündeki dinamik porttan servis ediliyor. Başlatm
 ### P2 — Kaynak aksiyon sözleşmesi
 **Dosyalar:** `hooks.js`, `UtilsAwv.java`, `UtilsManager.java`
 
-JavaScript `jacob.do_event()` ile native `UtilsManager.action()` arasında aksiyon adlarının eşleşmesi gerekiyor. Paylaş, gizlilik, gizlilik seçenekleri, reklam, toast, çıkış ve geri dönüş aksiyonları manuel/otomatik senaryolarla kontrol edilmeli. Bilinmeyen aksiyonların hata cevabı vermesi ve bozuk parametrelerin uygulamayı çökertmemesi ayrıca doğrulanmalı.
+JavaScript `jacob.do_event()` ile native `UtilsManager.action()` arasında aksiyon adlarının eşleşmesi gerekiyor. Native tarafta bilinmeyen aksiyonlar artık `error`, eksik toast parametresi ve hazır olmayan gizlilik formu da `error` döndürüyor. Share/rate başarısızlıklarında kullanıcı geri bildirimi eklendi. Aksiyonlar cihazda regresyon testine alınmalı.
 
 ## Otomatik CI kontrolleri
 
@@ -96,7 +96,7 @@ Aşağıdakiler mevcut kaynakta uygulanmış göründüğü için açık sorun l
 
 ## Yayın öncesi bekleyen işler
 
-- Doğru “More Games” Play Store geliştirici/katalog URL'sini sağla.
+- Doğru “More Games” Play Store geliştirici/katalog URL'sini sağla; sağlanana kadar özellik güvenli biçimde devre dışı.
 - Gizlilik sayfası, iletişim e-postası ve Data safety beyanını gerçek veri işleme davranışına göre doğrula.
 - Play Console'daki mevcut sürüme göre `versionCode` değerini artır.
 - Android derlemesini CodeAssist/uygun Android build ortamında çalıştır; Debug ve Release APK'yı kurup test et.
