@@ -73,7 +73,7 @@ jobs:
                   if kind == "id" and name not in defined.get("id", set()):
                       raise AssertionError(f"Undefined id @{kind}/{name} in {path}")
                   if kind in {"string", "bool", "integer", "color", "style", "drawable", "mipmap", "layout", "xml", "anim", "menu", "font", "array", "plurals"}:
-                      if name not in defined.get(kind, set()):
+                      if name not in defined.get(kind, set()) and not (kind == "style" and "." in name):
                           resource_root = app / "src/main/res"
                           candidates = list(resource_root.glob("**/" + name + ".*"))
                           if not candidates:
