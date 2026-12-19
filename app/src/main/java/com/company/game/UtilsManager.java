@@ -49,6 +49,9 @@ public class UtilsManager extends UtilsAdmob {
                 Intent myIntent = new Intent(activity, PrivacyActivity.class);
                 activity.startActivity(myIntent);
                 break;
+            case "show_privacy_options":
+                if (activity.gdpr != null) activity.gdpr.showPrivacyOptionsForm();
+                break;
             case "go_back":
                 go_back();
                 break;
