@@ -66,6 +66,7 @@ public class Gdpr {
     }
 
     public boolean canRequestAds() {
+        if (activity == null) return false;
         return !activity.getResources().getBoolean(R.bool.enable_gdpr)
                 || (consentInformation != null && consentInformation.canRequestAds());
     }
