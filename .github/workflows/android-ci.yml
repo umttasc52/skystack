@@ -1,4 +1,4 @@
-name: CodeAssist Project Validation
+name: SkyStack Static Validation
 
 on:
   push:
@@ -11,34 +11,95 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  android-project-static-checks:
+    name: Android project and resource checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate CodeAssist module
+      - name: Validate module, packages, XML and resource references
         run: |
           python3 - <<'PY'
-          import pathlib, tomllib
+          import pathlib
+          import re
+          import tomllib
+          import xml.etree.ElementTree as ET
 
-          module_path = pathlib.Path("app/module.toml")
-          if not module_path.is_file():
-              raise SystemExit("Missing app/module.toml")
+          root = pathlib.Path(".")
+          app = root / "app"
+          module_path = app / "module.toml"
+          assert module_path.is_file(), "app/module.toml is missing"
+          module = tomllib.loads(module_path.read_text(encoding="utf-8"))
+          android = module.get("android", {})
+          assert android.get("namespace") == "com.app.skytack", "Incorrect Android namespace"
+          assert android.get("applicationId") == "com.app.skytack", "Incorrect applicationId"
+          assert android.get("minSdk") == 23, "Unexpected minSdk"
+          assert android.get("compileSdk", 0) >= 35, "compileSdk must be at least 35"
+          assert android.get("targetSdk", 0) >= 35, "targetSdk must be at least 35"
 
-          data = tomllib.loads(module_path.read_text(encoding="utf-8"))
-          if data.get("module", {}).get("languageLevel") != "JAVA_11":
-              raise SystemExit("CodeAssist languageLevel must be JAVA_11")
+          java_root = app / "src/main/java/com/app/skytack"
+          java_files = sorted(java_root.glob("*.java"))
+          assert java_files, "No Java source files found in the namespace directory"
+          for path in java_files:
+              source = path.read_text(encoding="utf-8")
+              assert re.search(r"(?m)^package com\\.app\\.skytack;", source), f"Wrong package declaration: {path}"
+              assert "com.company.game" not in source, f"Stale package reference: {path}"
 
-          required = [
-              "app/src/main/AndroidManifest.xml",
-              "app/src/main/java/com/app/skytack/MainActivity.java",
-              "app/src/main/java/com/app/skytack/UtilsAwv.java",
-              "app/src/main/res/xml/network_security_config.xml",
-          ]
-          missing = [p for p in required if not pathlib.Path(p).is_file()]
-          if missing:
-              raise SystemExit("Missing required project files: " + ", ".join(missing))
+          manifest_path = app / "src/main/AndroidManifest.xml"
+          manifest = ET.parse(manifest_path).getroot()
+          android_ns = "{http://schemas.android.com/apk/res/android}"
+          for activity in manifest.findall("./application/activity"):
+              name = activity.get(android_ns + "name", "")
+              if name.startswith("com.app.skytack."):
+                  cls = name.rsplit(".", 1)[-1]
+                  assert (java_root / f"{cls}.java").is_file(), f"Manifest activity source missing: {name}"
 
-          print("CodeAssist module metadata and required Android files are valid.")
+          xml_files = list((app / "src/main").rglob("*.xml"))
+          defined = {}
+          for path in xml_files:
+              tree = ET.parse(path)
+              for node in tree.iter():
+                  name = node.attrib.get("name")
+                  if name and path.parent.name == "values":
+                      defined.setdefault(path.parent.parent.name, set()).add(name)
+                  rid = node.attrib.get(android_ns + "id", "")
+                  if rid.startswith("@+id/"):
+                      defined.setdefault("id", set()).add(rid.split("/", 1)[1])
+
+          for path in xml_files:
+              content = path.read_text(encoding="utf-8")
+              for kind, name in re.findall(r"@(?!(?:android):)(?:\\+)?([a-zA-Z_][\\w]*)/([a-zA-Z_][\\w]*)", content):
+                  if kind == "id" and name not in defined.get("id", set()):
+                      raise AssertionError(f"Undefined id @{kind}/{name} in {path}")
+                  if kind in {"string", "bool", "integer", "color", "style", "drawable", "mipmap", "layout", "xml", "anim", "menu", "font", "array", "plurals"}:
+                      if name not in defined.get(kind, set()):
+                          resource_dir = app / "src/main/res" / kind
+                          candidates = list(resource_dir.glob(name + ".*")) if resource_dir.exists() else []
+                          if not candidates:
+                              raise AssertionError(f"Undefined resource @{kind}/{name} in {path}")
+
+          html = app / "src/main/assets/game/index.html"
+          html_text = html.read_text(encoding="utf-8")
+          for attr, target in re.findall(r"(?:src|href)=[\\\\"']([^\\\\"']+)[\\\\"']", html_text, re.I):
+              if target.startswith(("http://", "https://", "data:", "#", "javascript:")):
+                  continue
+              resolved = (html.parent / target.split("?", 1)[0]).resolve()
+              assert resolved.is_file(), f"Missing HTML asset: {target}"
+
+          for required in [
+              app / "src/main/res/xml/network_security_config.xml",
+              app / "src/main/res/layout/activity_main.xml",
+              app / "src/main/res/layout/privacy_policy.xml",
+              app / "src/main/assets/game/hooks.js",
+          ]:
+              assert required.is_file(), f"Required file missing: {required}"
+
+          print(f"PASS: module, {len(java_files)} Java packages, manifest activities, {len(xml_files)} XML files, resources and HTML entry assets")
           PY
+
+      - name: Check JavaScript syntax
+        run: |
+          find app/src/main/assets/game -type f -name '*.js' -print0 | while IFS= read -r -d '' file; do
+            node --check "$file"
+          done
