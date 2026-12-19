@@ -61,7 +61,7 @@ public class UtilsManager extends UtilsAdmob {
                 return "ok";
             case "show_more":
                 more_games();
-                return "unavailable";
+                return "ok";
             case "show_rate":
                 rate();
                 return "ok";
@@ -122,10 +122,14 @@ public class UtilsManager extends UtilsAdmob {
     }
 
     private void more_games() {
-        // Do not redirect users to this app's own listing. The developer catalog URL
-        // must be configured by the app owner before this action can be enabled.
-        showToast("More games are not available yet.", activity);
-        Log.i("SkyStack", "More Games link is not configured.");
+        Uri catalogUri = Uri.parse("https://play.google.com/store/search?q=pub%3AMobilprof&c=apps");
+        Intent intent = new Intent(Intent.ACTION_VIEW, catalogUri);
+        try {
+            activity.startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            showToast("More games are unavailable on this device.", activity);
+            Log.w("SkyStack", "Unable to open the developer games catalog.", e);
+        }
     }
 
     private void exit_game() {
