@@ -38,7 +38,7 @@ var gradle = { log: function(val){val && console.log( gradle.isMobile && (typeof
 			gradle.checkInterval() && gradle.showInter();
 			break;
 		
-		case 'grame_over': //btn home on the dialog game over
+		case 'game_over': //btn home on the dialog game over
 			//gradle.showInter();
 			break;
 			
