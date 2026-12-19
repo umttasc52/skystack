@@ -136,6 +136,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     }
 
     public void checkConnection(Bundle savedInstanceState){
+        if (localPort <= 0) startAndroidWebServer();
         boolean needConnection = getResources().getBoolean(R.bool.need_connection);
         boolean isConnected;
 
@@ -158,7 +159,8 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     @SuppressWarnings( "deprecation" )
     public boolean isConnectionAvailable(){
         ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-        return ( cm.getActiveNetworkInfo() != null && cm.getActiveNetworkInfo().isConnectedOrConnecting() );
+        return cm != null && cm.getActiveNetworkInfo() != null
+                && cm.getActiveNetworkInfo().isConnectedOrConnecting();
     }
 
     public boolean isInternetAvailable() {
