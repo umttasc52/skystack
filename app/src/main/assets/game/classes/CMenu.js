@@ -7,7 +7,6 @@ function CMenu() {
     var _oBg;
     var _oFBg;
     var _oButPlay;
-    var _oButShare;
     var _oButPrivacy;
     var _oFade;
     var _oAudioToggle;
@@ -62,13 +61,6 @@ function CMenu() {
 
         _oButPlay.pulseAnimation();
 		
-		var oSprite = s_oSpriteLibrary.getSprite('but_share');
-        var _pStartPosShare = {
-            x: _pStartPosPlay.x ,
-            y: _pStartPosPlay.y + 230
-        };
-		_oButShare = new CGfxButton(_pStartPosShare.x, _pStartPosShare.y, oSprite, s_oStage);
-        _oButShare.addEventListener(ON_MOUSE_UP, this._onButShareRelease, this);
         _oButPrivacy = new createjs.Text("Privacy Policy", "18px Arial", "#ffffff");
         _oButPrivacy.textAlign = "center";
         _oButPrivacy.textBaseline = "middle";
@@ -167,7 +159,6 @@ function CMenu() {
     this.unload = function() {
         _oButPlay.unload();
         _oButPlay = null;
-        if (_oButShare) { _oButShare.unload(); _oButShare = null; }
         if (_oButPrivacy) { s_oStage.removeChild(_oButPrivacy); _oButPrivacy = null; }
 
 
@@ -205,10 +196,6 @@ function CMenu() {
         this.fadeAnim();
 
     };
-	
-	this._onButShareRelease = function() {
-		gradle.event('btn_share');
-	};
 	
 	this._onButLeaderRelease = function() {
 		gradle.event('btn_profile');
