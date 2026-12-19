@@ -1,81 +1,67 @@
-# SkyStack — Güncel Geliştirme ve Test Takip Notları
+# SkyStack — Güncel Geliştirme ve Test Notları
 
 **Depo:** `umttasc52/gainway`  
 **Dal:** `main`  
 **Güncelleme:** 19.12.2026  
 **Paket:** `com.app.skytack`
 
-## Güncel durum
+## Mevcut durum
 
-- Oyun ve APK daha önce kullanıcı tarafından çalıştırılarak kontrol edildi.
-- WebView / yerel oyun sunucusu, paylaşım, puanlama ve çıkış akışları kullanıcı tarafından test edildi.
-- Banner ve geçiş reklamları yapılandırılmış durumda. UMP izin ekranının cihazda görünme davranışı ayrıca doğrulanmalı.
-- Gizlilik sayfası URL'si: https://mobilprof.store/privacy/skystack/skystack.php
-- Destek e-postası: support@mobilprof.store
-- Ana menüde, oyun alanının en altında ve native banner reklamın hemen üstünde sade, çerçevesiz **Privacy Policy** metni bulunacak. Metne dokunulduğunda native PrivacyActivity açılacak.
-- **More Games özelliği uygulamadan tamamen kaldırıldı.** Ana menü, JavaScript köprüsü ve native Java aksiyonunda bu özelliğe ait kod bulunmamalı.
+- Oyun ve APK daha önce kullanıcı tarafından cihazda çalıştırılarak kontrol edildi.
+- Ana menüde More Games ve Paylaş butonları kaldırıldı.
+- Privacy Policy bağlantısı sade metin olarak gösterilir ve native `PrivacyActivity` ekranını açar.
+- Gizlilik sayfası tam ekran açılacak şekilde düzenlendi.
+- Banner ve geçiş reklamları kullanılmaya devam ediyor.
+- Rewarded Ads özelliği tamamen kaldırıldı; oyun bu reklam türünü kullanmayacak.
+- Gizlilik politikası: https://mobilprof.store/privacy/skystack/skystack.php
+- Destek: support@mobilprof.store
 
-## Bu güncellemede yapılanlar
+## Bu temizlikte yapılanlar
 
-1. Ana menüdeki More Games metni/butonu ve callback kaldırıldı.
-2. `hooks.js` içindeki `btn_more` → `show_more` yönlendirmesi kaldırıldı.
-3. `UtilsManager.java` içindeki `show_more` aksiyonu ve geliştirici kataloğunu açan `more_games()` metodu kaldırıldı.
-4. Gizlilik kontrolü çerçevesiz CreateJS metni olarak düzenlendi; buton arka planı, kutusu ve kenarlığı yok.
-5. Gizlilik metni `btn_privacy` olayıyla mevcut native `PrivacyActivity` ekranını açar.
-6. Paylaşım metnindeki satır sonları `\n` olacak şekilde düzeltildi.
+1. `UtilsAdmob.java` içinden Rewarded Ads SDK sınıfları, alanları, yükleme/gösterme metotları ve ödül callback akışı kaldırıldı.
+2. `UtilsAwv.java` içindeki Rewarded Ads JavaScript/console köprüsü kaldırıldı.
+3. `strings.xml` içinden `enable_reward` ve `id_reward` kaynakları kaldırıldı.
+4. Yazım hatalı ve kullanılmayan `app/src/main/assets/game/privarcypolicy.txt` dosyası silindi.
+5. Banner, interstitial ve UMP izin akışı korundu.
+6. Önceden kaldırılan More Games ve Paylaş menü butonları geri eklenmedi.
 
-## Otomatik CI kapsamı
+## CI kapsamı
 
 `.github/workflows/android-ci.yml` statik kontrolleri çalıştırır:
-
-- `app/module.toml` TOML, namespace, applicationId ve SDK değerleri.
-- Java paket bildirimi ve klasör yolu.
-- Manifest Activity sınıflarının kaynak dosyaları.
-- Android XML parse ve kaynak referansları.
-- `index.html` içindeki yerel asset referansları.
+- TOML, namespace, applicationId ve SDK ayarları.
+- Java paket ve dosya yolu eşleşmeleri.
+- Manifest Activity kaynakları.
+- XML parse ve kaynak referansları.
+- HTML içindeki yerel asset referansları.
 - Oyun JavaScript dosyalarında `node --check`.
 
-Bu iş akışı APK derlemesi, Android Lint veya gerçek cihaz testi değildir. Son CI sonucu ayrıca kontrol edilmelidir.
+Bu workflow APK derlemesi, Android Lint veya gerçek cihaz testi değildir.
 
-## Kalan işler
+## Test listesi
 
-### Öncelikli
-- [ ] Son commit için GitHub Actions statik kontrolünün başarılı olduğunu doğrula.
-- [ ] Yeni APK'yı CodeAssist / uygun Android build ortamında oluştur.
-- [ ] Ana menüde Privacy Policy metninin banner reklamın üstünde göründüğünü ve dokunmayla gizlilik sayfasını açtığını test et.
-- [ ] More Games metni, butonu veya yönlendirmesinin uygulamanın hiçbir yerinde kalmadığını doğrula.
-- [ ] UMP consent formunun ilk açılış, form kapatma ve izin durumu senaryolarını gerçek cihazda test et.
-- [ ] Banner ve interstitial reklamların farklı ekran boyutlarında oyun alanını kapatmadığını test et.
+- [ ] Son commit için GitHub Actions sonucunu doğrula.
+- [ ] Yeni APK derle ve kur.
+- [ ] Privacy Policy bağlantısının dokunmayla açıldığını ve tam ekran olduğunu doğrula.
+- [ ] Oyunu başlat, oyna, kaybet ve yeniden başlat.
+- [ ] Banner ve interstitial reklamların çalışmasını doğrula.
+- [ ] UMP izin formu ve Privacy Options davranışını test et.
+- [ ] Rewarded Ads ile ilgili kaynak veya çalışma zamanı hatası olmadığını doğrula.
+- [ ] Farklı ekran boyutlarında menü, reklam ve gezinme alanlarını kontrol et.
 
-### Yayın öncesi
-- [ ] Android 15/16 edge-to-edge ve gesture navigation uyarısını cihazlarda incele.
-- [ ] Gizlilik sayfası içeriğini AdMob/UMP veri işleme davranışıyla eşleştir.
-- [ ] Play Console Data safety beyanını gerçek SDK davranışına göre tamamla.
-- [ ] Play Store'a gönderilecek sürümden önce versionCode değerini artır.
-- [ ] Release APK/AAB, temiz kurulum ve güncelleme senaryolarını test et.
+## Yayın öncesi
 
-## Test matrisi
+- [ ] Android 15/16 edge-to-edge davranışını incele.
+- [ ] Gizlilik politikasını gerçek SDK veri işleme davranışıyla eşleştir.
+- [ ] Play Console Data Safety beyanını tamamla.
+- [ ] Yayın öncesi versionCode değerini artır.
+- [ ] Release APK/AAB ve temiz kurulum/güncelleme testlerini yap.
 
-| Alan | Senaryo | Beklenen sonuç |
-|---|---|---|
-| Ana menü | Privacy Policy metni | Çerçevesiz, sade metin; banner reklamın hemen üstünde |
-| Gizlilik | Metne dokunma | PrivacyActivity ve politika sayfası açılır |
-| More Games | Ana menü ve native aksiyonlar | Özellik ve yönlendirme bulunmaz |
-| Oyun | Başlat, kaybet, tekrar başlat | Oyun akışı normal |
-| Paylaş | Paylaşım menüsünü aç | Uygulama adı, açıklama ve mağaza bağlantısı satır satır |
-| Puanlama | Play Store yok / var | Mağaza veya web fallback'i |
-| Reklam | Banner yüklenir/yüklenemez | Oyun yerleşimi bozulmaz |
-| UMP | Consent ve Privacy Options | İzin durumuna uygun form davranışı |
-| Çıkış | Geri / çıkış | Onay penceresi açılır |
-| Ekran | Farklı çözünürlük ve sistem gezinmesi | Metin ve reklam çakışmaz |
+## Teknik bilgiler
 
-## Teknik notlar
-
-- Namespace ve applicationId: `com.app.skytack`.
-- `minSdk=23`, `compileSdk=36`, `targetSdk=36`.
+- Namespace / applicationId: `com.app.skytack`
+- minSdk 23, compileSdk 36, targetSdk 36
+- Android reklam SDK'sı banner ve interstitial için tutuluyor.
+- UMP SDK'sı izin yönetimi için tutuluyor.
 - Projede standart Gradle Wrapper/build dosyaları bulunmadığından CI'nin APK derlediği varsayılmamalı.
-- Gizlilik URL'si uygulamada `PrivacyActivity` tarafından açılır; ana menüden erişim CreateJS `btn_privacy` → JavaScript bridge `show_privacy` akışını kullanır.
-- AdMob üretim reklam kimlikleri etkin. Gerçek reklam testlerinde kendi reklamlarına tıklanmamalı.
 
----
-**Durum:** Kaynak değişiklikleri gönderildiğinde CI sonucu ayrıca doğrulanacak. APK'nın yeni sürümünde ana menü gizlilik bağlantısı ve More Games kaldırılması cihazda test edilmelidir.
+**Durum:** Kaynak temizliği GitHub'a gönderildi. CI ve cihaz testleri ayrıca doğrulanmalı.
