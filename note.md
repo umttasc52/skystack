@@ -155,3 +155,14 @@
 - Splash görünürlüğü ve Activity/WebView yaşam döngüsü çağrılarında null/finishing kontrolleri eklendi.
 
 **Hâlâ tamamlanmayanlar:** reklam istekleri UMP `canRequestAds()` durumuna tam bağlanmadı; privacy-options formu arayüzden çağrılmıyor; uygulamaya özel gizlilik metni ve Data safety bilgileri için gerçek veri işleme envanteri gerekli; "More games" hedef URL'si belirlenmeli; yerel sunucu port/yaşam döngüsü, dış URL allowlist'i ve Android edge-to-edge uyumluluğu ayrıca düzenlenmeli. Derleme/lint/cihaz testleri yapılmadı.
+
+## SkyStack uygulama ve reklam kimlikleri
+
+- Uygulama adı: `SkyStack`
+- Android applicationId (paket adı): `com.app.skytack`
+- AdMob Banner reklam birimi: `ca-app-pub-2680848791349501/6488268059`
+- AdMob Interstitial (geçiş/tam ekran) reklam birimi: `ca-app-pub-2680848791349501/2325982561`
+- AdMob uygulama kimliği (App ID): `ca-app-pub-2680848791349501~6193862544`
+- Reklam yapılandırması: `is_testing=false` (üretim reklam kimlikleri kullanılıyor).
+
+**Not:** Bu değerler `app/build.gradle`, `app/src/main/res/values/strings.xml` ve `app/src/main/AndroidManifest.xml` dosyalarına işlendi. Android derlemesi ve gerçek cihazda reklam gösterimi henüz doğrulanmadı.
