@@ -166,3 +166,13 @@
 - Reklam yapılandırması: `is_testing=false` (üretim reklam kimlikleri kullanılıyor).
 
 **Not:** Bu değerler `app/build.gradle`, `app/src/main/res/values/strings.xml` ve `app/src/main/AndroidManifest.xml` dosyalarına işlendi. Android derlemesi ve gerçek cihazda reklam gösterimi henüz doğrulanmadı.
+
+## Privacy Policy ve GDPR çalışma planı
+
+- SkyStack gizlilik politikası için kullanılacak web adresi: https://mobilprof.store/privacy/skystack/skystack.php
+- Uygulamadaki Privacy ekranı bu web adresinden içerik yükleyecek şekilde düzenlenecek.
+- İnternet bağlantısı veya sayfa yükleme hatasında yerel gizlilik metni yedek olarak gösterilecek.
+- Google UMP/GDPR izin akışı uygulamada kalacak; gizlilik politikası sayfası UMP izin formunun yerine geçmeyecek.
+- UMP gizlilik seçenekleri uygulama içinden açılabilir olacak.
+- Reklam istekleri UMP `canRequestAds()` kontrolüne bağlanacak; izin durumu uygun değilse reklam isteği gönderilmeyecek.
+- Bu değişiklikler plan olarak kaydedildi; henüz kodlanmadı ve test edilmedi.
