@@ -29,33 +29,13 @@
 
 **Öneri:** Gerçek SDK ve veri akışına göre uygulamaya özel politika hazırlanmalı. Play Console Data safety beyanı ile birebir tutarlı olmalı. Bu metin hukuki inceleme olmadan yayına alınmamalı.
 
-### P1 — Paylaşım metninde kaynak ID'si yazdırılıyor
-**Dosya:** `app/src/main/java/com/company/game/UtilsManager.java`, `share()`
 
-Kodda `R.string.share_description` kullanılmış; bu kaynak metni değil kaynak ID'sini döndürür. `activity.getString(R.string.share_description)` veya `getResources().getString(...)` kullanılmalı.
-
-### P1 — JavaScript aksiyon ayrıştırması çökebilir
-**Dosya:** `UtilsManager.java`, `action(String query)`
-
-- `query.split("\\\\|")` sonrasında `show_toast` için doğrudan `action[1]` okunuyor.
-- Eksik/bozuk parametreyle çağrılırsa `ArrayIndexOutOfBoundsException` oluşabilir.
-- Bilinmeyen aksiyonlarda sessizce "ok" dönüyor; hatalı çağrıların takibi zor.
-
-**Öneri:** Null/boş girdi, parametre sayısı ve izin verilen aksiyonlar doğrulanmalı; bilinmeyen aksiyon için kontrollü hata/log dönülmeli.
 
 ### P1 — "Daha fazla oyun" bağlantısı yanlış
 **Dosya:** `UtilsManager.java`, `more_games()`
 
 "More games" aksiyonu mevcut uygulamanın kendi Play Store sayfasını açıyor. Geliştirici/oyun kataloğu bağlantısı veya doğru geliştirici sayfası kullanılmalı.
 
-### P1 — Oyun JavaScript olay adında yazım hatası
-**Dosyalar:** `assets/game/classes/CGame.js`, `assets/game/hooks.js`
-
-- Oyun bitince `CGame.js` `gradle.event('game_over')` gönderiyor.
-- `hooks.js` tarafında `grame_over` kontrol ediliyor.
-- Dolayısıyla bu olay için yazılmış dal hiçbir zaman çalışmıyor.
-
-**Öneri:** İki tarafta aynı olay adı kullanılmalı; olay adları sabit/merkezi tanımlanmalı.
 
 ## 2. Önemli teknik ve yaşam döngüsü riskleri
 
@@ -101,10 +81,6 @@ Kodda `R.string.share_description` kullanılmış; bu kaynak metni değil kaynak
 
 ## 3. Oyun arayüzü ve JavaScript
 
-### CMenu fullscreen butonu için tanımsız koordinat
-**Dosya:** `assets/game/classes/CMenu.js`
-
-Fullscreen özelliği etkinleştirilirse `_pStartPosFullscreen.x` hesaplanırken `_pStartPosInfo.x` kullanılıyor; ancak `_pStartPosInfo` hiçbir yerde değer almıyor. Bu durumda TypeError oluşabilir. Şu an `hooks.js` içinde `fullscreen:false` olduğu için normal akışta tetiklenmiyor; özellik açılırsa düzeltilmeli.
 
 ### Oyun başlatma ve reklam olayları
 **Dosya:** `assets/game/hooks.js`
@@ -145,7 +121,6 @@ Fullscreen özelliği etkinleştirilirse `_pStartPosFullscreen.x` hesaplanırken
 - `UtilsManager.action()` içindeki `show_toast` dışında parametre gerektiren aksiyonlar da ileride eklenirse aynı doğrulama sorunu oluşabilir.
 - `UtilsManager.share()` içinde Play Store URL'si doğru uygulama kimliğini kullanıyor; ancak paylaşım açıklaması kaynak ID hatası nedeniyle bozuk.
 - `MainActivity` içinde kullanılmayan importlar ve kullanılmayan `isInternetAvailable()` metodu var; temizlik yapılmalı.
-- `CMenu` içinde `console.log(_oLogo)` gereksiz debug çıktısı.
 - `hooks.js` içindeki olay adları ve native aksiyon adları tek bir sözleşmede toplanmalı; `grame_over` gibi yazım hataları otomatik testle yakalanmalı.
 
 ## 6. Önerilen düzeltme sırası
@@ -153,9 +128,9 @@ Fullscreen özelliği etkinleştirilirse `_pStartPosFullscreen.x` hesaplanırken
 1. UMP/GDPR izin akışını ve reklam isteği koşullarını düzelt.
 2. Gerçek uygulama davranışına uygun gizlilik politikası ve Data safety beyanını hazırla.
 3. JavaScript-native köprüsünü, WebView URL/şema izinlerini ve yerel sunucu yaşam döngüsünü güvenli hale getir.
-4. `UtilsManager` paylaşım, aksiyon parametreleri ve "more games" hatalarını düzelt.
-5. JavaScript olay adı uyuşmazlığını ve interstitial reklam köprüsünü düzelt.
-6. Fullscreen koordinat hatasını düzelt; Android 15/16 pencere/ekran uyumunu test et.
+4. `UtilsManager` içindeki "more games" hedefini doğru geliştirici/oyun sayfasına yönlendir (hedef URL netleştirilmeli).
+5. Interstitial reklam köprüsünü native tarafla doğrula.
+6. Android 15/16 pencere/ekran uyumunu test et.
 7. Gradle uyarı bastırmalarını ve kullanılmayan ayarları temizle; lint ve release minification'ı test ederek etkinleştir.
 8. Temiz build, gerçek cihaz testleri, reklam testleri, ağ yok/var testleri, Activity yeniden yaratma ve Play Console ön kontrollerini yap.
 
@@ -172,4 +147,6 @@ Fullscreen özelliği etkinleştirilirse `_pStartPosFullscreen.x` hesaplanırken
 - Gizlilik metni, uygulama içi SDK davranışı ve Play Console Data safety tutarlılığı.
 
 ---
-**Not:** Bu dosya bulguları kaydeder; henüz kaynak kodda düzeltme yapılmamıştır. Her bulgu düzeltildikten sonra derleme ve ilgili test senaryosu ile doğrulanmalıdır.
+**Uygulanan hızlı düzeltmeler:** paylaşım açıklaması artık string kaynağından okunuyor; JavaScript aksiyon girdisi ve `show_toast` parametresi doğrulanıyor; `game_over` olay adı eşitlendi; fullscreen butonunun tanımsız koordinat referansı düzeltildi; gereksiz logo debug çıktısı kaldırıldı.
+
+**Kalan not:** Değişiklikler statik olarak yapıldı. Android derlemesi ve cihaz testleri henüz çalıştırılmadı; bu nedenle çalışma zamanı doğrulaması bekliyor.
