@@ -146,7 +146,7 @@ var gradle = { log: function(val){val && console.log( gradle.isMobile && (typeof
 
     showInter: function(){
         if(!gradle.isMobile) return;
-        gradle.log('jacob|show_inter');
+        jacob.do_event('show_inter');
     },
 	
 	score : 0,
