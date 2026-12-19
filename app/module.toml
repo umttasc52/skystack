@@ -47,7 +47,7 @@ resources = ["src/test/resources"]
 implementation = ["androidx.appcompat:appcompat:1.7.1", "com.google.android.material:material:1.13.0", "androidx.constraintlayout:constraintlayout:2.2.1", "com.google.android.gms:play-services-ads:24.7.0", "androidx.core:core:1.17.0", "androidx.lifecycle:lifecycle-viewmodel:2.9.4", "androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4", "androidx.savedstate:savedstate:1.5.0", "com.google.android.ump:user-messaging-platform:3.2.0", "androidx.preference:preference:1.2.1"]
 
 [android]
-namespace = "com.company"
+namespace = "com.company.game"
 applicationId = "com.app.skytack"
 compileSdk = 36
 minSdk = 23
