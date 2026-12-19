@@ -43,7 +43,7 @@ jobs:
           assert java_files, "No Java source files found in the namespace directory"
           for path in java_files:
               source = path.read_text(encoding="utf-8")
-              assert re.search(r"(?m)^package com\\.app\\.skytack;", source), f"Wrong package declaration: {path}"
+              assert re.search(r"(?m)^package com\.app\.skytack;", source), f"Wrong package declaration: {path}"
               assert "com.company.game" not in source, f"Stale package reference: {path}"
 
           manifest_path = app / "src/main/AndroidManifest.xml"
@@ -69,7 +69,7 @@ jobs:
 
           for path in xml_files:
               content = path.read_text(encoding="utf-8")
-              for kind, name in re.findall(r"@(?!(?:android):)(?:\\+)?([a-zA-Z_][\\w]*)/([a-zA-Z_][\\w]*)", content):
+              for kind, name in re.findall(r"@(?!(?:android):)(?:\+)?([a-zA-Z_][\w]*)/([a-zA-Z_][\w]*)", content):
                   if kind == "id" and name not in defined.get("id", set()):
                       raise AssertionError(f"Undefined id @{kind}/{name} in {path}")
                   if kind in {"string", "bool", "integer", "color", "style", "drawable", "mipmap", "layout", "xml", "anim", "menu", "font", "array", "plurals"}:
