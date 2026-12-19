@@ -81,3 +81,13 @@ Düzeltmeler `fix/source-audit-issues` dalına uygulandı; inceleme PR'ı: https
 - Tanımsız `CHelp` ve `CCongratulations` sınıf referansları mevcut `CHelpPanel` ve `CWinPanel` sınıflarına yönlendirildi.
 
 **Doğrulama sınırı:** PR açıldı ve GitHub Actions statik doğrulaması tetiklendi. Bu workflow APK derlemesi yapmadığı için Android derlemesi, reklam SDK çalışma zamanı davranışı ve gerçek cihaz testi henüz doğrulanmış değildir. Hatasızlık garantisi verilmez; CI ve cihaz testleri tamamlanmadan release alınmamalıdır.
+
+
+### Son doğrulama
+
+- GitHub Actions statik doğrulaması başarılı: modül/paket/manifest/XML/kaynak kontrolleri geçti.
+- Oyun JavaScript dosyalarının `node --check` sözdizimi kontrolü geçti.
+- CI'daki Android mipmap kaynak yolu ve noktalı harici tema adı kontrolleri de düzeltildi.
+- Düzeltmeler PR #1 üzerinden `main` dalına birleştirildi.
+
+**Kalan doğrulama:** Workflow APK derlemiyor. Java/Android derlemesi, reklam SDK entegrasyonu, UMP izin akışı ve gerçek cihaz testleri ayrıca yapılmalıdır. Bu nedenle statik kontrollerin başarılı olması uygulamanın her cihazda hatasız çalıştığını kanıtlamaz.
