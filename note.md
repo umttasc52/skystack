@@ -1,6 +1,6 @@
 # SkyStack Android Kod İnceleme Notları
 
-**İncelenen kaynak:** `skystack/` dizini, GitHub `main` dalı  
+**İncelenen kaynak:** depo ana dizini, GitHub `main` dalı  
 **İnceleme tarihi:** 19.12.2026  
 **Kapsam:** Android/Java katmanı, Gradle yapılandırması, manifest ve kaynak XML'leri, WebView/yerel HTTP sunucusu, HTML5 oyun JavaScript dosyaları, reklam/izin/gizlilik akışı.
 
@@ -102,11 +102,8 @@
 
 ## 4. Gradle ve proje yapılandırması
 
-**Dosyalar:** `skystack/build.gradle`, `app/build.gradle`, `gradle.properties`
+**Dosyalar:** `build.gradle`, `app/build.gradle`, `gradle.properties`
 
-- Root Gradle dosyasında `agp_version` ile başlayan birden fazla kullanılmayan sürüm değişkeni var; yalnızca `agp_version6` kullanılıyor.
-- `gradle.properties` içinde `android.suppressUnsupportedCompileSdk=35` bulunuyor; proje compileSdk 36. Bu satır yanlış sürümü hedefliyor ve uyarıları bastırmak için kullanılmamalı.
-- `manifestmerger.enabled=true` ve `gradle.startParameter.showStacktrace=...` proje özellikleri gibi yazılmış; bunların Gradle property olarak beklenen etkisi/uyumluluğu doğrulanmalı.
 - `lintOptions { checkReleaseBuilds false }` release lint denetimini kapatıyor. Yayın öncesi lint hatalarının görünmesini engelleyebilir.
 - Release build'de `minifyEnabled false` ve `shrinkResources false`; optimizasyon kapalı. Önce R8/ProGuard kuralları test edilerek etkinleştirilebilir.
 - `versionCode 1`, `versionName 1.0.0`; Play Store'a daha önce sürüm yüklendiyse versionCode artırılmalı.
@@ -115,12 +112,9 @@
 
 ## 5. Diğer kod kalitesi bulguları
 
-- `AndroidFile.length()` içinde `InputStream.available()` dosya boyutunu öğrenmek için genel olarak güvenilir bir yöntem değil; asset stream boyutunu farklı cihazlarda yanlış döndürebilir.
 - `AndroidFile.isDirectory()` boş dizini dosya gibi değerlendirebilir; Android assets içinde boş dizinlerin listelenmesi de garanti değildir.
-- `PrivacyActivity` asset okurken tek `read(buffer)` çağrısının tüm baytları dolduracağı varsayılmış. `readAllBytes` (uygun API seviyesinde) veya döngü/BufferedReader kullanılmalı.
 - `UtilsManager.action()` içindeki `show_toast` dışında parametre gerektiren aksiyonlar da ileride eklenirse aynı doğrulama sorunu oluşabilir.
 - `UtilsManager.share()` içinde Play Store URL'si doğru uygulama kimliğini kullanıyor; ancak paylaşım açıklaması kaynak ID hatası nedeniyle bozuk.
-- `MainActivity` içinde kullanılmayan importlar ve kullanılmayan `isInternetAvailable()` metodu var; temizlik yapılmalı.
 - `hooks.js` içindeki olay adları ve native aksiyon adları tek bir sözleşmede toplanmalı; `grame_over` gibi yazım hataları otomatik testle yakalanmalı.
 
 ## 6. Önerilen düzeltme sırası
@@ -147,6 +141,6 @@
 - Gizlilik metni, uygulama içi SDK davranışı ve Play Console Data safety tutarlılığı.
 
 ---
-**Uygulanan hızlı düzeltmeler:** paylaşım açıklaması artık string kaynağından okunuyor; JavaScript aksiyon girdisi ve `show_toast` parametresi doğrulanıyor; `game_over` olay adı eşitlendi; fullscreen butonunun tanımsız koordinat referansı düzeltildi; gereksiz logo debug çıktısı kaldırıldı.
+**Uygulanan hızlı düzeltmeler:** paylaşım açıklaması string kaynağından okunuyor; JavaScript aksiyon girdisi ve `show_toast` parametresi doğrulanıyor; `game_over` olay adı eşitlendi; fullscreen buton koordinatı düzeltildi; gereksiz logo debug çıktısı kaldırıldı; `AndroidFile.length()` asset boyutunu akışı okuyarak hesaplıyor; `PrivacyActivity` dosyayı döngüyle ve UTF-8 olarak okuyor, okuma hatasında çökmeden bilgilendirme gösteriyor; kullanılmayan Gradle sürüm değişkenleri ve hatalı/eski Gradle özellikleri kaldırıldı.
 
 **Kalan not:** Değişiklikler statik olarak yapıldı. Android derlemesi ve cihaz testleri henüz çalıştırılmadı; bu nedenle çalışma zamanı doğrulaması bekliyor.
