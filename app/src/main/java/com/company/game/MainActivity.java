@@ -126,13 +126,13 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     @Override
     protected void onSaveInstanceState(Bundle outState ) {
         super.onSaveInstanceState(outState);
-        mwebView.saveState(outState);
+        if (mwebView != null) mwebView.saveState(outState);
     }
 
     @Override
     protected void onRestoreInstanceState(Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
-        mwebView.restoreState(savedInstanceState);
+        if (mwebView != null) mwebView.restoreState(savedInstanceState);
     }
 
     public void checkConnection(Bundle savedInstanceState){
@@ -246,21 +246,22 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     @Override
     protected void onResume() {
         super.onResume();
-        mwebView.onResume();
+        if (mwebView != null) mwebView.onResume();
         manager.on_resume();
     }
 
     @SuppressLint("NewApi")
     @Override
     protected void onPause() {
-        mwebView.onPause();
+        if (mwebView != null) mwebView.onPause();
         manager.on_pause();
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
-        mwebView.onDestroy();
+        if (mwebView != null) mwebView.onDestroy();
+        if (gdpr != null) gdpr.onDestroy();
         manager.on_destroy();
 
         stopAndroidWebServer();
@@ -272,7 +273,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent intent) {
         super.onActivityResult(requestCode, resultCode, intent);
-        mwebView.onActivityResult(requestCode, resultCode, intent);
+        if (mwebView != null) mwebView.onActivityResult(requestCode, resultCode, intent);
         // ...
     }
 
