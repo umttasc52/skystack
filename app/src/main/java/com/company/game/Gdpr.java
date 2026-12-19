@@ -6,7 +6,6 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 
 import com.company.R;
-import com.google.android.ump.ConsentForm;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.FormError;
@@ -14,20 +13,22 @@ import com.google.android.ump.UserMessagingPlatform;
 
 public class Gdpr {
     private static final String TAG = "Gdpr";
-    private boolean underAge = false;
-    private ConsentInformation consentInformation;
     private Activity activity;
+    private ConsentInformation consentInformation;
+    private Runnable consentReadyCallback;
+    private boolean callbackSent = false;
 
-    public void make(Activity activity) {
+    public void make(Activity activity, Runnable onConsentReady) {
+        this.activity = activity;
+        this.consentReadyCallback = onConsentReady;
+
         if (!activity.getResources().getBoolean(R.bool.enable_gdpr)) {
+            notifyIfAdsAllowed(true);
             return;
         }
 
-        this.activity = activity;
-        underAge = activity.getResources().getBoolean(R.bool.under_age);
-
         ConsentRequestParameters params = new ConsentRequestParameters.Builder()
-                .setTagForUnderAgeOfConsent(underAge)
+                .setTagForUnderAgeOfConsent(activity.getResources().getBoolean(R.bool.under_age))
                 .build();
 
         consentInformation = UserMessagingPlatform.getConsentInformation(activity);
@@ -35,45 +36,60 @@ public class Gdpr {
                 activity,
                 params,
                 () -> {
-                    if (this.activity == null || this.activity.isFinishing()) return;
-                    if (consentInformation.isConsentFormAvailable()) {
-                        loadForm();
-                    }
+                    if (!isActivityUsable()) return;
+                    notifyIfAdsAllowed(false);
+                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(
+                            activity,
+                            this::onConsentFormFinished
+                    );
                 },
-                formError -> Log.w(TAG, "Consent information update failed: " + formError.getMessage())
+                error -> {
+                    Log.w(TAG, "Consent info update failed: " + error.getMessage());
+                    notifyIfAdsAllowed(false);
+                }
         );
     }
 
-    private void loadForm() {
-        UserMessagingPlatform.loadConsentForm(
-                activity,
-                form -> {
-                    if (activity == null || activity.isFinishing()) return;
-                    if (consentInformation.getConsentStatus() == ConsentInformation.ConsentStatus.REQUIRED) {
-                        form.show(activity, this::onFormDismissed);
-                    }
-                },
-                error -> Log.w(TAG, "Consent form load failed: " + error.getMessage())
-        );
-    }
-
-    private void onFormDismissed(@Nullable FormError error) {
+    private void onConsentFormFinished(@Nullable FormError error) {
         if (error != null) {
-            Log.w(TAG, "Consent form dismissed with error: " + error.getMessage());
+            Log.w(TAG, "Consent form error: " + error.getMessage());
         }
-        // Do not reload automatically: the UMP SDK retains the user's consent state.
+        notifyIfAdsAllowed(false);
+    }
+
+    private void notifyIfAdsAllowed(boolean gdprDisabled) {
+        if (callbackSent || !isActivityUsable()) return;
+        if (gdprDisabled || (consentInformation != null && consentInformation.canRequestAds())) {
+            callbackSent = true;
+            if (consentReadyCallback != null) consentReadyCallback.run();
+        }
+    }
+
+    public boolean canRequestAds() {
+        return !activity.getResources().getBoolean(R.bool.enable_gdpr)
+                || (consentInformation != null && consentInformation.canRequestAds());
+    }
+
+    public boolean isPrivacyOptionsRequired() {
+        return consentInformation != null
+                && consentInformation.getPrivacyOptionsRequirementStatus()
+                == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
     }
 
     public void showPrivacyOptionsForm() {
-        if (activity == null || activity.isFinishing() || consentInformation == null) return;
+        if (!isActivityUsable() || consentInformation == null || !isPrivacyOptionsRequired()) return;
         UserMessagingPlatform.showPrivacyOptionsForm(activity, error -> {
-            if (error != null) {
-                Log.w(TAG, "Privacy options form failed: " + error.getMessage());
-            }
+            if (error != null) Log.w(TAG, "Privacy options error: " + error.getMessage());
         });
+    }
+
+    private boolean isActivityUsable() {
+        return activity != null && !activity.isFinishing()
+                && (android.os.Build.VERSION.SDK_INT < 17 || !activity.isDestroyed());
     }
 
     public void onDestroy() {
         activity = null;
+        consentReadyCallback = null;
     }
 }
