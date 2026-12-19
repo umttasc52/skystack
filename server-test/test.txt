@@ -1,0 +1,5 @@
+GAINWAY FTP DEPLOYMENT TEST
+Status: uploaded by GitHub Actions
+Repository: umttasc52/gainway
+Branch: main
+File: server-test/test.txt
