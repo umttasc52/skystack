@@ -9,19 +9,20 @@ on:
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
+# Let the active upload finish; do not cancel it halfway through.
 concurrency:
   group: gainway-admin-deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Deploy Laravel source to hosting
+    name: Deploy changed admin files
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Upload admin
+      - name: Sync admin files to hosting
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -32,9 +33,11 @@ jobs:
           protocol: ftp
           port: 21
           timeout: 190000
-          log-level: verbose
+          log-level: standard
+          state-name: .ftp-deploy-sync-state.json
           exclude: |
             **/.env
             **/.env.*
             **/.git*
+          # Upload changed/new files and remove deleted tracked files only.
           dangerous-clean-slate: false
