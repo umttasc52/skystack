@@ -144,3 +144,14 @@
 **Uygulanan hızlı düzeltmeler:** paylaşım açıklaması string kaynağından okunuyor; JavaScript aksiyon girdisi ve `show_toast` parametresi doğrulanıyor; `game_over` olay adı eşitlendi; fullscreen buton koordinatı düzeltildi; gereksiz logo debug çıktısı kaldırıldı; `AndroidFile.length()` asset boyutunu akışı okuyarak hesaplıyor; `PrivacyActivity` dosyayı döngüyle ve UTF-8 olarak okuyor, okuma hatasında çökmeden bilgilendirme gösteriyor; kullanılmayan Gradle sürüm değişkenleri ve hatalı/eski Gradle özellikleri kaldırıldı.
 
 **Kalan not:** Değişiklikler statik olarak yapıldı. Android derlemesi ve cihaz testleri henüz çalıştırılmadı; bu nedenle çalışma zamanı doğrulaması bekliyor.
+
+
+## Son ek düzeltmeler
+
+- UMP izin formunun kapanınca otomatik tekrar yüklenmesi kaldırıldı; her açılışta consent bilgisi yeniden güncelleniyor ve form hataları loglanıyor.
+- WebView'de file-URL'lerinin başka kaynaklara erişimi kapatıldı, üçüncü taraf çerezleri kapatıldı ve Safe Browsing etkinleştirildi.
+- JavaScript-native köprüsünde manager hazır değilse hata cevabı dönülüyor.
+- Oyun içi interstitial çağrısı artık native `show_inter` aksiyonuna bağlandı.
+- Splash görünürlüğü ve Activity/WebView yaşam döngüsü çağrılarında null/finishing kontrolleri eklendi.
+
+**Hâlâ tamamlanmayanlar:** reklam istekleri UMP `canRequestAds()` durumuna tam bağlanmadı; privacy-options formu arayüzden çağrılmıyor; uygulamaya özel gizlilik metni ve Data safety bilgileri için gerçek veri işleme envanteri gerekli; "More games" hedef URL'si belirlenmeli; yerel sunucu port/yaşam döngüsü, dış URL allowlist'i ve Android edge-to-edge uyumluluğu ayrıca düzenlenmeli. Derleme/lint/cihaz testleri yapılmadı.
