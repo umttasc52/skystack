@@ -48,6 +48,7 @@ public class UtilsAdmob {
     protected RewardedAd mRewardedAd;
     protected String is_rewarded = "no";
     private boolean adsInitializationStarted = false;
+    private Boolean lastConsentAllowed = null;
 
     public void setContext(MainActivity act) {
         activity = act;
@@ -95,6 +96,7 @@ public class UtilsAdmob {
         if (activity.gdpr != null && !activity.gdpr.canRequestAds()) return;
 
         adsInitializationStarted = true;
+        lastConsentAllowed = true;
         MobileAds.initialize(activity, new OnInitializationCompleteListener() {
             @Override
             public void onInitializationComplete(InitializationStatus status) {
@@ -113,18 +115,25 @@ public class UtilsAdmob {
 
     public void refreshAdsForConsent() {
         if (activity == null || activity.isFinishing()) return;
-        if (activity.gdpr != null && !activity.gdpr.canRequestAds()) {
-            show_banner(false);
-            mInterstitialAd = null;
-            mRewardedAd = null;
+        boolean allowed = activity.gdpr == null || activity.gdpr.canRequestAds();
+        if (!allowed) {
+            if (lastConsentAllowed == null || lastConsentAllowed) {
+                show_banner(false);
+                mInterstitialAd = null;
+                mRewardedAd = null;
+            }
+            lastConsentAllowed = false;
             return;
         }
-        if (!adsInitializationStarted) {
-            startAdsIfAllowed();
-        } else {
-            prepare_banner();
-            prepare_inter();
-            prepare_reward();
+        if (lastConsentAllowed == null || !lastConsentAllowed) {
+            lastConsentAllowed = true;
+            if (!adsInitializationStarted) {
+                startAdsIfAllowed();
+            } else {
+                prepare_banner();
+                prepare_inter();
+                prepare_reward();
+            }
         }
     }
 
