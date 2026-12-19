@@ -877,12 +877,12 @@ public class NanoHTTPD
 		if ( res == null )
 		{
 			// Remove URL arguments
-			uri = uri.trim().replace( '\\\\', '/' ).replace( File.separatorChar, '/' );
+			uri = uri.trim().replace( '\\', '/' ).replace( File.separatorChar, '/' );
 			if ( uri.indexOf( '?' ) >= 0 )
 				uri = uri.substring(0, uri.indexOf( '?' ));
 
 			// Reject traversal segments after URL decoding, including Windows separators.
-			boolean invalidPath = uri.indexOf( '\\0' ) >= 0;
+			boolean invalidPath = uri.indexOf( '\0' ) >= 0;
 			String[] pathSegments = uri.split( "/" );
 			for ( String segment : pathSegments )
 			{
