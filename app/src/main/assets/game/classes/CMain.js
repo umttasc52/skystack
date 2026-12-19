@@ -89,7 +89,7 @@ function CMain(_0x3beb5e) {
                 'preload': !![],
                 'loop': sound_list[_0x15ca9b].loop,
                 'volume': sound_list[_0x15ca9b].volume,
-                'onload': s_oMain.soundLoaded()
+                'onload': function() { s_oMain.soundLoaded(); }
             });
         }
     };
