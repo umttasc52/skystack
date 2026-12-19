@@ -17,6 +17,7 @@
         <string name="privacy_url">https://sites.google.com/view/gradlegames/privacy</string>
         <string name="privacy_policy">Privacy Policy</string>
         <string name="privacy_email">gradlecode@outlook.com</string>
+    <string name="privacy_policy_unavailable">Privacy policy is currently unavailable.</string>
 
     <string name="share_description">Try this new game</string>
 
