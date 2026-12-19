@@ -449,11 +449,11 @@ public class UtilsAwv extends WebView {
 		setVerticalScrollBarEnabled(false);
 		final WebSettings webSettings = getSettings();
 		if (Build.VERSION.SDK_INT >= 26) {
-			webSettings.setSafeBrowsingEnabled(false);
+			webSettings.setSafeBrowsingEnabled(true);
 		}
 		webSettings.setAllowFileAccess(true);
 		webSettings.setAllowContentAccess(true);
-		setAllowAccessFromFileUrls(webSettings, true);
+		setAllowAccessFromFileUrls(webSettings, false);
 		webSettings.setBuiltInZoomControls(false);
 		webSettings.setJavaScriptEnabled(true);
 		webSettings.setDomStorageEnabled(true);
@@ -475,7 +475,7 @@ public class UtilsAwv extends WebView {
 			webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
 		}
 
-		setThirdPartyCookiesEnabled(true);
+		setThirdPartyCookiesEnabled(false);
 
 		super.setWebViewClient(new WebViewClient() {
 
@@ -1083,7 +1083,7 @@ public class UtilsAwv extends WebView {
 	public class JavaScriptInterface {
 		@JavascriptInterface
 		public String do_event(String msg){
-			return manager.action(msg);
+			return manager == null ? "error" : manager.action(msg);
 		}
 	}
 
