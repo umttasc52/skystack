@@ -1,4 +1,0 @@
-<h2>SkyStack Privacy Policy</h2>
-<p>The current privacy policy is published online:</p>
-<p><a href="https://mobilprof.store/privacy/skystack/skystack.php">https://mobilprof.store/privacy/skystack/skystack.php</a></p>
-<p>If the online policy is unavailable, reconnect to the internet and try again. This local file intentionally does not make claims about data collection or processing that have not been verified.</p>
