@@ -32,8 +32,8 @@ jobs:
 
           required = [
               "app/src/main/AndroidManifest.xml",
-              "app/src/main/java/com/company/game/MainActivity.java",
-              "app/src/main/java/com/company/game/UtilsAwv.java",
+              "app/src/main/java/com/app/skytack/MainActivity.java",
+              "app/src/main/java/com/app/skytack/UtilsAwv.java",
               "app/src/main/res/xml/network_security_config.xml",
           ]
           missing = [p for p in required if not pathlib.Path(p).is_file()]
