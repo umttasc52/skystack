@@ -189,6 +189,7 @@ public class NanoHTTPD
 		myRootDir = wwwroot;
 		myServerSocket = new ServerSocket();
 		myServerSocket.bind(localAddr);
+		myTcpPort = myServerSocket.getLocalPort();
 		myThread = new Thread( new Runnable()
 		{
 			public void run()
