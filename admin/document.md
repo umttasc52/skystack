@@ -59,7 +59,7 @@ PDF videosu: https://youtu.be/wsocK9ounis
 
 ## 5. Package name / applicationId
 
-Mevcut namespace ve applicationId com.app.rewardapp değerindedir. Firebase yapılandırmasındaki Android package name de aynı değerdir.
+Mevcut namespace ve applicationId com.app.rewardapp değerindedir. Firebase yapılandırmasındaki Android package name de aynı değerdedir.
 
 Değişiklikte app/build.gradle, Java paketleri, manifest, Firebase Console Android uygulama kaydı ve google-services.json birlikte güncellenmelidir. Google OAuth istemci ayarları da yeni kimliğe göre düzenlenmelidir.
 
@@ -188,3 +188,15 @@ PDF'nin son bölümünde destek için Click here bağlantısı bulunuyor; hedef 
 Bu doküman, Android Java kaynaklarının ve Reward App Setup PDF'sinin statik incelemesine dayanır. Temel yapılandırma, intro, API bağlantısı, oturum, Google Sign-In, bildirim başlatma, manifest, Gradle ve kaynak dosyaları incelenmiştir.
 
 Bu çalışma Android Studio derlemesi, cihaz testi, backend entegrasyon testi veya penetrasyon testi değildir. Google OAuth doğrulaması, push bildirimlerinin uçtan uca çalışması, backend SMTP/Firebase anahtarlarının kullanımı ve reklam hesaplarının canlı yapılandırması ayrıca test edilmelidir.
+
+## 18. Admin panel otomatik deploy
+
+GitHub Actions üzerinden FTP dağıtımı yapılandırılmıştır. `main` dalına aşağıdaki yollarda değişiklik içeren bir push yapıldığında workflow otomatik çalışır:
+- `admin/**`
+- `.github/workflows/deploy.yml`
+
+Dağıtım elle de GitHub → Actions → Gainway admin deployment → Run workflow yoluyla başlatılabilir.
+
+Workflow, depodaki `admin/` klasörünün içeriğini FTP ile sunucuda `FTP_SERVER_DIR` secret'ında tanımlanan dizine yükler. FTP bağlantı bilgileri GitHub Actions Secrets içinde tutulur; `.env` ve `.env.*` dosyaları yükleme dışında bırakılır. Sunucudaki üretim `.env` dosyasını FTP ile üzerine yazmayın veya Git deposuna eklemeyin.
+
+FTP aktarımının başarılı olması Laravel uygulamasının tamamen çalıştığını tek başına doğrulamaz. Sunucuda PHP/Laravel gereksinimleri, `vendor/` bağımlılıkları, `public/` web kök dizini, dosya izinleri ve gerekli veritabanı ayarları ayrıca kontrol edilmelidir.
