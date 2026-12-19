@@ -111,6 +111,23 @@ public class UtilsAdmob {
         return new AdRequest.Builder().build();
     }
 
+    public void refreshAdsForConsent() {
+        if (activity == null || activity.isFinishing()) return;
+        if (activity.gdpr != null && !activity.gdpr.canRequestAds()) {
+            show_banner(false);
+            mInterstitialAd = null;
+            mRewardedAd = null;
+            return;
+        }
+        if (!adsInitializationStarted) {
+            startAdsIfAllowed();
+        } else {
+            prepare_banner();
+            prepare_inter();
+            prepare_reward();
+        }
+    }
+
     private void hideBannerSpace() {
         if (activity == null) return;
         activity.runOnUiThread(() -> {
