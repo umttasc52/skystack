@@ -37,6 +37,7 @@ public class UtilsManager extends UtilsAdmob {
     public String action(String query){
         String[] action = query == null ? new String[0] : query.split("\\|", 2);
         String result = "ok";
+        if (action.length == 0 || action[0].trim().isEmpty()) return "error";
         switch (action[0]){
             case "show_splash":
                 splash(true);
@@ -52,6 +53,7 @@ public class UtilsManager extends UtilsAdmob {
                 go_back();
                 break;
             case "show_toast":
+                if (action.length < 2 || action[1].trim().isEmpty()) return "error";
                 showToast(action[1], activity);
                 break;
             case "show_banner":
