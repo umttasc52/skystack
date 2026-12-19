@@ -56,6 +56,9 @@ public class UtilsManager extends UtilsAdmob {
                 if (action.length < 2 || action[1].trim().isEmpty()) return "error";
                 showToast(action[1], activity);
                 break;
+            case "show_inter":
+                show_inter();
+                break;
             case "show_banner":
                 show_banner(true);
                 break;
@@ -171,6 +174,7 @@ public class UtilsManager extends UtilsAdmob {
 
     public void splash(Boolean visible){
        LinearLayout main = activity.findViewById(R.id.main);
+        if (main == null || activity.isFinishing()) return;
 
         if(splashTimer!=null){
             splashTimer.cancel();
