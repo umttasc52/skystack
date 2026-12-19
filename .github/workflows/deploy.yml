@@ -32,10 +32,5 @@ jobs:
           exclude: |
             **/.env
             **/.env.*
-            **/vendor/**
-            **/node_modules/**
             **/.git*
-            **/public/error_log
-            **/public/check.php
-            **/storage/logs/**
           dangerous-clean-slate: false
