@@ -89,7 +89,6 @@ function CMenu() {
 		_oLogo.regX = oSpriteLogo.width * 0.5;
         _oLogo.regY = oSpriteLogo.height * 0.5;
         _oLogo.rotation = -15;
-		console.log(_oLogo);
 		_oLogo.scaleX = 1.5;
 		_oLogo.scaleY = 1.5;
         s_oStage.addChild(_oLogo);
@@ -107,7 +106,7 @@ function CMenu() {
         if (_fRequestFullScreen && inIframe() === false) {
             oSprite = s_oSpriteLibrary.getSprite("but_fullscreen")
             _pStartPosFullscreen = {
-                x: _pStartPosInfo.x + oSprite.width / 2 + 15,
+                x: CANVAS_WIDTH - (oSprite.width / 2) - 15,
                 y: (oSprite.height / 2) + 15
             };
             _oButFullscreen = new CToggle(_pStartPosFullscreen.x, _pStartPosFullscreen.y, oSprite, s_bFullscreen, s_oStage);
