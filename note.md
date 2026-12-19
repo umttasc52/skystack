@@ -176,3 +176,24 @@
 - UMP gizlilik seçenekleri uygulama içinden açılabilir olacak.
 - Reklam istekleri UMP `canRequestAds()` kontrolüne bağlanacak; izin durumu uygun değilse reklam isteği gönderilmeyecek.
 - Bu değişiklikler plan olarak kaydedildi; henüz kodlanmadı ve test edilmedi.
+
+## Uygulanan SkyStack düzeltmeleri (19.12.2026)
+
+- UMP akışı her açılışta consent bilgisini güncelliyor; gerekli form `loadAndShowConsentFormIfRequired` ile gösteriliyor.
+- Banner, interstitial ve rewarded reklamların yüklenmesi UMP `canRequestAds()` kontrolüne bağlandı. Önceki oturum izni kontrolü, çift yüklemeyi önleme ve Privacy Options sonrası izin yenileme eklendi.
+- `IABTCF_VendorConsents` değerinin `npa` olarak yanlış gönderilmesi kaldırıldı; reklam isteklerinde UMP'nin yönettiği consent sinyalleri kullanılıyor.
+- Privacy ekranı artık `https://mobilprof.store/privacy/skystack/skystack.php` adresini güvenli ayarlarla WebView içinde açıyor; ana sayfa yüklenemezse bilgilendirme yedeği gösteriyor.
+- UMP Privacy Options düğmesi eklendi; oyun-native köprüsüne `show_privacy_options` aksiyonu eklendi.
+- Eski şablon gizlilik metni kaldırıldı; yerel dosya artık doğrulanmamış veri işleme iddiaları içermiyor.
+- Oyun WebView'inde Safe Browsing açık; file/content erişimi, üçüncü taraf çerezleri, otomatik popup ve mixed content kapalı. Oyun WebView navigasyonu loopback host ve HTTP/HTTPS ile sınırlandırıldı.
+- Yerel oyun sunucusu sabit 8041 portundan çıkarıldı; loopback arayüzünde rastgele port kullanıyor. NanoHTTPD'nin port 0 ile bind sonrası gerçek portu kaydetmesi düzeltildi.
+- Sunucu başlatılamazsa geçersiz localhost:0 adresi yüklenmiyor; Activity ve reklam yaşam döngüsü null kontrolleri eklendi.
+- Android build/lint için `.github/workflows/android-ci.yml` GitHub Actions iş akışı eklendi.
+
+**Doğrulama durumu:** GitHub Actions Android CI çalışması başlatıldı; son kontrol sırasında `queued` durumundaydı. Build/lint sonucu henüz alınmadı. Gerçek cihaz, gerçek reklam ve Play Console testleri yapılmadı.
+
+**Harici bilgi bekleyen yayın işleri:**
+- More Games için doğru Google Play geliştirici/katalog bağlantısı henüz verilmedi.
+- Gizlilik politikasındaki veri toplama, saklama, paylaşım ve iletişim bilgileri site sahibi tarafından doğrulanmalı; kod bu hukuki beyanları uydurmamalı.
+- Play Console Data Safety beyanı, kullanılan SDK'ların gerçek veri davranışına göre tamamlanmalı.
+- `versionCode` mevcut sürümün Play Console'daki son sürümüne göre artırılmalı.
