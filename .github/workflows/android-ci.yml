@@ -69,7 +69,7 @@ jobs:
 
           for path in xml_files:
               content = path.read_text(encoding="utf-8")
-              for kind, name in re.findall(r"@(?!(?:android):)(?:\+)?([a-zA-Z_][\w]*)/([a-zA-Z_][\w]*)", content):
+              for kind, name in re.findall(r"@(?!(?:android):)(?:\+)?([a-zA-Z_][\w]*)/([a-zA-Z_][\w.]*)", content):
                   if kind == "id" and name not in defined.get("id", set()):
                       raise AssertionError(f"Undefined id @{kind}/{name} in {path}")
                   if kind in {"string", "bool", "integer", "color", "style", "drawable", "mipmap", "layout", "xml", "anim", "menu", "font", "array", "plurals"}:
