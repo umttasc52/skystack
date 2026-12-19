@@ -12,7 +12,7 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 
-import com.company.R;
+import com.company.game.R;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
