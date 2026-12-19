@@ -174,6 +174,9 @@ function CMenu() {
     this.unload = function() {
         _oButPlay.unload();
         _oButPlay = null;
+        if (_oButShare) { _oButShare.unload(); _oButShare = null; }
+        if (_oButMoreGames) { s_oStage.removeChild(_oButMoreGames); _oButMoreGames = null; }
+        if (_oButPrivacy) { s_oStage.removeChild(_oButPrivacy); _oButPrivacy = null; }
 
 
         if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
@@ -218,6 +221,14 @@ function CMenu() {
 	this._onButLeaderRelease = function() {
 		gradle.event('btn_profile');
 	};
+
+    this._onButMoreGamesRelease = function() {
+        gradle.event('btn_more');
+    };
+
+    this._onButPrivacyRelease = function() {
+        gradle.event('btn_privacy');
+    };
 
     this.resetFullscreenBut = function() {
         if (_fRequestFullScreen && inIframe() === false) {
