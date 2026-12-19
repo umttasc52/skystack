@@ -74,8 +74,8 @@ jobs:
                       raise AssertionError(f"Undefined id @{kind}/{name} in {path}")
                   if kind in {"string", "bool", "integer", "color", "style", "drawable", "mipmap", "layout", "xml", "anim", "menu", "font", "array", "plurals"}:
                       if name not in defined.get(kind, set()):
-                          resource_dir = app / "src/main/res" / kind
-                          candidates = list(resource_dir.glob(name + ".*")) if resource_dir.exists() else []
+                          resource_root = app / "src/main/res"
+                          candidates = list(resource_root.glob("**/" + name + ".*"))
                           if not candidates:
                               raise AssertionError(f"Undefined resource @{kind}/{name} in {path}")
 
