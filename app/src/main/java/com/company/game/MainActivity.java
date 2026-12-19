@@ -27,7 +27,6 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 
 public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener {
-    private static boolean isStarted = false;
     private WebServer androidWebServer;
     public UtilsAwv mwebView;
     public UtilsManager manager;
@@ -42,15 +41,10 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         setContentView(R.layout.activity_main);
         init_screen();
 
-        gdpr = new Gdpr();
-        gdpr.make(this);
-
         LinearLayout main = findViewById(R.id.main);
         main.setVisibility(View.INVISIBLE);
 
-        if (!isStarted && startAndroidWebServer()) {
-            isStarted = true;
-        }
+        startAndroidWebServer();
 
         mwebView = (UtilsAwv) findViewById(R.id.myWebView);
         mwebView.setListener(this, this);
@@ -58,6 +52,11 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         manager = new UtilsManager(this);
         manager.init();
         mwebView.setManager(manager);
+
+        gdpr = new Gdpr();
+        gdpr.make(this, () -> {
+            if (manager != null) manager.startAdsIfAllowed();
+        });
         //mwebView.setVisibility(View.INVISIBLE);
 
         relativeLayout = findViewById(R.id.relativeLayout);
@@ -139,13 +138,8 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         boolean needConnection = getResources().getBoolean(R.bool.need_connection);
         boolean isConnected;
 
-        String url = "http://localhost:"+localPort+"/index.html";
-        if (needConnection) {
-            isConnected = isConnectionAvailable();
-        }
-        else{
-            isConnected = true;
-        }
+        String url = "http://127.0.0.1:"+localPort+"/index.html";
+        isConnected = localPort > 0 && (!needConnection || isConnectionAvailable());
 
         if (isConnected){
             if (savedInstanceState == null) {
@@ -177,7 +171,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     }
     int localPort = 0;
     private boolean startAndroidWebServer() {
-        if (!isStarted) {
+        if (androidWebServer == null) {
             ApplicationInfo app = null;
             int unique = 0;
             try {
@@ -189,7 +183,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
             }
 
             //String url = "file:///android_asset/index.html";
-            localPort = unique;
+            localPort = 0;
 
             try {
                 AssetManager am = getAssets();
@@ -198,7 +192,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
                 AndroidFile f = new AndroidFile(localPath);
                 f.setAssetManager( am );
                 Log.d("Gradle start 8082", f.getPath());
-                androidWebServer = new WebServer(localPort, f);
+                androidWebServer = new WebServer(new InetSocketAddress("127.0.0.1", 0), f);
                 localPort = androidWebServer.getLocalPort();
                 return true;
             }
@@ -211,7 +205,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     }
 
     private boolean stopAndroidWebServer() {
-        if (isStarted && androidWebServer != null) {
+        if (androidWebServer != null) {
             androidWebServer.stop();
             return true;
         }
@@ -247,14 +241,14 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     protected void onResume() {
         super.onResume();
         if (mwebView != null) mwebView.onResume();
-        manager.on_resume();
+        if (manager != null) manager.on_resume();
     }
 
     @SuppressLint("NewApi")
     @Override
     protected void onPause() {
         if (mwebView != null) mwebView.onPause();
-        manager.on_pause();
+        if (manager != null) manager.on_pause();
         super.onPause();
     }
 
@@ -262,10 +256,11 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     protected void onDestroy() {
         if (mwebView != null) mwebView.onDestroy();
         if (gdpr != null) gdpr.onDestroy();
-        manager.on_destroy();
+        if (manager != null) manager.on_destroy();
 
         stopAndroidWebServer();
-        isStarted = false;
+        androidWebServer = null;
+        localPort = 0;
 
         super.onDestroy();
     }
@@ -288,7 +283,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     }
 
     public void reward(String state){
-        mwebView.loadUrl("javascript:gradle.reward('"+state+"')");
+        if (mwebView != null) mwebView.loadUrl("javascript:gradle.reward('"+state+"')");
     }
 
 
