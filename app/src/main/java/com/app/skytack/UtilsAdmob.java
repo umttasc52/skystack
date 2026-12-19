@@ -20,15 +20,11 @@ import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.ads.OnUserEarnedRewardListener;
 import com.google.android.gms.ads.RequestConfiguration;
 import com.google.android.gms.ads.initialization.InitializationStatus;
 import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
-import com.google.android.gms.ads.rewarded.RewardItem;
-import com.google.android.gms.ads.rewarded.RewardedAd;
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,14 +35,11 @@ public class UtilsAdmob {
     protected String system = "00";
     protected boolean enable_banner = true;
     protected boolean enable_inter = true;
-    protected boolean enable_reward = false;
     protected boolean banner_at_bottom = true;
     protected boolean banner_not_overlap = true;
     protected AdView mAdView;
     protected MainActivity activity;
     protected InterstitialAd mInterstitialAd;
-    protected RewardedAd mRewardedAd;
-    protected String is_rewarded = "no";
     private boolean adsInitializationStarted = false;
     private Boolean lastConsentAllowed = null;
 
@@ -73,12 +66,10 @@ public class UtilsAdmob {
         banner_at_bottom = activity.getResources().getBoolean(R.bool.banner_at_bottom);
         banner_not_overlap = activity.getResources().getBoolean(R.bool.banner_not_overlap);
         enable_inter = activity.getResources().getBoolean(R.bool.enable_inter);
-        enable_reward = activity.getResources().getBoolean(R.bool.enable_reward);
 
         if (!Objects.equals(system, "CODE92")) {
             enable_banner = false;
             enable_inter = false;
-            enable_reward = false;
         }
 
         if (is_testing) {
@@ -103,7 +94,6 @@ public class UtilsAdmob {
                 if (activity == null || activity.isFinishing()) return;
                 prepare_banner();
                 prepare_inter();
-                prepare_reward();
             }
         });
     }
@@ -120,7 +110,6 @@ public class UtilsAdmob {
             if (lastConsentAllowed == null || lastConsentAllowed) {
                 show_banner(false);
                 mInterstitialAd = null;
-                mRewardedAd = null;
             }
             lastConsentAllowed = false;
             return;
@@ -132,7 +121,6 @@ public class UtilsAdmob {
             } else {
                 prepare_banner();
                 prepare_inter();
-                prepare_reward();
             }
         }
     }
@@ -227,50 +215,6 @@ public class UtilsAdmob {
             return;
         }
         mInterstitialAd.show(activity);
-    }
-
-    public void prepare_reward() {
-        if (!enable_reward || activity == null || activity.isFinishing()) return;
-        RewardedAd.load(activity, activity.getString(R.string.id_reward),
-                createAdRequest(), new RewardedAdLoadCallback() {
-                    @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError error) {
-                        mRewardedAd = null;
-                        Log.w("SkyStackAds", "Rewarded load failed: " + error.getMessage());
-                    }
-
-                    @Override
-                    public void onAdLoaded(@NonNull RewardedAd ad) {
-                        mRewardedAd = ad;
-                        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
-                            @Override
-                            public void onAdDismissedFullScreenContent() {
-                                mRewardedAd = null;
-                                is_rewarded = "no";
-                                prepare_reward();
-                            }
-
-                            @Override
-                            public void onAdFailedToShowFullScreenContent(AdError error) {
-                                mRewardedAd = null;
-                                is_rewarded = "no";
-                            }
-                        });
-                    }
-                });
-    }
-
-    public void show_reward() {
-        if (activity == null || activity.isFinishing()
-                || (activity.gdpr != null && !activity.gdpr.canRequestAds())) return;
-        if (mRewardedAd == null) return;
-        mRewardedAd.show(activity, new OnUserEarnedRewardListener() {
-            @Override
-            public void onUserEarnedReward(@NonNull RewardItem rewardItem) {
-                is_rewarded = "yes";
-                activity.runOnUiThread(() -> activity.reward(is_rewarded));
-            }
-        });
     }
 
     public void on_pause() {
