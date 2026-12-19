@@ -62,7 +62,7 @@ jobs:
               for node in tree.iter():
                   name = node.attrib.get("name")
                   if name and path.parent.name == "values":
-                      defined.setdefault(path.parent.parent.name, set()).add(name)
+                      defined.setdefault(node.tag, set()).add(name)
                   rid = node.attrib.get(android_ns + "id", "")
                   if rid.startswith("@+id/"):
                       defined.setdefault("id", set()).add(rid.split("/", 1)[1])
