@@ -6,7 +6,7 @@
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="com.company.game.MainActivity">
+    tools:context="com.app.skytack.MainActivity">
 
     <RelativeLayout
         android:id="@+id/relativeLayout"
@@ -58,7 +58,7 @@
         android:id="@+id/main"
         android:orientation="vertical">
 
-        <com.company.game.UtilsAwv
+        <com.app.skytack.UtilsAwv
             android:id="@+id/myWebView"
             android:layout_width="match_parent"
             android:layout_height="0dp"
