@@ -35,7 +35,7 @@ public class UtilsManager extends UtilsAdmob {
     }
 
     public String action(String query){
-        String[] action = query.split("\\|");
+        String[] action = query == null ? new String[0] : query.split("\\|", 2);
         String result = "ok";
         switch (action[0]){
             case "show_splash":
@@ -96,7 +96,7 @@ public class UtilsManager extends UtilsAdmob {
         shareIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
         shareIntent.putExtra(Intent.EXTRA_TEXT,
                 activity.getResources().getString(R.string.app_name)+"\n" +
-                        R.string.share_description + "\n"+
+                        activity.getString(R.string.share_description) + "\n"+
                         "https://play.google.com/store/apps/details?id=" + activity.getApplication().getPackageName()
         );
         activity.startActivity(Intent.createChooser(shareIntent,"Share..."));
