@@ -39,7 +39,8 @@ public class PrivacyActivity extends AppCompatActivity {
         policyWebView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return !isPolicyHost(request.getUrl().getHost());
+                return !isPolicyHost(request.getUrl().getHost())
+                        || !"https".equalsIgnoreCase(request.getUrl().getScheme());
             }
 
             @Override
@@ -52,6 +53,12 @@ public class PrivacyActivity extends AppCompatActivity {
             public void onReceivedError(WebView view, WebResourceRequest request,
                                         android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) showOfflineFallback();
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                if (android.os.Build.VERSION.SDK_INT < 23) showOfflineFallback();
             }
         });
 
