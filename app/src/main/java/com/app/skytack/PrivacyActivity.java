@@ -22,6 +22,13 @@ public class PrivacyActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Keep the privacy page fully opaque and hide the status bar so the game
+        // behind the previous Activity cannot show through at the top.
+        getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().setStatusBarColor(android.graphics.Color.WHITE);
+
         setContentView(R.layout.privacy_policy);
 
         policyWebView = findViewById(R.id.privacy_webview);
