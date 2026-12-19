@@ -194,6 +194,11 @@ public class UtilsAdmob {
                     @Override
                     public void onAdLoaded(@NonNull InterstitialAd ad) {
                         interstitialLoading = false;
+                        if (activity == null || activity.isFinishing()
+                                || (activity.gdpr != null && !activity.gdpr.canRequestAds())) {
+                            mInterstitialAd = null;
+                            return;
+                        }
                         interstitialRetryAttempt = 0;
                         mInterstitialAd = ad;
                         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
