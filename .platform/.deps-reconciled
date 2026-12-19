@@ -1,0 +1,13 @@
+v=7
+g=3
+repos=https://repo1.maven.org/maven2,https://dl.google.com/android/maven2
+app|androidx.appcompat:appcompat:1.7.1|
+app|androidx.constraintlayout:constraintlayout:2.2.1|
+app|androidx.core:core:1.17.0|
+app|androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4|
+app|androidx.lifecycle:lifecycle-viewmodel:2.9.4|
+app|androidx.preference:preference:1.2.1|
+app|androidx.savedstate:savedstate:1.5.0|
+app|com.google.android.gms:play-services-ads:24.7.0|
+app|com.google.android.material:material:1.13.0|
+app|com.google.android.ump:user-messaging-platform:3.2.0|
