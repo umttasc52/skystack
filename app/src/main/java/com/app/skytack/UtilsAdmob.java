@@ -231,7 +231,6 @@ public class UtilsAdmob {
             mAdView = null;
         }
         mInterstitialAd = null;
-        mRewardedAd = null;
         activity = null;
     }
 
