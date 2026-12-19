@@ -81,6 +81,10 @@ public class Gdpr {
         if (!isActivityUsable() || consentInformation == null || !isPrivacyOptionsRequired()) return;
         UserMessagingPlatform.showPrivacyOptionsForm(activity, error -> {
             if (error != null) Log.w(TAG, "Privacy options error: " + error.getMessage());
+            if (activity instanceof MainActivity) {
+                MainActivity mainActivity = (MainActivity) activity;
+                if (mainActivity.manager != null) mainActivity.manager.refreshAdsForConsent();
+            }
         });
     }
 
