@@ -14,205 +14,165 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
-import static java.lang.Thread.sleep;
-
-import androidx.annotation.NonNull;
-
-
 import com.app.skytack.R;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.Task;
-
 
 public class UtilsManager extends UtilsAdmob {
-    private CountDownTimer splashTimer = null;
-
+    private CountDownTimer splashTimer;
 
     public UtilsManager(MainActivity activity) {
         setContext(activity);
         this.activity = activity;
     }
 
-    public String action(String query){
-        String[] action = query == null ? new String[0] : query.split("\\|", 2);
-        String result = "ok";
-        if (action.length == 0 || action[0].trim().isEmpty()) return "error";
-        switch (action[0]){
+    public String action(String query) {
+        if (query == null || query.trim().isEmpty() || activity == null || activity.isFinishing()) {
+            return "error";
+        }
+
+        String[] parts = query.split("\\|", 2);
+        String command = parts[0].trim();
+        switch (command) {
             case "show_splash":
                 splash(true);
-                break;
+                return "ok";
             case "hide_splash":
                 splash(false);
-                break;
+                return "ok";
             case "show_privacy":
-                Intent myIntent = new Intent(activity, PrivacyActivity.class);
-                activity.startActivity(myIntent);
-                break;
+                activity.startActivity(new Intent(activity, PrivacyActivity.class));
+                return "ok";
             case "show_privacy_options":
-                if (activity.gdpr != null) activity.gdpr.showPrivacyOptionsForm();
-                break;
+                if (activity.gdpr == null) return "error";
+                activity.gdpr.showPrivacyOptionsForm();
+                return "ok";
             case "go_back":
+            case "exit_game":
                 go_back();
-                break;
+                return "ok";
             case "show_toast":
-                if (action.length < 2 || action[1].trim().isEmpty()) return "error";
-                showToast(action[1], activity);
-                break;
+                if (parts.length < 2 || parts[1].trim().isEmpty()) return "error";
+                showToast(parts[1].trim(), activity);
+                return "ok";
             case "show_inter":
                 show_inter();
-                break;
+                return "ok";
             case "show_banner":
                 show_banner(true);
-                break;
-            case "exit_game":
-                exit_game();
-                break;
+                return "ok";
             case "show_more":
                 more_games();
-                break;
+                return "unavailable";
             case "show_rate":
                 rate();
-                break;
+                return "ok";
             case "show_share":
                 share();
-                break;
+                return "ok";
+            default:
+                Log.w("SkyStack", "Unknown JavaScript action: " + command);
+                return "error";
         }
-        return result;
     }
 
     @SuppressWarnings("deprecation")
-    public static Spanned extractHtml(String html){
-        if(html == null){
-            // return an empty spannable if the html is null
-            return new SpannableString("");
-        }else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+    public static Spanned extractHtml(String html) {
+        if (html == null) return new SpannableString("");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             return Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY);
-        } else {
-            return Html.fromHtml(html);
         }
+        return Html.fromHtml(html);
     }
 
-    public void showToast(String toast, Context context) {
-        Toast.makeText(context, toast, Toast.LENGTH_SHORT).show();
+    public void showToast(String message, Context context) {
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
     }
 
-    @SuppressWarnings( "deprecation" )
-    private void share(){
-        Intent shareIntent = new Intent(Intent.ACTION_SEND);
-        shareIntent.setType("text/plain");
-        shareIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
-        shareIntent.putExtra(Intent.EXTRA_TEXT,
-                activity.getResources().getString(R.string.app_name)+"\n" +
-                        activity.getString(R.string.share_description) + "\n"+
-                        "https://play.google.com/store/apps/details?id=" + activity.getApplication().getPackageName()
-        );
-        activity.startActivity(Intent.createChooser(shareIntent,"Share..."));
-    }
-
-    private void rate(){
-        Uri uri = Uri.parse("market://details?id=" + activity.getApplication().getPackageName());
-        Intent goToMarket = new Intent(Intent.ACTION_VIEW, uri);
-        // To count with Play market backstack, After pressing back button,
-        // to taken back to our application, we need to add following flags to intent.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            goToMarket.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY |
-                    Intent.FLAG_ACTIVITY_NEW_DOCUMENT |
-                    Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
-        }
+    private void share() {
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_TEXT,
+                activity.getString(R.string.app_name) + "\\n"
+                        + activity.getString(R.string.share_description) + "\\n"
+                        + "https://play.google.com/store/apps/details?id=" + activity.getPackageName());
         try {
-            activity.startActivity(goToMarket);
+            activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.app_name)));
         } catch (ActivityNotFoundException e) {
-            activity.startActivity(new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://play.google.com/store/apps/details?id=" + activity.getApplication().getPackageName())));
+            showToast("Sharing is unavailable on this device.", activity);
         }
     }
 
-    private  void more_games(){
+    private void rate() {
+        Uri marketUri = Uri.parse("market://details?id=" + activity.getPackageName());
+        Intent marketIntent = new Intent(Intent.ACTION_VIEW, marketUri);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            marketIntent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY
+                    | Intent.FLAG_ACTIVITY_NEW_DOCUMENT
+                    | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+        }
         try {
-            activity.startActivity(new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://play.google.com/store/apps/details?id=" + activity.getApplication().getPackageName())));
-        }
-        catch (Exception e){
-            Log.d("Jacob", "More Games Exception");
+            activity.startActivity(marketIntent);
+        } catch (ActivityNotFoundException e) {
+            try {
+                activity.startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=" + activity.getPackageName())));
+            } catch (ActivityNotFoundException webException) {
+                showToast("Google Play is unavailable on this device.", activity);
+            }
         }
     }
 
-    private void show_review(){
-        /*Log.d("review", ">>> show_review");
-        //this.rev_manager = ReviewManagerFactory.create(activity);
-        this.rev_manager = new FakeReviewManager(activity);
-        Task<ReviewInfo> request = rev_manager.requestReviewFlow();
-        request.addOnCompleteListener(task -> {
-            if (task.isSuccessful()) {
-                Log.d("review", ">>> show_review success");
-                // We can get the ReviewInfo object
-                ReviewInfo reviewInfo = task.getResult();
+    private void more_games() {
+        // Do not redirect users to this app's own listing. The developer catalog URL
+        // must be configured by the app owner before this action can be enabled.
+        showToast("More games are not available yet.", activity);
+        Log.i("SkyStack", "More Games link is not configured.");
+    }
 
-                Task<Void> flow = rev_manager.launchReviewFlow(activity, reviewInfo);
-                flow.addOnCompleteListener(task2 -> {
-                    Log.d("review", ">>> show_review task complete");
-                    // The flow has finished. The API does not indicate whether the user
-                    // reviewed or not, or even whether the review dialog was shown. Thus, no
-                    // matter the result, we continue our app flow.
-                });
+    private void exit_game() {
+        go_back();
+    }
+
+    public void splash(Boolean visible) {
+        if (activity == null || activity.isFinishing()) return;
+        activity.runOnUiThread(() -> {
+            LinearLayout main = activity.findViewById(R.id.main);
+            if (main == null || activity.isFinishing()) return;
+
+            if (splashTimer != null) {
+                splashTimer.cancel();
+                splashTimer = null;
+            }
+
+            if (Boolean.TRUE.equals(visible)) {
+                main.setVisibility(View.GONE);
+                long delay = activity.getResources().getInteger(R.integer.splash_delay);
+                splashTimer = new CountDownTimer(delay, 1000) {
+                    @Override
+                    public void onTick(long millisUntilFinished) { }
+
+                    @Override
+                    public void onFinish() {
+                        if (!activity.isFinishing()) main.setVisibility(View.VISIBLE);
+                        splashTimer = null;
+                    }
+                }.start();
             } else {
-                // There was some problem, log or handle the error code.
-                Log.d("Gradle review", "There was a problem ....");
-            }
-        });
-
-         */
-    }
-
-    private void exit_game(){
-        activity.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                Log.d("Jacob_mlk", "Confirmation Exit the game <<<");
-                activity.onBackPressed();
+                main.setVisibility(View.VISIBLE);
             }
         });
     }
 
-    public void splash(Boolean visible){
-       LinearLayout main = activity.findViewById(R.id.main);
-        if (main == null || activity.isFinishing()) return;
+    public void go_back() {
+        if (activity == null || activity.isFinishing()) return;
+        activity.runOnUiThread(() -> {
+            if (!activity.isFinishing()) activity.openQuitDialog();
+        });
+    }
 
-        if(splashTimer!=null){
+    public void on_destroy() {
+        if (splashTimer != null) {
             splashTimer.cancel();
             splashTimer = null;
         }
-
-        activity.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                if(visible) {
-                    main.setVisibility(View.GONE);
-
-                    long delay = activity.getResources().getInteger(R.integer.splash_delay);
-                    splashTimer = new CountDownTimer(delay, 1000) {
-                        public void onTick(long millisUntilFinished) { }
-
-                        public void onFinish() {
-                            main.setVisibility(View.VISIBLE);
-                        }
-                    }.start();
-                }
-                else{
-                    main.setVisibility(View.VISIBLE);
-                }
-            }
-        });
-    }
-
-    public void go_back(){
-        activity.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                Log.d("Jacob_mlk", "Go to the main menu ... <<<");
-                activity.onBackPressed();
-            }
-        });
     }
 }
