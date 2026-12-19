@@ -61,7 +61,7 @@ function CMenu() {
 
         _oButPlay.pulseAnimation();
 		
-        _oButPrivacy = new createjs.Text("Privacy Policy", "18px Arial", "#ffffff");
+        _oButPrivacy = new createjs.Text("Privacy Policy", "26px Arial", "#ffffff");
         _oButPrivacy.textAlign = "center";
         _oButPrivacy.textBaseline = "middle";
         _oButPrivacy.x = CANVAS_WIDTH / 2;
@@ -69,8 +69,8 @@ function CMenu() {
         _oButPrivacy.cursor = "pointer";
         _oButPrivacy.mouseEnabled = true;
         _oButPrivacy.hitArea = new createjs.Shape();
-        _oButPrivacy.hitArea.graphics.beginFill("#000").drawRect(-100, -24, 200, 48);
-        _oButPrivacy.addEventListener("click", this._onButPrivacyRelease, this);
+        _oButPrivacy.hitArea.graphics.beginFill("#000").drawRect(-160, -38, 320, 76);
+        _oButPrivacy.on("pressup", this._onButPrivacyRelease, this);
         s_oStage.addChild(_oButPrivacy);
 		
 		
