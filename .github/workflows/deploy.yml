@@ -1,16 +1,16 @@
-name: Gainway admin_panel deployment
+name: Gainway admin deployment
 
 on:
   push:
     branches:
       - main
     paths:
-      - "admin_panel/**"
+      - "admin/**"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 concurrency:
-  group: gainway-admin-panel-deploy
+  group: gainway-admin-deploy
   cancel-in-progress: true
 
 jobs:
@@ -21,14 +21,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Upload admin_panel
+      - name: Upload admin
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ${{ secrets.FTP_SERVER_DIR }}
-          local-dir: ./admin_panel/
+          local-dir: ./admin/
           exclude: |
             **/.env
             **/.env.*
