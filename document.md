@@ -1,150 +1,190 @@
-# Reward App – Kurulum ve Yapılandırma Rehberi
+# Reward App – Kurulum, Yapılandırma ve Kod İnceleme Rehberi
 
-Bu doküman, projeyle birlikte verilen **Reward App Setup** PDF'sindeki metinler ve ekran görüntülerinden derlenmiştir. PDF'de bazı konular yalnızca video bağlantısı veya ekran görüntüsü olarak anlatıldığından, kaynakta bulunmayan adımlar tahmin edilerek eklenmemiştir.
+Bu rehber, repodaki AndroidRewardApp Java projesi ile Reward App Setup PDF'si birlikte incelenerek güncellenmiştir. Dosya yolları ve davranışlar mevcut kaynak koddan doğrulanmıştır. PDF'deki kodla uyuşmayan eski yönlendirmeler düzeltilmiştir.
 
-## 1. Android Studio kurulumu
+## 1. Android Studio ve proje yapısı
 
-1. Android Studio'nun güncel sürümünü [resmî Android Studio sayfasından](https://developer.android.com/studio/) indirin ve kurun.
-2. Android Studio'yu açın.
-3. **Open** seçeneğini kullanarak proje klasörünü seçin ve projeyi içe aktarın.
+Android Studio ile AndroidRewardApp klasörünü açın. Proje Java kullanır.
 
-## 2. Uygulama adını değiştirme
+Mevcut proje ayarları:
+- Namespace ve applicationId: com.app.rewardapp
+- compileSdk: 36
+- minSdk: 23
+- targetSdk: 36
+- Java source/target: 1.8
+- Android Gradle Plugin: 8.9.1
+- Gradle Wrapper: 8.11.1
+- versionCode: 1, versionName: 1.0
 
-Android Studio'da şu dosyayı açın:
+Temel dosyalar:
+- AndroidRewardApp/build.gradle
+- AndroidRewardApp/app/build.gradle
+- AndroidRewardApp/gradle/wrapper/gradle-wrapper.properties
+- AndroidRewardApp/app/src/main/AndroidManifest.xml
 
-`app/src/main/res/values/strings.xml`
+## 2. API adresi ve API anahtarı
 
-Uygulama adını `app_name` anahtarındaki değer belirler:
+Bu projede API ayarları PDF'de anlatıldığı gibi bir Java sabitinde değil, Gradle özelliklerinde tutuluyor.
 
-```xml
-<string name="app_name">Reward App</string>
-<string name="app_name_part_one" translatable="false">Reward</string>
-<string name="app_name_part_two" translatable="false">App</string>
-```
+1. AndroidRewardApp/gradle.properties dosyasında API_URL ve API_KEY özelliklerini tanımlayın.
+2. app/build.gradle bu değerleri BuildConfig.API_URL ve BuildConfig.API_KEY alanlarına aktarıyor.
+3. util/Const.java API_URL değerini alıyor.
+4. util/Constant_Api.java içindeki iurlog() URL'yi iki kez Base64 decode ediyor.
+5. restApi/WebApi.java Retrofit temel adresini bu çözülmüş URL'den alıyor.
 
-Uygulama adını değiştirmek için `app_name` değerini düzenleyin. Projede adın farklı ekranlarda nasıl kullanıldığına bağlı olarak `app_name_part_one` ve `app_name_part_two` değerlerini de güncelleyin.
+Örnek şablon:
 
-## 3. Uygulama ikonunu değiştirme
+    API_URL=<API adresinin iki kez Base64 kodlanmış hali>
+    API_KEY=<projenin API anahtarı>
 
-Kaynak dokümanın verdiği video rehberi:
+API_URL düz URL değil, iki kez Base64 kodlanmış değer bekliyor. Decode sonrası adres HTTPS olmalı ve Retrofit base URL biçimine uygun şekilde sonlandırılmalıdır.
 
-[How to change App Icon](https://youtu.be/wsocK9ounis)
+API_KEY APK içine BuildConfig olarak derlenir ve APK'dan çıkarılabilir. Bu nedenle gizli sunucu anahtarı gibi kabul edilmemeli; gerçek yetkilendirme backend tarafında yapılmalıdır. Gerçek değerleri Git deposuna commit etmeyin.
 
-## 4. Android package name değiştirme
+## 3. Uygulama adı
 
-Kaynak dokümanın verdiği video rehberi:
+Dosya: AndroidRewardApp/app/src/main/res/values/strings.xml
 
-[How to change package name](https://youtu.be/-uLRtkzjXsA)
+app_name kaynağını değiştirin. AndroidManifest.xml içindeki android:label bu kaynağı kullanır. Dil kaynakları values-tr, values-es ve values-ar klasörlerindedir. Ana app_name kaynağı translatable=false olduğu için uygulama adının dile göre değişmesi isteniyorsa bu ayrıca düzenlenmelidir.
 
-Package name değişikliği yaparken uygulama kimliğiyle ilişkili yapılandırmaların da kontrol edilmesi gerekir. PDF bu işlemin ayrıntılı adımlarını vermediği için video rehber esas alınmalıdır.
+## 4. Uygulama ikonu
 
-## 5. Uygulama renklerini değiştirme
+Launcher ikonları AndroidRewardApp/app/src/main/res altındaki mipmap kaynaklarındadır. Adaptive icon tanımları:
+- mipmap-anydpi-v26/ic_launcher.xml
+- mipmap-anydpi-v26/ic_launcher_round.xml
 
-Android Studio'da şu dosyayı açın:
+İkon görsellerini ve adaptive icon arka planını birlikte güncelleyin.
 
-`app/src/main/res/values/colors.xml`
+PDF videosu: https://youtu.be/wsocK9ounis
 
-Kaynak ekran görüntüsünde özellikle aşağıdaki renk kaynakları gösterilmektedir:
+## 5. Package name / applicationId
 
-- `colorPrimary`
-- `colorPrimaryDark`
-- `colorAccent`
+Mevcut namespace ve applicationId com.app.rewardapp değerindedir. Firebase yapılandırmasındaki Android package name de aynı değerdir.
 
-İstenen renkleri bu kaynakların değerlerini değiştirerek tanımlayın. Aynı dosyada alt gezinme, metin, arka plan ve diğer arayüz renkleri için de kaynaklar bulunabilir.
+Değişiklikte app/build.gradle, Java paketleri, manifest, Firebase Console Android uygulama kaydı ve google-services.json birlikte güncellenmelidir. Google OAuth istemci ayarları da yeni kimliğe göre düzenlenmelidir.
 
-## 6. Intro / tanıtım slaytlarını düzenleme
+PDF videosu: https://youtu.be/-uLRtkzjXsA
 
-Kaynak dokümana göre intro slaytlarının başlık ve açıklamaları `Config.java` dosyasında düzenlenir.
+## 6. Uygulama renkleri
 
-Dosyada aşağıdaki alanlar gösterilmiştir:
+Gündüz renkleri: AndroidRewardApp/app/src/main/res/values/colors.xml
 
-- Slayt 1: `SLIDE_ONE_HEADLINE`, `SLIDE_ONE_DESCRIPTION`
-- Slayt 2: `SLIDE_TWO_HEADLINE`, `SLIDE_TWO_DESCRIPTION`
-- Slayt 3: `SLIDE_THREE_HEADLINE`, `SLIDE_THREE_DESCRIPTION`
+Önemli kaynaklar: colorPrimary, colorPrimaryDark ve colorAccent. Aynı dosyada metin, arka plan, alt gezinme ve gradyan renkleri de bulunur. Koyu tema için values-night/colors.xml dosyasını da kontrol edin.
 
-İlgili sabitlerin metinlerini uygulamanın kendi başlık ve açıklamalarıyla değiştirin. Slayt görselleri de aynı yapılandırmada `SLIDE_ONE_ICON`, `SLIDE_TWO_ICON` ve `SLIDE_THREE_ICON` alanlarıyla gösterilmiştir.
+## 7. Intro / tanıtım slaytları
 
-## 7. Google ile giriş
+PDF'deki bu bölüm mevcut kodla uyuşmuyor. PDF başlık ve açıklamaların Config.java içinde olduğunu söylüyor; ancak repodaki Config.java metinleri değil, dil ayarı ve animasyon kaynaklarını tutuyor.
 
-PDF'de bu bölüm **Setup Google Login** başlığıyla yer alıyor. Ancak ayrıntılı metin adımları verilmemiş; yalnızca konu başlığı bulunuyor. Google giriş yapılandırması için projedeki mevcut Firebase / Google Sign-In yapılandırması ve sağlayıcının güncel talimatları kontrol edilmelidir.
+Gerçek başlık ve açıklama kaynakları:
+- AndroidRewardApp/app/src/main/res/values/strings.xml
+- AndroidRewardApp/app/src/main/res/values-tr/strings.xml
+- AndroidRewardApp/app/src/main/res/values-es/strings.xml
+- AndroidRewardApp/app/src/main/res/values-ar/strings.xml
 
-## 8. Admin Panel kurulumu
+Metin anahtarları:
+- intro_slide_title1 ve intro_slide_one_description
+- intro_slide_title2 ve intro_slide_two_description
+- intro_slide_title3 ve intro_slide_thre_description
 
-Kaynak dokümanın verdiği video rehberi:
+Animasyon kaynakları AndroidRewardApp/app/src/main/java/com/app/rewardapp/Config/Config.java içinde tanımlıdır:
+- SLIDE_ONE_ICON = R.raw.welcome
+- SLIDE_TWO_ICON = R.raw.invite
+- SLIDE_THREE_ICON = R.raw.slide_three
 
-[How to Setup Admin Panel](https://youtu.be/RsnbI4j0ZiA)
+JSON animasyonları app/src/main/res/raw klasöründedir. Slaytların oluşturulduğu sınıf ui/activity/IntroActivity.java dosyasıdır. İlk slayt başlığında Reward kelimesi uygulama adıyla değiştirilir.
 
-## 9. Firebase push notification kurulumu
+## 8. Google ile giriş
 
-Kaynak dokümanın verdiği video rehberi:
+Google Sign-In kodu ui/activity/FrontLogin.java içindedir. Mevcut akış:
+- GoogleSignInOptions.DEFAULT_SIGN_IN kullanır.
+- requestEmail() çağırır.
+- Google hesabının adını, e-postasını, fotoğraf URL'sini ve ID'sini backend'e gönderir.
+- Backend başarılı yanıt verirse oturum bilgilerini kaydeder.
 
-[How to Setup Firebase Push Notification](https://youtu.be/VXgS9Hejm8c)
+Firebase yapılandırması AndroidRewardApp/app/google-services.json dosyasındadır. Mevcut package name com.app.rewardapp ile eşleşmektedir. Kendi Firebase projenizde bu package name ile Android uygulaması kaydedin ve kendi google-services.json dosyanızı kullanın. Google OAuth ayarlarında SHA-1/SHA-256 sertifika parmak izlerini ve OAuth istemci yapılandırmasını kontrol edin.
 
-PDF'nin ekran görüntüsünde ayrıca admin panel klasöründeki `.env` dosyasına Firebase anahtarının eklenmesi gerektiği belirtilmektedir. Örnek satır:
+Kod inceleme notu: Android tarafında requestIdToken() veya requestServerAuthCode() çağrısı görünmüyor; yalnızca e-posta isteniyor ve Google hesabının getId() değeri backend'e gönderiliyor. Backend'in Google kimliğini güvenilir biçimde doğruladığı teyit edilmelidir. Yalnızca istemciden gelen ad/e-posta/ID bilgilerine güvenilmemelidir.
 
-```dotenv
-FIREBASE_KEY="YOUR_FIREBASE_KEY"
-```
+## 9. Admin Panel ve backend
 
-Gerçek anahtar değerini Firebase projesinden alın. Gizli anahtarları Git deposuna veya herkese açık dosyalara eklemeyin.
+Admin Panel, Android uygulamasından ayrı backend bileşenidir.
 
-## 10. Android uygulamasında sunucu URL'si
+PDF videosu: https://youtu.be/RsnbI4j0ZiA
 
-PDF, uygulamadaki Server URL ayarının yapılmasını ayrı bir başlık olarak listeliyor; ayrıntılı yazılı adımlar yerine bir **How to setup** bağlantısı veriyor. Uygulamanın API adresi, kullanılan proje sürümündeki yapılandırma dosyasına göre ayarlanmalıdır. Bu PDF tek başına dosya veya değişken adını kesinleştirmiyor.
+Android tarafında Retrofit uç noktaları restApi/WebApi.java içinde tanımlıdır. Örnek uç noktalar api/v1/configv2, api/v1/login, api/v1/signup ve api/v1/offers şeklindedir. API temel adresi BuildConfig.API_URL üzerinden sağlanır.
 
-## 11. E-posta SMTP ayarları
+## 10. Push notification ve Firebase
 
-Kaynak doküman, SMTP ayarlarının admin panel klasöründeki `.env` dosyasında yapıldığını gösteriyor. Ekran görüntüsünde aşağıdaki Laravel mail değişkenleri yer alıyor:
+PDF'de verilen video: https://youtu.be/VXgS9Hejm8c
 
-```dotenv
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.example.com
-MAIL_PORT=465
-MAIL_USERNAME=
-MAIL_PASSWORD=
-MAIL_ENCRYPTION=ssl
-MAIL_FROM_NAME="${APP_NAME}"
-MAIL_FROM_ADDRESS="no-reply@example.com"
-```
+Mevcut Android kodunda bildirim başlatma OneSignal ile yapılmaktadır:
+- App.java içinde OneSignal.initWithContext() ve OneSignal.setAppId() çağrıları vardır.
+- OneSignal App ID, res/values/strings.xml içindeki one_signal_appid kaynağından okunur.
+- FrontLogin ekranı OneSignal bildirim izni istemini tetikler.
 
-Değerleri kendi e-posta servis sağlayıcınızın verdiği bilgilerle doldurun. `MAIL_HOST`, port, kullanıcı adı, parola ve şifreleme türü sağlayıcınıza göre değişebilir. SMTP parolasını kaynak koda yazmayın; sunucudaki üretim `.env` dosyasında saklayın.
+Projede ayrıca Firebase BoM, Firebase Analytics ve google-services.json vardır. Bu, push bildirimlerinin doğrudan Firebase SDK ile yönetildiğini tek başına göstermez; mevcut kodda görünen bildirim sağlayıcısı OneSignal'dır.
 
-## 12. Günlük görev (Daily Task) ayarları
+PDF'nin admin .env örneğinde FIREBASE_KEY satırı gösterilir. Bu anahtarın backend tarafında nerede kullanıldığı admin panel kodundan doğrulanmalıdır. Sunucu özel anahtarlarını Android uygulamasına veya herkese açık Git deposuna koymayın.
 
-Admin panelinde şu menü yolunu izleyin:
+## 11. SMTP e-posta ayarları
 
-**Admin Panel → App Setting → Task Setting**
+PDF, SMTP ayarlarının admin panel üretim .env dosyasında yapıldığını gösterir. Laravel tarzı örnek:
 
-PDF'deki ekran görüntüsü, günlük görev ve görev ödülleriyle ilgili ayarların bu bölümden yönetildiğini gösteriyor. Görseldeki küçük alan adları tam olarak okunamadığından, tek tek ayar isimleri burada kesin bilgi olarak listelenmemiştir.
+    MAIL_MAILER=smtp
+    MAIL_HOST=smtp.example.com
+    MAIL_PORT=465
+    MAIL_USERNAME=your-mailbox@example.com
+    MAIL_PASSWORD=your-mailbox-password
+    MAIL_ENCRYPTION=ssl
+    MAIL_FROM_NAME="${APP_NAME}"
+    MAIL_FROM_ADDRESS="no-reply@example.com"
+
+Değerleri e-posta sağlayıcınızın verdiği bilgilerle doldurun. Port ve şifreleme sağlayıcıya göre değişebilir. SMTP parolasını repoya commit etmeyin.
+
+## 12. Günlük görev ayarları
+
+Admin Panel → App Setting → Task Setting
+
+PDF ekran görüntüsü günlük görev ve görev ödüllerinin bu bölümden ayarlandığını gösteriyor. Görseldeki küçük alan adları net okunmadığı için burada tek tek ayar isimleri belirtilmemiştir.
 
 ## 13. Güvenlik ayarları
 
-Admin panelinde şu menü yolunu izleyin:
+Admin Panel → App Setting → Security Setting
 
-**Admin Panel → App Setting → Security Setting**
+PDF'deki One IP ayarı aynı IP adresinden oluşturulabilecek hesap sayısını sınırlar. Limiti uygulamanızın kötüye kullanım politikasına göre belirleyin.
 
-PDF, aynı IP adresinden hesap oluşturma sayısını sınırlamak için **One IP** ayarını açıklıyor. Açıklamaya göre bu değer, aynı IP adresinden kaç hesabın oluşturulabileceğini belirler.
+## 14. Ülke engelleme
 
-Bu sınırı uygulamanın kullanım politikasına göre ayarlayın.
+Admin Panel → App Setting → Block Country
 
-## 14. Ülke engelleme (Country Block Access)
+PDF, engellenecek ülkelerin kodlarının virgülle ayrılarak girilebildiğini belirtiyor; örnek olarak IN,USA,CA verilmiş. Kod biçiminin backend tarafından beklenen standarda uyduğunu doğrulayın.
 
-PDF'nin son sayfasında ülke bazlı erişim engelleme gösteriliyor.
+## 15. Dil desteği
 
-Menü yolu:
+İngilizce kaynaklar values/strings.xml, Türkçe values-tr/strings.xml, İspanyolca values-es/strings.xml ve Arapça values-ar/strings.xml altındadır.
 
-**Admin Panel → App Setting → Block Country**
+Varsayılan dil Config.DEFAULT_LANGUAGE ile belirlenir. LanguageActivity backend'den dil listesini alır ve seçilen dili Session.SELECTED_LANGUAGE içinde saklar. ApiClient API isteklerine lang başlığını ekler. Yeni dil eklenirse ilgili kaynak klasörleri ve tüm string anahtarları tamamlanmalıdır.
 
-Belgede, erişimi engellenecek ülkelerin ISO ülke kodlarının virgülle ayrılarak girilebileceği belirtiliyor. Örnek olarak `IN,USA,CA` verilmiş. Ülke kodlarını panelin beklediği biçimde girin ve ayarı kaydedin.
+## 16. Android kod incelemesinde tespit edilen riskler
 
-## 15. Destek
+1. Cleartext trafik: AndroidManifest.xml içinde android:usesCleartextTraffic="true" bulunuyor. Üretimde mümkünse kaldırılmalı; API yalnızca HTTPS kullanmalıdır.
+2. HTTP BODY logları: restApi/ApiClient.java içinde HttpLoggingInterceptor.Level.BODY etkin. Üretim sürümünde kapatılmalı; kullanıcı verileri veya oturum tokenları loglara düşebilir.
+3. Parolanın yerel saklanması: util/Session.java PASSWORD alanını SharedPreferences içinde saklıyor; Splash otomatik girişte bu parolayı kullanıyor. Kalıcı parola yerine güvenli token tabanlı oturum tasarlanmalıdır.
+4. API anahtarı mobil uygulamada: API_KEY BuildConfig içine derleniyor ve APK'dan çıkarılabilir. Gizli sunucu anahtarı olarak kullanılmamalıdır.
+5. Google Sign-In: İstemci ID token/server auth code talep etmiyor. Backend doğrulaması ayrıca incelenmelidir.
+6. Firebase istemci yapılandırması: google-services.json repoda. İçindeki istemci API anahtarı mobil Firebase yapılandırmasının parçasıdır; tek başına sunucu özel anahtarı değildir. Google Cloud API kısıtları ve Firebase güvenlik kuralları yapılandırılmalıdır.
+7. Reklam kimliği: AndroidManifest.xml içindeki Google Mobile Ads Application ID test örneği değeridir. Yayın öncesi gerçek AdMob uygulama kimliği kullanılmalıdır.
+8. Güncel Android davranışları: targetSdk 36 kullanılıyor. Bildirim izni, edge-to-edge ve yeni platform gereksinimleri gerçek cihazlarda test edilmelidir.
+9. Dinamik bağımlılık: app/build.gradle içinde facebook-adapter:+ gibi dinamik sürüm kullanımı var. Tekrarlanabilir release derlemeleri için sürümler sabitlenmelidir.
 
-Kaynak PDF'nin son bölümünde destek için **Click here** bağlantısı bulunuyor; ancak bağlantının hedef adresi metin olarak çıkarılamadığı için burada bağlantı verilmemiştir.
+## 17. Destek
+
+PDF'nin son bölümünde destek için Click here bağlantısı bulunuyor; hedef adres metin olarak çıkarılamadığı için burada verilmemiştir.
 
 ---
 
-## Kaynak ve kapsam notu
+## İnceleme kapsamı ve doğrulama durumu
 
-Bu rehber, repodaki `Documentation/Document.pdf` dosyasının 7 sayfasındaki metin ve ekran görüntülerine dayanır. PDF; Android Studio kurulumu, uygulama adı/ikonu/package name/renkleri, intro slaytları, Google giriş, admin panel, Firebase bildirimleri, sunucu URL'si, SMTP, günlük görev, güvenlik ve ülke engelleme başlıklarını kapsar.
+Bu doküman, Android Java kaynaklarının ve Reward App Setup PDF'sinin statik incelemesine dayanır. Temel yapılandırma, intro, API bağlantısı, oturum, Google Sign-In, bildirim başlatma, manifest, Gradle ve kaynak dosyaları incelenmiştir.
 
-Google giriş, sunucu URL'si ve bazı kurulum konularında PDF yalnızca başlık veya video bağlantısı verdiği için ayrıntılı teknik adımlar bu kaynakta mevcut değildir.
+Bu çalışma Android Studio derlemesi, cihaz testi, backend entegrasyon testi veya penetrasyon testi değildir. Google OAuth doğrulaması, push bildirimlerinin uçtan uca çalışması, backend SMTP/Firebase anahtarlarının kullanımı ve reklam hesaplarının canlı yapılandırması ayrıca test edilmelidir.
