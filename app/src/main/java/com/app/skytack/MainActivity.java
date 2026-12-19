@@ -112,11 +112,8 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         }
     }
 
-    @SuppressWarnings( "deprecation" )
     public boolean isConnectionAvailable(){
-        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-        return cm != null && cm.getActiveNetworkInfo() != null
-                && cm.getActiveNetworkInfo().isConnectedOrConnecting();
+        return isInternetAvailable();
     }
 
     @SuppressWarnings("deprecation")
