@@ -242,7 +242,10 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     protected void onResume() {
         super.onResume();
         if (mwebView != null) mwebView.onResume();
-        if (manager != null) manager.on_resume();
+        if (manager != null) {
+            manager.on_resume();
+            manager.refreshAdsForConsent();
+        }
     }
 
     @SuppressLint("NewApi")
