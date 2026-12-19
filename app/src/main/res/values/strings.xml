@@ -33,10 +33,4 @@
     <string name="no_connection">No Internet Connection</string>
     <string name="txtRetry">Retry</string>
 
-    <integer name="splash_delay">1000</integer>
-
-    <!-- not used for this project -->
-    <bool name="enable_reward">false</bool>
-    <string name="id_reward">test</string>
-
-</resources>
+    <integer name="splash_delay">1000</integer></resources>
