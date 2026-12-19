@@ -33,6 +33,7 @@ import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
 import android.webkit.PermissionRequest;
 import android.util.Base64;
+import android.util.Log;
 import android.os.Build;
 import android.webkit.DownloadListener;
 import android.graphics.Bitmap;
