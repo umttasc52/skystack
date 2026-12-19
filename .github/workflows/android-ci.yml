@@ -81,7 +81,7 @@ jobs:
 
           html = app / "src/main/assets/game/index.html"
           html_text = html.read_text(encoding="utf-8")
-          for attr, target in re.findall(r"""(?:src|href)=["']([^"']+)["']""", html_text, re.I):
+          for target in re.findall(r"""\b(?:src|href)=["']([^"']+)["']""", html_text, re.I):
               if target.startswith(("http://", "https://", "data:", "#", "javascript:")):
                   continue
               resolved = (html.parent / target.split("?", 1)[0]).resolve()
