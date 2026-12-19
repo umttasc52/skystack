@@ -6,6 +6,8 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -42,6 +44,15 @@ public class UtilsAdmob {
     protected InterstitialAd mInterstitialAd;
     private boolean adsInitializationStarted = false;
     private Boolean lastConsentAllowed = null;
+    private final Handler adRetryHandler = new Handler(Looper.getMainLooper());
+    private boolean interstitialLoading = false;
+    private int interstitialRetryAttempt = 0;
+    private final Runnable interstitialRetry = () -> {
+        if (activity != null && !activity.isFinishing()
+                && (activity.gdpr == null || activity.gdpr.canRequestAds())) {
+            prepare_inter();
+        }
+    };
 
     public void setContext(MainActivity act) {
         activity = act;
@@ -173,11 +184,22 @@ public class UtilsAdmob {
     }
 
     protected void prepare_inter() {
-        if (!enable_inter || activity == null || activity.isFinishing()) return;
+        if (!enable_inter || activity == null || activity.isFinishing()
+                || interstitialLoading || mInterstitialAd != null
+                || (activity.gdpr != null && !activity.gdpr.canRequestAds())) return;
+        adRetryHandler.removeCallbacks(interstitialRetry);
+        interstitialLoading = true;
         InterstitialAd.load(activity, activity.getString(R.string.id_inter),
                 createAdRequest(), new InterstitialAdLoadCallback() {
                     @Override
                     public void onAdLoaded(@NonNull InterstitialAd ad) {
+                        interstitialLoading = false;
+                        if (activity == null || activity.isFinishing()
+                                || (activity.gdpr != null && !activity.gdpr.canRequestAds())) {
+                            mInterstitialAd = null;
+                            return;
+                        }
+                        interstitialRetryAttempt = 0;
                         mInterstitialAd = ad;
                         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                             @Override
@@ -190,6 +212,7 @@ public class UtilsAdmob {
                             public void onAdFailedToShowFullScreenContent(AdError error) {
                                 mInterstitialAd = null;
                                 Log.w("SkyStackAds", "Interstitial show failed: " + error.getMessage());
+                                scheduleInterstitialRetry();
                             }
 
                             @Override
@@ -201,10 +224,21 @@ public class UtilsAdmob {
 
                     @Override
                     public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                        interstitialLoading = false;
                         mInterstitialAd = null;
                         Log.w("SkyStackAds", "Interstitial load failed: " + error.getMessage());
+                        scheduleInterstitialRetry();
                     }
                 });
+    }
+
+    private void scheduleInterstitialRetry() {
+        if (!enable_inter || activity == null || activity.isFinishing()
+                || (activity.gdpr != null && !activity.gdpr.canRequestAds())) return;
+        int exponent = Math.min(interstitialRetryAttempt++, 5);
+        long delayMs = Math.min(30_000L << exponent, 5 * 60_000L);
+        adRetryHandler.removeCallbacks(interstitialRetry);
+        adRetryHandler.postDelayed(interstitialRetry, delayMs);
     }
 
     public void show_inter() {
@@ -231,6 +265,8 @@ public class UtilsAdmob {
             mAdView = null;
         }
         mInterstitialAd = null;
+        interstitialLoading = false;
+        adRetryHandler.removeCallbacks(interstitialRetry);
         activity = null;
     }
 

@@ -33,6 +33,7 @@ import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
 import android.webkit.PermissionRequest;
 import android.util.Base64;
+import android.util.Log;
 import android.os.Build;
 import android.webkit.DownloadListener;
 import android.graphics.Bitmap;
@@ -1284,7 +1285,21 @@ public class UtilsAwv extends WebView {
 		}
 		else*/
 		if (mActivity != null && mActivity.get() != null) {
-			mActivity.get().startActivityForResult(Intent.createChooser(i, getFileUploadPromptLabel()), mRequestCodeFilePicker);
+			try {
+				mActivity.get().startActivityForResult(Intent.createChooser(i, getFileUploadPromptLabel()), mRequestCodeFilePicker);
+				return;
+			}
+			catch (ActivityNotFoundException | SecurityException e) {
+				Log.w("UtilsAwv", "Unable to open file picker", e);
+			}
+		}
+		if (mFileUploadCallbackFirst != null) {
+			mFileUploadCallbackFirst.onReceiveValue(null);
+			mFileUploadCallbackFirst = null;
+		}
+		if (mFileUploadCallbackSecond != null) {
+			mFileUploadCallbackSecond.onReceiveValue(null);
+			mFileUploadCallbackSecond = null;
 		}
 	}
 

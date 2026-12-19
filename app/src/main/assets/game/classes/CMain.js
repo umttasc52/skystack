@@ -89,7 +89,7 @@ function CMain(_0x3beb5e) {
                 'preload': !![],
                 'loop': sound_list[_0x15ca9b].loop,
                 'volume': sound_list[_0x15ca9b].volume,
-                'onload': s_oMain.soundLoaded()
+                'onload': function() { s_oMain.soundLoaded(); }
             });
         }
     };
@@ -148,11 +148,12 @@ function CMain(_0x3beb5e) {
         state = STATE_GAME;
     };
     this.gotoHelp = function() {
-        help = new CHelp();
+        help = new CHelpPanel(0, 0, s_oSpriteLibrary.getSprite("msg_box"));
         state = STATE_HELP;
     };
     this.gotoCongratulations = function(_0x33560a, _0x5ae57f) {
-        congratulations = new CCongratulations(_0x33560a, _0x5ae57f);
+        congratulations = new CWinPanel(s_oSpriteLibrary.getSprite("msg_box"), true);
+        congratulations.show(_0x33560a);
         state = STATE_MENU;
     };
     this.stopUpdate = function() {

@@ -69,19 +69,19 @@ jobs:
 
           for path in xml_files:
               content = path.read_text(encoding="utf-8")
-              for kind, name in re.findall(r"@(?!(?:android):)(?:\+)?([a-zA-Z_][\w]*)/([a-zA-Z_][\w]*)", content):
+              for kind, name in re.findall(r"@(?!(?:android):)(?:\+)?([a-zA-Z_][\w]*)/([a-zA-Z_][\w.]*)", content):
                   if kind == "id" and name not in defined.get("id", set()):
                       raise AssertionError(f"Undefined id @{kind}/{name} in {path}")
                   if kind in {"string", "bool", "integer", "color", "style", "drawable", "mipmap", "layout", "xml", "anim", "menu", "font", "array", "plurals"}:
-                      if name not in defined.get(kind, set()):
-                          resource_dir = app / "src/main/res" / kind
-                          candidates = list(resource_dir.glob(name + ".*")) if resource_dir.exists() else []
+                      if name not in defined.get(kind, set()) and not (kind == "style" and "." in name):
+                          resource_root = app / "src/main/res"
+                          candidates = list(resource_root.glob("**/" + name + ".*"))
                           if not candidates:
                               raise AssertionError(f"Undefined resource @{kind}/{name} in {path}")
 
           html = app / "src/main/assets/game/index.html"
           html_text = html.read_text(encoding="utf-8")
-          for attr, target in re.findall(r"""(?:src|href)=["']([^"']+)["']""", html_text, re.I):
+          for target in re.findall(r"""\b(?:src|href)=["']([^"']+)["']""", html_text, re.I):
               if target.startswith(("http://", "https://", "data:", "#", "javascript:")):
                   continue
               resolved = (html.parent / target.split("?", 1)[0]).resolve()

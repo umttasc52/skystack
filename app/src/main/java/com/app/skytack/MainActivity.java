@@ -23,7 +23,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.app.skytack.R;
 
 import java.io.IOException;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 
 public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener {
@@ -69,7 +68,9 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
                 checkConnection(null);
             }
         });
-        checkConnection(savedInstanceState);
+        // The local server selects a new ephemeral port for each Activity instance.
+        // Always load its current URL instead of restoring a stale WebView URL.
+        checkConnection(null);
 
         manager.splash(true);
     }
@@ -88,18 +89,6 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
             getWindow().getDecorView().setSystemUiVisibility(
                     View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         }
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState ) {
-        super.onSaveInstanceState(outState);
-        if (mwebView != null) mwebView.saveState(outState);
-    }
-
-    @Override
-    protected void onRestoreInstanceState(Bundle savedInstanceState) {
-        super.onRestoreInstanceState(savedInstanceState);
-        if (mwebView != null) mwebView.restoreState(savedInstanceState);
     }
 
     public void checkConnection(Bundle savedInstanceState){
@@ -130,14 +119,19 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
                 && cm.getActiveNetworkInfo().isConnectedOrConnecting();
     }
 
+    @SuppressWarnings("deprecation")
     public boolean isInternetAvailable() {
-        try {
-            InetAddress ipAddr = InetAddress.getByName("google.com");
-            return !ipAddr.equals("");
-
-        } catch (Exception e) {
-            return false;
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) return false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            android.net.Network network = cm.getActiveNetwork();
+            if (network == null) return false;
+            android.net.NetworkCapabilities capabilities = cm.getNetworkCapabilities(network);
+            return capabilities != null
+                    && capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
         }
+        return isConnectionAvailable();
     }
     int localPort = 0;
     private boolean startAndroidWebServer() {

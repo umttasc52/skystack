@@ -56,10 +56,8 @@ function CCreditsPanel() {
         lightPosition["x"] = cameraPosition["x"];
         lightPosition["y"] = cameraPosition["y"];
         doc["addChild"](lightPosition);
-        options = s_oSpriteLibrary["getSprite"]("logo_ctl");
-        table = createBitmap(options);
-        table["regX"] = options["width"] / 2;
-        table["regY"] = options["height"] / 2;
+        table = new createjs.Text("SkyStack", "64px " + FONT_GAME, TEXT_COLOR);
+        table["textAlign"] = "center";
         table["x"] = CANVAS_WIDTH / 2;
         table["y"] = cameraPosition["y"] + 100;
         doc["addChild"](table);
@@ -99,7 +97,7 @@ function CCreditsPanel() {
             }, 1000, createjs["Ease"]["bounceOut"])["wait"](3000)["to"]({
                 alpha: 0
             }, 1000, createjs["Ease"]["cubicOut"])["call"](function() {
-                doc["removeChild"](style);
+                doc["removeChild"](table);
                 _0x3fc6xc = 0;
             });
         }
