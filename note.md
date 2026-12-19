@@ -197,3 +197,10 @@
 - Gizlilik politikasındaki veri toplama, saklama, paylaşım ve iletişim bilgileri site sahibi tarafından doğrulanmalı; kod bu hukuki beyanları uydurmamalı.
 - Play Console Data Safety beyanı, kullanılan SDK'ların gerçek veri davranışına göre tamamlanmalı.
 - `versionCode` mevcut sürümün Play Console'daki son sürümüne göre artırılmalı.
+
+### Son kontrol notları
+
+- Oyun WebView'inde yalnızca izin verilen loopback hostundan gelen alt kaynaklar yükleniyor; harici alt kaynak istekleri engelleniyor.
+- Gizlilik seçenekleri ekranından dönüldüğünde reklam izin durumu yeniden kontrol ediliyor; izin yoksa banner ve tam ekran reklam referansları temizleniyor.
+- Yerel HTTP sunucusu başlatılamazsa tekrar deneme düğmesi sunucuyu yeniden başlatmayı deniyor.
+- CI iş akışı `320d138` commit'i için başlatıldı; son kontrolde derleme/lint adımı devam ediyordu. Daha sonraki ek WebView ve sunucu düzeltmeleri bu çalışmanın dışında kaldı; güncel HEAD için yeniden CI sonucu gerekli.
