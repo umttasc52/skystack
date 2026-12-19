@@ -91,8 +91,8 @@ public class UtilsManager extends UtilsAdmob {
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.setType("text/plain");
         intent.putExtra(Intent.EXTRA_TEXT,
-                activity.getString(R.string.app_name) + "\\n"
-                        + activity.getString(R.string.share_description) + "\\n"
+                activity.getString(R.string.app_name) + "\n"
+                        + activity.getString(R.string.share_description) + "\n"
                         + "https://play.google.com/store/apps/details?id=" + activity.getPackageName());
         try {
             activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.app_name)));
