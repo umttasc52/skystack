@@ -8,6 +8,7 @@ import android.app.DownloadManager.Request;
 import android.os.Environment;
 import android.webkit.CookieManager;
 
+import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
