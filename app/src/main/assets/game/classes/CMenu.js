@@ -73,9 +73,12 @@ function CMenu() {
         _oButPrivacy.textAlign = "center";
         _oButPrivacy.textBaseline = "middle";
         _oButPrivacy.x = CANVAS_WIDTH / 2;
-        _oButPrivacy.y = CANVAS_HEIGHT - 28;
+        _oButPrivacy.y = CANVAS_HEIGHT - 90;
         _oButPrivacy.cursor = "pointer";
-        _oButPrivacy.addEventListener(ON_MOUSE_UP, this._onButPrivacyRelease, this);
+        _oButPrivacy.mouseEnabled = true;
+        _oButPrivacy.hitArea = new createjs.Shape();
+        _oButPrivacy.hitArea.graphics.beginFill("#000").drawRect(-100, -24, 200, 48);
+        _oButPrivacy.addEventListener("click", this._onButPrivacyRelease, this);
         s_oStage.addChild(_oButPrivacy);
 		
 		
