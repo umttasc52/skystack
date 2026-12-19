@@ -19,7 +19,7 @@ import static java.lang.Thread.sleep;
 import androidx.annotation.NonNull;
 
 
-import com.company.R;
+import com.company.game.R;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.Task;
