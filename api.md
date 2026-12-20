@@ -231,6 +231,7 @@ Hata yanıtı örnekleri:
 | 404 | `app_not_found` | Slug ile uygulama bulunamadı |
 | 405 | `method_not_allowed` | Bu endpoint için HTTP metodu desteklenmiyor |
 | 413 | `payload_too_large` | Gövde 12 KB sınırını aşıyor |
+| 429 | `rate_limited` | Uygulama/IP başına dakikada 60 hata raporu sınırı aşıldı |
 | 503 | `service_unavailable` | Sunucu/veritabanı işlemi başarısız |
 
 ### Veritabanı
