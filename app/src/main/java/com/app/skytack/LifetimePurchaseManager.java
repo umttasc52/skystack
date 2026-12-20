@@ -58,7 +58,7 @@ public final class LifetimePurchaseManager {
 
     public void setProductId(String id) {
         if (id != null && id.matches("[a-z][a-z0-9_]{0,99}")) productId = id;
-        if (billing.isReady()) queryProduct(false);
+        if (billing.isReady()) { queryOwnedPurchases(); queryProduct(false); }
     }
 
     public void buy() {
