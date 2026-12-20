@@ -121,8 +121,8 @@ function CMenu() {
 		_oLogo.regX = oSpriteLogo.width * 0.5;
         _oLogo.regY = oSpriteLogo.height * 0.5;
         _oLogo.rotation = -15;
-		_oLogo.scaleX = 1.5;
-		_oLogo.scaleY = 1.5;
+		_oLogo.scaleX = 1.0;
+		_oLogo.scaleY = 1.0;
         s_oStage.addChild(_oLogo);
 
 
