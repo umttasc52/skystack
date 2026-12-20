@@ -46,6 +46,15 @@ jobs:
               assert re.search(r"(?m)^package com\.app\.skytack;", source), f"Wrong package declaration: {path}"
               assert "com.company.game" not in source, f"Stale package reference: {path}"
 
+          api_config = (java_root / "ApiConfig.java").read_text(encoding="utf-8")
+          api_client = (java_root / "MobilProfApi.java").read_text(encoding="utf-8")
+          ads_source = (java_root / "UtilsAdmob.java").read_text(encoding="utf-8")
+          assert '"https://mobilprof.store"' in api_config, "MobilProf base URL must live in ApiConfig"
+          assert "MobilProfApi.getJson(ApiConfig.appConfigUrl())" in ads_source, "Ad config must use central API client"
+          assert "pendingInterstitialShow" not in ads_source, "Interstitial must never show late after the triggering event"
+          assert "setInstanceFollowRedirects(false)" in api_client, "API client must not follow redirects"
+          assert "MAX_RESPONSE_BYTES" in api_client, "API response size limit is missing"
+
           manifest_path = app / "src/main/AndroidManifest.xml"
           manifest = ET.parse(manifest_path).getroot()
           android_ns = "{http://schemas.android.com/apk/res/android}"
