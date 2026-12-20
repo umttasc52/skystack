@@ -9,13 +9,10 @@ import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.app.skytack.R;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.UserMessagingPlatform;
 
 public class PrivacyActivity extends AppCompatActivity {
-    private static final String POLICY_URL =
-            "https://mobilprof.store/privacy/skystack/skystack.php";
     private WebView policyWebView;
     private Button privacyOptionsButton;
 
@@ -23,12 +20,9 @@ public class PrivacyActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Keep the privacy page fully opaque and hide the status bar so the game
-        // behind the previous Activity cannot show through at the top.
         getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().setStatusBarColor(android.graphics.Color.WHITE);
-
         setContentView(R.layout.privacy_policy);
 
         policyWebView = findViewById(R.id.privacy_webview);
@@ -46,14 +40,12 @@ public class PrivacyActivity extends AppCompatActivity {
         policyWebView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return !isPolicyHost(request.getUrl().getHost())
-                        || !"https".equalsIgnoreCase(request.getUrl().getScheme());
+                return !isAllowedPolicyUrl(request.getUrl().toString());
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                android.net.Uri uri = android.net.Uri.parse(url);
-                return !isPolicyHost(uri.getHost()) || !"https".equalsIgnoreCase(uri.getScheme());
+                return !isAllowedPolicyUrl(url);
             }
 
             @Override
@@ -64,12 +56,13 @@ public class PrivacyActivity extends AppCompatActivity {
 
             @Override
             @SuppressWarnings("deprecation")
-            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+            public void onReceivedError(WebView view, int errorCode,
+                                        String description, String failingUrl) {
                 if (android.os.Build.VERSION.SDK_INT < 23) showOfflineFallback();
             }
         });
 
-        policyWebView.loadUrl(POLICY_URL);
+        policyWebView.loadUrl(ApiConfig.privacyUrl());
 
         ConsentInformation consentInformation =
                 UserMessagingPlatform.getConsentInformation(this);
@@ -79,26 +72,34 @@ public class PrivacyActivity extends AppCompatActivity {
                         ? View.VISIBLE : View.GONE);
         privacyOptionsButton.setOnClickListener(v ->
                 UserMessagingPlatform.showPrivacyOptionsForm(this, error -> {
-                    if (error != null) android.util.Log.w("PrivacyActivity",
-                            "Privacy options error: " + error.getMessage());
+                    if (error != null) {
+                        android.util.Log.w("PrivacyActivity",
+                                "Privacy options error: " + error.getMessage());
+                    }
                 }));
+    }
 
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+    private boolean isAllowedPolicyUrl(String value) {
+        try {
+            android.net.Uri uri = android.net.Uri.parse(value);
+            return "https".equalsIgnoreCase(uri.getScheme())
+                    && uri.getHost() != null
+                    && uri.getHost().equalsIgnoreCase("mobilprof.store")
+                    && uri.getUserInfo() == null;
+        } catch (RuntimeException ignored) {
+            return false;
         }
     }
 
-    private boolean isPolicyHost(String host) {
-        return host != null && host.equalsIgnoreCase("mobilprof.store");
-    }
-
     private void showOfflineFallback() {
+        if (policyWebView == null || isFinishing()) return;
+        String policyUrl = ApiConfig.privacyUrl();
         String html = "<html><body><h3>SkyStack Gizlilik Politikası</h3>"
                 + "<p>Gizlilik politikası şu anda yüklenemiyor. İnternet bağlantınızı kontrol edip "
-                + "yeniden deneyin.</p><p><a href='" + POLICY_URL + "'>Gizlilik politikasını aç</a></p>"
-                + "</body></html>";
-        policyWebView.loadDataWithBaseURL("https://mobilprof.store/", html,
-                "text/html", "UTF-8", null);
+                + "yeniden deneyin.</p><p><a href='" + policyUrl
+                + "'>Gizlilik politikasını yeniden aç</a></p></body></html>";
+        policyWebView.loadDataWithBaseURL(ApiConfig.BASE_URL + "/",
+                html, "text/html", "UTF-8", null);
     }
 
     @Override
