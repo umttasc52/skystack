@@ -37,6 +37,8 @@ public final class LifetimePurchaseManager {
     private String productId = "skystack_no_ads";
     private ProductDetails productDetails;
     private volatile boolean noAds;
+    private volatile boolean billingEnabled;
+    private volatile boolean offlineEnabled = true;
     private boolean pendingLaunch;
 
     public LifetimePurchaseManager(MainActivity activity) {
@@ -53,6 +55,7 @@ public final class LifetimePurchaseManager {
                 .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
                 .build();
         connectAndRestore();
+        loadRemoteBillingConfig();
     }
 
     public boolean hasNoAds() { return noAds || readVerifiedOfflineEntitlement(); }
@@ -63,6 +66,10 @@ public final class LifetimePurchaseManager {
     }
 
     public void buy() {
+        if (!billingEnabled) {
+            activity.runOnUiThread(() -> android.widget.Toast.makeText(activity, "Satın alma şu anda kullanılamıyor.", android.widget.Toast.LENGTH_SHORT).show());
+            return;
+        }
         pendingLaunch = true;
         if (!billing.isReady()) { connectAndRestore(); return; }
         pendingLaunch = false;
@@ -125,6 +132,25 @@ public final class LifetimePurchaseManager {
         });
     }
 
+    private void loadRemoteBillingConfig() {
+        new Thread(() -> {
+            try {
+                JSONObject response = MobilProfApi.getJson(ApiConfig.appConfigUrl());
+                JSONObject data = response.optJSONObject("data");
+                JSONObject app = data == null ? null : data.optJSONObject("app");
+                JSONObject billingConfig = app == null ? null : app.optJSONObject("billing");
+                if (billingConfig == null) return;
+                String remoteProductId = billingConfig.optString("product_id", "");
+                if (remoteProductId.matches("[a-z][a-z0-9_]{0,99}")) productId = remoteProductId;
+                billingEnabled = billingConfig.optBoolean("enabled", false);
+                offlineEnabled = billingConfig.optBoolean("offline_enabled", true);
+                if (billing.isReady()) { queryProduct(false); queryOwnedPurchases(); }
+            } catch (Exception error) {
+                Log.w(TAG, "Remote billing configuration unavailable", error);
+            }
+        }, "SkyStackBillingConfig").start();
+    }
+
     private void processPurchase(Purchase purchase) {
         if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED
                 || !purchase.getProducts().contains(productId)) return;
@@ -141,7 +167,7 @@ public final class LifetimePurchaseManager {
             if (!response.optBoolean("success", false) || data == null
                     || !data.optBoolean("verified", false)
                     || !productId.equals(data.optString("product_id"))) return;
-            saveVerifiedOfflineEntitlement();
+            if (data.optBoolean("offline_enabled", true) && offlineEnabled) saveVerifiedOfflineEntitlement();
             activity.runOnUiThread(() -> {
                 noAds = true;
                 if (activity.manager != null) activity.manager.setNoAdsEntitlement(true);
