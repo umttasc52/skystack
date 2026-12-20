@@ -44,6 +44,10 @@ public final class ErrorReporter {
         });
     }
 
+    public static void info(String source, String message) {
+        report("info", source, message, "");
+    }
+
     public static void warning(String source, String message) {
         report("warning", source, message, "");
     }
