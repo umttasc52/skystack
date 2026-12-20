@@ -21,6 +21,7 @@ public class Gdpr {
     public void make(Activity activity, Runnable onConsentReady) {
         this.activity = activity;
         this.consentReadyCallback = onConsentReady;
+        ErrorReporter.info("ad_diagnostics", "GDPR/UMP izin kontrolü başlatıldı.");
 
         if (!activity.getResources().getBoolean(R.bool.enable_gdpr)) {
             notifyIfAdsAllowed(true);
@@ -37,6 +38,7 @@ public class Gdpr {
                 params,
                 () -> {
                     if (!isActivityUsable()) return;
+                    ErrorReporter.info("ad_diagnostics", "UMP izin bilgisi alındı. canRequestAds=" + consentInformation.canRequestAds());
                     notifyIfAdsAllowed(false);
                     UserMessagingPlatform.loadAndShowConsentFormIfRequired(
                             activity,
@@ -45,6 +47,7 @@ public class Gdpr {
                 },
                 error -> {
                     Log.w(TAG, "Consent info update failed: " + error.getMessage());
+                    ErrorReporter.error("ad_diagnostics", "UMP izin bilgisi alınamadı: " + error.getMessage(), null);
                     notifyIfAdsAllowed(false);
                 }
         );
@@ -53,6 +56,7 @@ public class Gdpr {
     private void onConsentFormFinished(@Nullable FormError error) {
         if (error != null) {
             Log.w(TAG, "Consent form error: " + error.getMessage());
+            ErrorReporter.warning("ad_diagnostics", "UMP izin formu hatası: " + error.getMessage());
         }
         notifyIfAdsAllowed(false);
     }
@@ -61,6 +65,7 @@ public class Gdpr {
         if (callbackSent || !isActivityUsable()) return;
         if (gdprDisabled || (consentInformation != null && consentInformation.canRequestAds())) {
             callbackSent = true;
+            ErrorReporter.info("ad_diagnostics", "Reklam isteğine izin verildi; SDK başlatma callback'i çalıştırılıyor.");
             if (consentReadyCallback != null) consentReadyCallback.run();
         }
     }
