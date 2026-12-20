@@ -1,6 +1,7 @@
 package com.app.skytack;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.os.Handler;
 import android.os.Looper;
@@ -25,11 +26,6 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -37,7 +33,6 @@ import java.util.concurrent.Executors;
 
 public class UtilsAdmob {
     private static final String TAG = "SkyStackAds";
-    private static final String CONFIG_URL = "https://mobilprof.store/api/v1/apps/skystack";
     private static final long MAX_RETRY_MS = 5 * 60_000L;
 
     protected boolean is_testing;
@@ -56,7 +51,8 @@ public class UtilsAdmob {
     private Boolean lastConsentAllowed;
     private boolean bannerLoading;
     private boolean interstitialLoading;
-    private boolean pendingInterstitialShow;
+    private boolean bannerConfigWarningSent;
+    private boolean interstitialConfigWarningSent;
     private int bannerRetryAttempt;
     private int interstitialRetryAttempt;
     private final Handler adRetryHandler = new Handler(Looper.getMainLooper());
@@ -85,67 +81,110 @@ public class UtilsAdmob {
         if (!enable_banner) hideBannerSpace();
     }
 
+    /**
+     * Loads the current app configuration. The last validated response is retained
+     * locally so a temporary network/API outage does not erase working ad settings.
+     */
     public void loadRemoteConfig(Runnable onComplete) {
-        if (activity == null) {
-            if (onComplete != null) onComplete.run();
+        final MainActivity target = activity;
+        if (target == null || target.isFinishing()) {
+            if (onComplete != null) new Handler(Looper.getMainLooper()).post(onComplete);
             return;
         }
-        configExecutor.execute(() -> {
-            HttpURLConnection connection = null;
-            try {
-                connection = (HttpURLConnection) new URL(CONFIG_URL).openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(10000);
-                connection.setReadTimeout(10000);
-                connection.setUseCaches(false);
-                connection.setRequestProperty("Accept", "application/json");
-                connection.setRequestProperty("Cache-Control", "no-cache");
-                int status = connection.getResponseCode();
-                if (status != HttpURLConnection.HTTP_OK) {
-                    throw new IllegalStateException("MobilProf API HTTP " + status);
-                }
-                StringBuilder body = new StringBuilder();
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                        connection.getInputStream(), StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) body.append(line);
+
+        try {
+            configExecutor.execute(() -> {
+                JSONObject config = null;
+                Exception networkError = null;
+                try {
+                    JSONObject response = MobilProfApi.getJson(ApiConfig.appConfigUrl());
+                    validateAndApplyResponse(response, target);
+                    config = response;
+                    target.getSharedPreferences(ApiConfig.PREFS_NAME, Context.MODE_PRIVATE)
+                            .edit()
+                            .putString(ApiConfig.KEY_LAST_GOOD_APP_CONFIG, response.toString())
+                            .apply();
+                    Log.i(TAG, "Remote app configuration loaded and cached");
+                } catch (Exception error) {
+                    networkError = error;
+                    Log.w(TAG, "Live MobilProf config unavailable; checking last known-good config", error);
+                    SharedPreferences preferences = target.getSharedPreferences(
+                            ApiConfig.PREFS_NAME, Context.MODE_PRIVATE);
+                    String cached = preferences.getString(ApiConfig.KEY_LAST_GOOD_APP_CONFIG, null);
+                    if (cached != null && !cached.trim().isEmpty()) {
+                        try {
+                            JSONObject cachedResponse = new JSONObject(cached);
+                            validateAndApplyResponse(cachedResponse, target);
+                            config = cachedResponse;
+                            Log.i(TAG, "Using last known-good MobilProf configuration");
+                        } catch (Exception cacheError) {
+                            Log.e(TAG, "Cached MobilProf configuration is invalid", cacheError);
+                        }
+                    }
                 }
 
-                JSONObject root = new JSONObject(body.toString());
-                if (!root.optBoolean("success")) {
-                    throw new IllegalStateException("MobilProf API returned success=false");
+                if (config == null) {
+                    bannerAdUnitId = null;
+                    interstitialAdUnitId = null;
+                    ErrorReporter.error("mobilprof_config",
+                            "Canlı ve önbelleğe alınmış MobilProf yapılandırması kullanılamadı",
+                            networkError);
+                } else if (networkError != null) {
+                    ErrorReporter.warning("mobilprof_config",
+                            "MobilProf bağlantısı başarısız; son geçerli yapılandırma kullanıldı.");
                 }
-                JSONObject app = root.getJSONObject("data").getJSONObject("app");
-                String packageName = app.optString("package_name", "").trim();
-                if (!activity.getPackageName().equals(packageName)) {
-                    throw new IllegalStateException("Package mismatch: API=" + packageName
-                            + ", installed=" + activity.getPackageName());
-                }
-                JSONObject admob = app.optJSONObject("admob");
-                if (admob == null) throw new IllegalStateException("API admob object is missing");
 
-                bannerAdUnitId = cleanId(admob.optString("banner_id", ""));
-                interstitialAdUnitId = cleanId(admob.optString("interstitial_id", ""));
-                Log.i(TAG, "Remote config OK. Banner ID present=" + (bannerAdUnitId != null)
-                        + ", Interstitial ID present=" + (interstitialAdUnitId != null));
-            } catch (Exception error) {
-                bannerAdUnitId = null;
-                interstitialAdUnitId = null;
-                Log.e(TAG, "Unable to load ad configuration from MobilProf", error);
-                ErrorReporter.error("mobilprof_config", "Reklam ayarları API üzerinden alınamadı", error);
-            } finally {
-                if (connection != null) connection.disconnect();
-                if (activity != null && !activity.isFinishing() && onComplete != null) {
-                    new Handler(Looper.getMainLooper()).post(onComplete);
+                if (onComplete != null) {
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        if (activity == target && !target.isFinishing()
+                                && (android.os.Build.VERSION.SDK_INT < 17 || !target.isDestroyed())) {
+                            onComplete.run();
+                        }
+                    });
                 }
-            }
-        });
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            Log.w(TAG, "Configuration executor is already closed");
+        }
     }
 
-    private String cleanId(String value) {
+    private void validateAndApplyResponse(JSONObject root, Context context) throws Exception {
+        if (root == null || !root.optBoolean("success", false)) {
+            throw new IllegalStateException("MobilProf response success flag is false or missing");
+        }
+        JSONObject data = root.optJSONObject("data");
+        JSONObject app = data == null ? null : data.optJSONObject("app");
+        if (app == null) throw new IllegalStateException("MobilProf data.app is missing");
+
+        String slug = app.optString("slug", "").trim();
+        if (!ApiConfig.APP_SLUG.equals(slug)) {
+            throw new IllegalStateException("MobilProf app slug does not match this application");
+        }
+        String packageName = app.optString("package_name", "").trim();
+        if (!context.getPackageName().equals(packageName)
+                || !ApiConfig.EXPECTED_PACKAGE.equals(packageName)) {
+            throw new IllegalStateException("MobilProf package name does not match installed application");
+        }
+
+        JSONObject admob = app.optJSONObject("admob");
+        if (admob == null) throw new IllegalStateException("MobilProf data.app.admob is missing");
+
+        String banner = cleanAdUnitId(admob.optString("banner_id", null));
+        String interstitial = cleanAdUnitId(admob.optString("interstitial_id", null));
+        bannerAdUnitId = banner;
+        interstitialAdUnitId = interstitial;
+        bannerConfigWarningSent = false;
+        interstitialConfigWarningSent = false;
+    }
+
+    private String cleanAdUnitId(String value) {
         if (value == null) return null;
         String id = value.trim();
-        return id.isEmpty() || "null".equalsIgnoreCase(id) ? null : id;
+        if (id.isEmpty() || "null".equalsIgnoreCase(id)) return null;
+        if (!id.matches("^ca-app-pub-[0-9]{16}/[0-9]{10}$")) {
+            throw new IllegalArgumentException("MobilProf returned an invalid AdMob ad unit ID");
+        }
+        return id;
     }
 
     public void startAdsIfAllowed() {
@@ -174,7 +213,6 @@ public class UtilsAdmob {
             if (lastConsentAllowed == null || lastConsentAllowed) {
                 show_banner(false);
                 mInterstitialAd = null;
-                pendingInterstitialShow = false;
             }
             lastConsentAllowed = false;
             return;
@@ -199,7 +237,9 @@ public class UtilsAdmob {
     protected void show_banner(Boolean visible) {
         if (activity == null) return;
         activity.runOnUiThread(() -> {
-            if (mAdView != null) mAdView.setVisibility(Boolean.TRUE.equals(visible) ? View.VISIBLE : View.GONE);
+            if (mAdView != null) {
+                mAdView.setVisibility(Boolean.TRUE.equals(visible) ? View.VISIBLE : View.GONE);
+            }
         });
     }
 
@@ -209,10 +249,15 @@ public class UtilsAdmob {
                 || bannerLoading) return;
 
         if (bannerAdUnitId == null) {
-            Log.e(TAG, "Banner not requested: MobilProf banner_id is empty");
-            ErrorReporter.warning("admob_banner", "MobilProf API yanıtında banner_id boş.");
+            if (!bannerConfigWarningSent) {
+                bannerConfigWarningSent = true;
+                Log.w(TAG, "Banner not requested: MobilProf banner_id is empty");
+                ErrorReporter.warning("admob_banner", "MobilProf API yanıtında banner_id boş.");
+            }
+            hideBannerSpace();
             return;
         }
+
         LinearLayout main = activity.findViewById(R.id.main);
         if (main == null) {
             Log.e(TAG, "Banner not requested: main layout was not found");
@@ -235,17 +280,19 @@ public class UtilsAdmob {
                 public void onAdLoaded() {
                     bannerLoading = false;
                     bannerRetryAttempt = 0;
-                    mAdView.setVisibility(View.VISIBLE);
+                    if (mAdView != null) mAdView.setVisibility(View.VISIBLE);
                     Log.i(TAG, "Banner loaded successfully");
                 }
 
                 @Override
                 public void onAdFailedToLoad(@NonNull LoadAdError error) {
                     bannerLoading = false;
+                    if (mAdView != null) mAdView.setVisibility(View.GONE);
                     Log.e(TAG, "Banner load failed. code=" + error.getCode()
                             + ", domain=" + error.getDomain()
                             + ", message=" + error.getMessage());
-                    ErrorReporter.error("admob_banner", "Banner yüklenemedi: " + error.getMessage(), null);
+                    ErrorReporter.error("admob_banner",
+                            "Banner yüklenemedi: " + error.getMessage(), null);
                     scheduleBannerRetry();
                 }
 
@@ -263,7 +310,7 @@ public class UtilsAdmob {
                 mAdView.setLayoutParams(params);
             }
         }
-        mAdView.setVisibility(View.VISIBLE);
+        mAdView.setVisibility(View.GONE);
         bannerLoading = true;
         Log.i(TAG, "Requesting banner ad");
         mAdView.loadAd(createAdRequest());
@@ -284,10 +331,15 @@ public class UtilsAdmob {
                 || interstitialLoading || mInterstitialAd != null
                 || (activity.gdpr != null && !activity.gdpr.canRequestAds())) return;
         if (interstitialAdUnitId == null) {
-            Log.e(TAG, "Interstitial not requested: MobilProf interstitial_id is empty");
-            ErrorReporter.warning("admob_interstitial", "MobilProf API yanıtında interstitial_id boş.");
+            if (!interstitialConfigWarningSent) {
+                interstitialConfigWarningSent = true;
+                Log.w(TAG, "Interstitial not requested: MobilProf interstitial_id is empty");
+                ErrorReporter.warning("admob_interstitial",
+                        "MobilProf API yanıtında interstitial_id boş.");
+            }
             return;
         }
+
         adRetryHandler.removeCallbacks(interstitialRetry);
         interstitialLoading = true;
         Log.i(TAG, "Requesting interstitial ad");
@@ -299,7 +351,6 @@ public class UtilsAdmob {
                         if (activity == null || activity.isFinishing()
                                 || (activity.gdpr != null && !activity.gdpr.canRequestAds())) {
                             mInterstitialAd = null;
-                            pendingInterstitialShow = false;
                             return;
                         }
                         interstitialRetryAttempt = 0;
@@ -316,7 +367,8 @@ public class UtilsAdmob {
                             public void onAdFailedToShowFullScreenContent(AdError error) {
                                 mInterstitialAd = null;
                                 Log.e(TAG, "Interstitial show failed: " + error.getMessage());
-                                ErrorReporter.error("admob_interstitial", "Interstitial gösterilemedi: " + error.getMessage(), null);
+                                ErrorReporter.error("admob_interstitial",
+                                        "Interstitial gösterilemedi: " + error.getMessage(), null);
                                 scheduleInterstitialRetry();
                             }
 
@@ -325,10 +377,6 @@ public class UtilsAdmob {
                                 mInterstitialAd = null;
                             }
                         });
-                        if (pendingInterstitialShow) {
-                            pendingInterstitialShow = false;
-                            showLoadedInterstitial();
-                        }
                     }
 
                     @Override
@@ -338,7 +386,8 @@ public class UtilsAdmob {
                         Log.e(TAG, "Interstitial load failed. code=" + error.getCode()
                                 + ", domain=" + error.getDomain()
                                 + ", message=" + error.getMessage());
-                        ErrorReporter.error("admob_interstitial", "Interstitial yüklenemedi: " + error.getMessage(), null);
+                        ErrorReporter.error("admob_interstitial",
+                                "Interstitial yüklenemedi: " + error.getMessage(), null);
                         scheduleInterstitialRetry();
                     }
                 });
@@ -354,12 +403,15 @@ public class UtilsAdmob {
         adRetryHandler.postDelayed(interstitialRetry, delayMs);
     }
 
+    /**
+     * Never queue a fullscreen ad for a later moment. If it is not ready at the
+     * gameplay event, skip it and preload for the next eligible event.
+     */
     public void show_inter() {
         if (activity == null || activity.isFinishing()
                 || (activity.gdpr != null && !activity.gdpr.canRequestAds())) return;
         if (mInterstitialAd == null) {
-            pendingInterstitialShow = true;
-            Log.i(TAG, "Interstitial requested before ready; showing when load completes");
+            Log.i(TAG, "Interstitial not ready; skipping this opportunity");
             if (!interstitialLoading) prepare_inter();
             return;
         }
@@ -388,7 +440,6 @@ public class UtilsAdmob {
             mAdView = null;
         }
         mInterstitialAd = null;
-        pendingInterstitialShow = false;
         interstitialLoading = false;
         bannerLoading = false;
         configExecutor.shutdownNow();
