@@ -135,7 +135,6 @@ function CWinPanel(oSpriteBg, bEnd) {
         });
 
         $(s_oMain).trigger("save_score", iScore);
-		gradle.save_score(iScore, 0);
         $(s_oMain).trigger("share_event", iScore);
     };
 
