@@ -40,6 +40,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         setContentView(R.layout.activity_main);
         init_screen();
         ErrorReporter.install(this);
+        ErrorReporter.info("diagnostics", "SkyStack hata raporlama bağlantı testi: uygulama başlatıldı.");
 
         LinearLayout main = findViewById(R.id.main);
         main.setVisibility(View.INVISIBLE);
