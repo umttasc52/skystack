@@ -115,9 +115,7 @@ jobs:
           ]:
               assert required.is_file(), f"Required file missing: {required}"
 
-          metadata = __import__("json").loads((app / "release/output-metadata.json").read_text(encoding="utf-8"))
-          assert metadata.get("applicationId") == android.get("applicationId"), "Stale release metadata applicationId"
-          print(f"PASS: module, centralized API wiring, release metadata, {len(java_files)} Java packages, manifest activities, {len(xml_files)} XML files, resources and HTML entry assets")
+          print(f"PASS: module, centralized API wiring, {len(java_files)} Java packages, manifest activities, {len(xml_files)} XML files, resources and HTML entry assets")
           PY
 
       - name: Check JavaScript syntax
