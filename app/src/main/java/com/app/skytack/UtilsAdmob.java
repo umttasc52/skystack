@@ -47,6 +47,7 @@ public class UtilsAdmob {
     protected MainActivity activity;
     protected InterstitialAd mInterstitialAd;
 
+    private boolean noAdsEntitlement;
     private boolean adsInitializationStarted;
     private Boolean lastConsentAllowed;
     private boolean bannerLoading;
@@ -167,6 +168,11 @@ public class UtilsAdmob {
             throw new IllegalStateException("MobilProf package name does not match installed application");
         }
 
+        JSONObject billing = app.optJSONObject("billing");
+        if (billing != null && activity != null && activity.purchases != null) {
+            activity.purchases.setProductId(billing.optString("product_id", "skystack_no_ads"));
+        }
+
         JSONObject admob = app.optJSONObject("admob");
         if (admob == null) throw new IllegalStateException("MobilProf data.app.admob is missing");
 
@@ -188,7 +194,21 @@ public class UtilsAdmob {
         return id;
     }
 
+    public void setNoAdsEntitlement(boolean enabled) {
+        noAdsEntitlement = enabled;
+        if (enabled) {
+            adRetryHandler.removeCallbacksAndMessages(null);
+            mInterstitialAd = null;
+            interstitialLoading = false;
+            enable_banner = false;
+            enable_inter = false;
+            if (mAdView != null) { mAdView.destroy(); mAdView = null; }
+            hideBannerSpace();
+        }
+    }
+
     public void startAdsIfAllowed() {
+        if (noAdsEntitlement) return;
         if (activity == null || activity.isFinishing() || adsInitializationStarted) return;
         if (activity.gdpr != null && !activity.gdpr.canRequestAds()) {
             ErrorReporter.warning("ad_diagnostics", "SDK başlatılmadı: GDPR/UMP reklam isteğine henüz izin vermiyor.");
@@ -250,7 +270,7 @@ public class UtilsAdmob {
     }
 
     protected void prepare_banner() {
-        if (!enable_banner || activity == null || activity.isFinishing()
+        if (noAdsEntitlement || !enable_banner || activity == null || activity.isFinishing()
                 || (activity.gdpr != null && !activity.gdpr.canRequestAds())
                 || bannerLoading) return;
 
@@ -337,7 +357,7 @@ public class UtilsAdmob {
     }
 
     protected void prepare_inter() {
-        if (!enable_inter || activity == null || activity.isFinishing()
+        if (noAdsEntitlement || !enable_inter || activity == null || activity.isFinishing()
                 || interstitialLoading || mInterstitialAd != null
                 || (activity.gdpr != null && !activity.gdpr.canRequestAds())) return;
         if (interstitialAdUnitId == null) {
@@ -421,7 +441,7 @@ public class UtilsAdmob {
      * gameplay event, skip it and preload for the next eligible event.
      */
     public void show_inter() {
-        if (activity == null || activity.isFinishing()
+        if (noAdsEntitlement || activity == null || activity.isFinishing()
                 || (activity.gdpr != null && !activity.gdpr.canRequestAds())) return;
         if (mInterstitialAd == null) {
             Log.i(TAG, "Interstitial not ready; skipping this opportunity");
