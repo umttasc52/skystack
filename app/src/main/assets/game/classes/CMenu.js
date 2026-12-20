@@ -93,11 +93,11 @@ function CMenu() {
             return button;
         }
 
-        _oButNoAds = createMenuActionButton("REMOVE ADS  •  LIFETIME", CANVAS_HEIGHT - 174, 330, 48,
+        _oButNoAds = createMenuActionButton("REMOVE ADS  •  LIFETIME", CANVAS_HEIGHT - 174, 310, 46,
             "#ffe27a", "#f59b24", "#fff0ad", "#56300c", 18, function() { gradle.buyNoAds(); });
-        _oButRestore = createMenuActionButton("RESTORE PURCHASE", CANVAS_HEIGHT - 116, 290, 42,
+        _oButRestore = createMenuActionButton("RESTORE PURCHASE", CANVAS_HEIGHT - 116, 270, 40,
             "#ffffff", "#dcecff", "#ffffff", "#24516f", 16, function() { gradle.restoreNoAds(); });
-        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 64, 250, 38,
+        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 64, 230, 36,
             "rgba(12,72,110,0.88)", "rgba(7,48,82,0.92)", "rgba(255,255,255,0.72)", "#ffffff", 15,
             this._onButPrivacyRelease.bind(this));
 		
@@ -116,13 +116,13 @@ function CMenu() {
         var oSpriteLogo = s_oSpriteLibrary.getSprite("logo_menu");
 		
         _oLogo = createBitmap(oSpriteLogo);
-        _oLogo.x = CANVAS_WIDTH_HALF + 56;
+        _oLogo.x = CANVAS_WIDTH_HALF;
         _oLogo.y = -oSpriteLogo.width * 0.5; 
 		_oLogo.regX = oSpriteLogo.width * 0.5;
         _oLogo.regY = oSpriteLogo.height * 0.5;
         _oLogo.rotation = -15;
-		_oLogo.scaleX = 1.5;
-		_oLogo.scaleY = 1.5;
+		_oLogo.scaleX = 1.0;
+		_oLogo.scaleY = 1.0;
         s_oStage.addChild(_oLogo);
 
 
@@ -182,6 +182,13 @@ function CMenu() {
         if (_fRequestFullScreen && inIframe() === false) {
             _oButFullscreen.setPosition(_pStartPosFullscreen.x + iNewX, _pStartPosFullscreen.y + iNewY);
         }
+
+        // Keep the purchase actions inside the visible canvas when a device crops
+        // the top/bottom edges to fill a tall or wide display.
+        var bottomInset = Math.max(0, iNewY || 0);
+        if (_oButNoAds) _oButNoAds.y = CANVAS_HEIGHT - bottomInset - 174;
+        if (_oButRestore) _oButRestore.y = CANVAS_HEIGHT - bottomInset - 116;
+        if (_oButPrivacy) _oButPrivacy.y = CANVAS_HEIGHT - bottomInset - 64;
     };
 
     this.unload = function() {

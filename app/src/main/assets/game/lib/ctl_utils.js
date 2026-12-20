@@ -126,108 +126,54 @@ function getHeightOfIOSToolbars() {
 function sizeHandler() {
     window.scrollTo(0, 1);
 
-    if (!$("#canvas")) {
-        return;
-    }
+    var canvas = document.getElementById("canvas");
+    if (!canvas) return;
 
-    var h;
-    var iOS = (navigator.userAgent.match(/(iPad|iPhone|iPod)/g) ? true : false);
-
-    if (iOS) {
-        h = getIOSWindowHeight();
-    } else {
-        h = getSize("Height");
-    }
-
+    var iOS = /(iPad|iPhone|iPod)/g.test(navigator.userAgent);
+    var h = iOS ? getIOSWindowHeight() : getSize("Height");
     var w = getSize("Width");
 
     _checkOrientation(w, h);
 
-    s_iScaleFactor = 1;Math.min((h / CANVAS_HEIGHT), (w / CANVAS_WIDTH));
+    // Cover the available WebView while preserving the game's original aspect ratio.
+    // The previous implementation accidentally terminated the scale assignment and
+    // stretched width and height independently, distorting every menu asset.
+    var scale = Math.max(w / CANVAS_WIDTH, h / CANVAS_HEIGHT);
+    var destW = CANVAS_WIDTH * scale;
+    var destH = CANVAS_HEIGHT * scale;
+    var fOffsetX = (w - destW) / 2;
+    var fOffsetY = (h - destH) / 2;
 
-    var destW = CANVAS_WIDTH * (w / CANVAS_WIDTH);
-    var destH = CANVAS_HEIGHT * (h / CANVAS_HEIGHT);
+    s_iScaleFactor = scale;
+    s_iOffsetX = Math.max(0, -fOffsetX / scale);
+    s_iOffsetY = Math.max(0, -fOffsetY / scale);
 
-    var iAdd = 0;
-    if (destH < h) {
-        iAdd = h - destH;
-        destH += iAdd;
-        destW += iAdd * (CANVAS_WIDTH / CANVAS_HEIGHT);
-    } else if (destW < w) {
-        iAdd = w - destW;
-        destW += iAdd;
-        destH += iAdd * (CANVAS_HEIGHT / CANVAS_WIDTH);
-    }
+    if (s_oInterface !== null) s_oInterface.refreshButtonPos(s_iOffsetX, s_iOffsetY);
+    if (s_oMenu !== null) s_oMenu.refreshButtonPos(s_iOffsetX, s_iOffsetY);
+    if (s_oHelpPanel !== null) s_oHelpPanel.refreshButtonPos(s_iOffsetX, s_iOffsetY);
 
-    var fOffsetY = ((h / 2) - (destH / 2));
-    var fOffsetX = ((w / 2) - (destW / 2));
-    var fGameInverseScaling = (CANVAS_WIDTH / destW);
-
-    if (fOffsetX * fGameInverseScaling < -EDGEBOARD_X ||
-        fOffsetY * fGameInverseScaling < -EDGEBOARD_Y) {
-        s_iScaleFactor = Math.min(h / (CANVAS_HEIGHT - (EDGEBOARD_Y * 2)), w / (CANVAS_WIDTH - (EDGEBOARD_X * 2)));
-        destW = CANVAS_WIDTH * (w / (CANVAS_WIDTH - (EDGEBOARD_X * 2)));
-        destH = CANVAS_HEIGHT * (h / (CANVAS_HEIGHT - (EDGEBOARD_Y * 2)));
-        fOffsetY = (h - destH) / 2;
-        fOffsetX = (w - destW) / 2;
-
-        fGameInverseScaling = (CANVAS_WIDTH / destW);
-    }
-
-    s_iOffsetX = (-1 * fOffsetX * fGameInverseScaling);
-    s_iOffsetY = (-1 * fOffsetY * fGameInverseScaling);
-
-    if (fOffsetY >= 0) {
-        s_iOffsetY = 0;
-    }
-
-    if (fOffsetX >= 0) {
-        s_iOffsetX = 0;
-    }
-
-    if (s_oInterface !== null) {
-        s_oInterface.refreshButtonPos(s_iOffsetX, s_iOffsetY);
-    }
-    if (s_oMenu !== null) {
-        s_oMenu.refreshButtonPos(s_iOffsetX, s_iOffsetY);
-    }
-    if (s_oHelpPanel !== null) {
-        s_oHelpPanel.refreshButtonPos(s_iOffsetX, s_iOffsetY);
-    }
-
-    if (s_bIsIphone) {
-        canvas = document.getElementById('canvas');
+    if (iOS) {
         s_oStage.canvas.width = destW * 2;
         s_oStage.canvas.height = destH * 2;
         canvas.style.width = destW + "px";
         canvas.style.height = destH + "px";
-        var iScale = Math.min(destW / CANVAS_WIDTH, destH / CANVAS_HEIGHT);
-        s_oStage.scaleX = (destW / CANVAS_WIDTH) *2;
-		s_oStage.scaleY = (destH / CANVAS_HEIGHT) * 2;
+        s_oStage.scaleX = (destW / CANVAS_WIDTH) * 2;
+        s_oStage.scaleY = (destH / CANVAS_HEIGHT) * 2;
     } else if (s_bMobile || isChrome()) {
         $("#canvas").css("width", destW + "px");
         $("#canvas").css("height", destH + "px");
     } else {
         s_oStage.canvas.width = destW;
         s_oStage.canvas.height = destH;
-
-        s_iScaleFactor = Math.min(destW / CANVAS_WIDTH, destH / CANVAS_HEIGHT);
         s_oStage.scaleX = destW / CANVAS_WIDTH;
-		s_oStage.scaleY = destH / CANVAS_HEIGHT;//s_iScaleFactor;
+        s_oStage.scaleY = destH / CANVAS_HEIGHT;
     }
 
-
-    if (fOffsetY < 0) {
-        $("#canvas").css("top", fOffsetY + "px");
-    } else {
-        $("#canvas").css("top", "0px");
-    }
-
+    $("#canvas").css("top", fOffsetY + "px");
     $("#canvas").css("left", fOffsetX + "px");
 
     fullscreenHandler();
-};
-
+}
 function _checkOrientation(iWidth, iHeight) {
     if (s_bMobile && ENABLE_CHECK_ORIENTATION) {
         if (iWidth > iHeight) {

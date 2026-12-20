@@ -41,6 +41,8 @@ public class UtilsAdmob {
     private final ExecutorService configExecutor = Executors.newSingleThreadExecutor();
     protected boolean enable_banner = true;
     protected boolean enable_inter = true;
+    private boolean bannerEnabledByConfig = true;
+    private boolean interstitialEnabledByConfig = true;
     protected boolean banner_at_bottom = true;
     protected boolean banner_not_overlap = true;
     protected AdView mAdView;
@@ -71,6 +73,8 @@ public class UtilsAdmob {
         banner_at_bottom = activity.getResources().getBoolean(R.bool.banner_at_bottom);
         banner_not_overlap = activity.getResources().getBoolean(R.bool.banner_not_overlap);
         enable_inter = activity.getResources().getBoolean(R.bool.enable_inter);
+        bannerEnabledByConfig = enable_banner;
+        interstitialEnabledByConfig = enable_inter;
 
         if (is_testing) {
             List<String> testDevices = new ArrayList<>();
@@ -196,14 +200,29 @@ public class UtilsAdmob {
 
     public void setNoAdsEntitlement(boolean enabled) {
         noAdsEntitlement = enabled;
+        enable_banner = !enabled && bannerEnabledByConfig;
+        enable_inter = !enabled && interstitialEnabledByConfig;
+
         if (enabled) {
             adRetryHandler.removeCallbacksAndMessages(null);
             mInterstitialAd = null;
             interstitialLoading = false;
-            enable_banner = false;
-            enable_inter = false;
-            if (mAdView != null) { mAdView.destroy(); mAdView = null; }
+            bannerLoading = false;
+            if (mAdView != null) {
+                mAdView.destroy();
+                mAdView = null;
+            }
             hideBannerSpace();
+            return;
+        }
+
+        // Restore the configured ad switches if entitlement state is refreshed.
+        // A previously granted entitlement must not permanently disable ads if a
+        // later verified state says the user is not entitled.
+        if (adsInitializationStarted && activity != null && !activity.isFinishing()
+                && (activity.gdpr == null || activity.gdpr.canRequestAds())) {
+            prepare_banner();
+            prepare_inter();
         }
     }
 
