@@ -12,7 +12,7 @@
 
     <bool name="enable_gdpr">true</bool>
         <bool name="under_age">false</bool>
-        <string name="privacy_url">https://mobilprof.store/privacy/skystack/skystack.php</string>
+        <string name="privacy_url">https://mobilprof.store/privacy/skystack</string>
         <string name="privacy_policy">Privacy Policy</string>
         <string name="privacy_email">support@mobilprof.store</string>
     <string name="privacy_policy_unavailable">Privacy policy is currently unavailable.</string>
