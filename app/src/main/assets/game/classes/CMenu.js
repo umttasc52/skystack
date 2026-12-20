@@ -8,6 +8,8 @@ function CMenu() {
     var _oFBg;
     var _oButPlay;
     var _oButPrivacy;
+    var _oButNoAds;
+    var _oButRestore;
     var _oFade;
     var _oAudioToggle;
     var _oContainerReset;
@@ -61,11 +63,33 @@ function CMenu() {
 
         _oButPlay.pulseAnimation();
 		
-        _oButPrivacy = new createjs.Text("Privacy Policy", "26px Arial", "#ffffff");
+        _oButNoAds = new createjs.Text("Remove Ads - Lifetime", "24px Arial", "#ffffff");
+        _oButNoAds.textAlign = "center";
+        _oButNoAds.textBaseline = "middle";
+        _oButNoAds.x = CANVAS_WIDTH / 2;
+        _oButNoAds.y = CANVAS_HEIGHT - 150;
+        _oButNoAds.cursor = "pointer";
+        _oButNoAds.hitArea = new createjs.Shape();
+        _oButNoAds.hitArea.graphics.beginFill("#000").drawRect(-190, -34, 380, 68);
+        _oButNoAds.on("pressup", function(){ gradle.buyNoAds(); });
+        s_oStage.addChild(_oButNoAds);
+
+        _oButRestore = new createjs.Text("Restore Purchase", "21px Arial", "#ffffff");
+        _oButRestore.textAlign = "center";
+        _oButRestore.textBaseline = "middle";
+        _oButRestore.x = CANVAS_WIDTH / 2;
+        _oButRestore.y = CANVAS_HEIGHT - 105;
+        _oButRestore.cursor = "pointer";
+        _oButRestore.hitArea = new createjs.Shape();
+        _oButRestore.hitArea.graphics.beginFill("#000").drawRect(-160, -30, 320, 60);
+        _oButRestore.on("pressup", function(){ gradle.restoreNoAds(); });
+        s_oStage.addChild(_oButRestore);
+
+        _oButPrivacy = new createjs.Text("Privacy Policy", "20px Arial", "#ffffff");
         _oButPrivacy.textAlign = "center";
         _oButPrivacy.textBaseline = "middle";
         _oButPrivacy.x = CANVAS_WIDTH / 2;
-        _oButPrivacy.y = CANVAS_HEIGHT - 90;
+        _oButPrivacy.y = CANVAS_HEIGHT - 55;
         _oButPrivacy.cursor = "pointer";
         _oButPrivacy.mouseEnabled = true;
         _oButPrivacy.hitArea = new createjs.Shape();
@@ -160,6 +184,8 @@ function CMenu() {
         _oButPlay.unload();
         _oButPlay = null;
         if (_oButPrivacy) { s_oStage.removeChild(_oButPrivacy); _oButPrivacy = null; }
+        if (_oButNoAds) { s_oStage.removeChild(_oButNoAds); _oButNoAds = null; }
+        if (_oButRestore) { s_oStage.removeChild(_oButRestore); _oButRestore = null; }
 
 
         if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
