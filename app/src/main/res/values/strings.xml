@@ -9,7 +9,6 @@
         <bool name="banner_not_overlap">true</bool>
 
     <bool name="enable_inter">true</bool>
-        <string name="id_inter">ca-app-pub-2680848791349501/2325982561</string>
 
     <bool name="enable_gdpr">true</bool>
         <bool name="under_age">false</bool>
