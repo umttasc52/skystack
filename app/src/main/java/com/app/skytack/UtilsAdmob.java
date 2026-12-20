@@ -31,10 +31,20 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONObject;
 
 public class UtilsAdmob {
     protected boolean is_testing;
-    protected String system = "00";
+    private static final String CONFIG_URL = "https://mobilprof.store/api/v1/apps/skystack";
+    private String bannerAdUnitId;
+    private String interstitialAdUnitId;
+    private final ExecutorService configExecutor = Executors.newSingleThreadExecutor();
     protected boolean enable_banner = true;
     protected boolean enable_inter = true;
     protected boolean banner_at_bottom = true;
@@ -63,25 +73,14 @@ public class UtilsAdmob {
     public void init() {
         if (activity == null) return;
 
-        try {
-            ApplicationInfo app = activity.getPackageManager().getApplicationInfo(
-                    activity.getPackageName(), PackageManager.GET_META_DATA);
-            system = app.metaData == null ? "00" : String.valueOf(app.metaData.getString("system"));
-        } catch (PackageManager.NameNotFoundException e) {
-            Log.e("SkyStackAds", "App metadata unavailable", e);
-            system = "00";
-        }
-
         is_testing = activity.getResources().getBoolean(R.bool.is_testing);
         enable_banner = activity.getResources().getBoolean(R.bool.enable_banner);
         banner_at_bottom = activity.getResources().getBoolean(R.bool.banner_at_bottom);
         banner_not_overlap = activity.getResources().getBoolean(R.bool.banner_not_overlap);
         enable_inter = activity.getResources().getBoolean(R.bool.enable_inter);
-
-        if (!Objects.equals(system, "CODE92")) {
-            enable_banner = false;
-            enable_inter = false;
-        }
+ 
+        bannerAdUnitId = activity.getString(R.string.id_banner);
+        interstitialAdUnitId = activity.getString(R.string.id_inter);
 
         if (is_testing) {
             List<String> testDevices = new ArrayList<>();
@@ -91,6 +90,59 @@ public class UtilsAdmob {
         }
 
         if (!enable_banner) hideBannerSpace();
+    }
+
+    /**
+     * Reads this app's public configuration from MobilProf. Local resource IDs remain
+     * the fallback when the endpoint is unavailable or returns a different package.
+     */
+    public void loadRemoteConfig(Runnable onComplete) {
+        if (activity == null) {
+            if (onComplete != null) onComplete.run();
+            return;
+        }
+        configExecutor.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(CONFIG_URL).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(5000);
+                connection.setReadTimeout(5000);
+                connection.setUseCaches(true);
+                connection.setRequestProperty("Accept", "application/json");
+                int status = connection.getResponseCode();
+                if (status != HttpURLConnection.HTTP_OK) {
+                    throw new IllegalStateException("MobilProf API HTTP " + status);
+                }
+                StringBuilder body = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(connection.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) body.append(line);
+                }
+                JSONObject root = new JSONObject(body.toString());
+                if (!root.optBoolean("success")) throw new IllegalStateException("MobilProf API response unsuccessful");
+                JSONObject app = root.getJSONObject("data").getJSONObject("app");
+                if (!activity.getPackageName().equals(app.optString("package_name"))) {
+                    throw new IllegalStateException("MobilProf package name does not match this app");
+                }
+                JSONObject admob = app.optJSONObject("admob");
+                if (admob != null) {
+                    String banner = admob.optString("banner_id", "");
+                    String interstitial = admob.optString("interstitial_id", "");
+                    if (!banner.isEmpty()) bannerAdUnitId = banner;
+                    if (!interstitial.isEmpty()) interstitialAdUnitId = interstitial;
+                }
+                Log.i("SkyStackAds", "MobilProf remote ad configuration loaded");
+            } catch (Exception error) {
+                Log.w("SkyStackAds", "Remote config unavailable; using local ad IDs", error);
+            } finally {
+                if (connection != null) connection.disconnect();
+                if (activity != null && !activity.isFinishing() && onComplete != null) {
+                    new Handler(Looper.getMainLooper()).post(onComplete);
+                }
+            }
+        });
     }
 
     public void startAdsIfAllowed() {
@@ -173,6 +225,9 @@ public class UtilsAdmob {
             }
         }
 
+        if (bannerAdUnitId != null && !bannerAdUnitId.isEmpty()) {
+            mAdView.setAdUnitId(bannerAdUnitId);
+        }
         mAdView.setVisibility(View.VISIBLE);
         mAdView.setAdListener(new AdListener() {
             @Override
@@ -189,7 +244,9 @@ public class UtilsAdmob {
                 || (activity.gdpr != null && !activity.gdpr.canRequestAds())) return;
         adRetryHandler.removeCallbacks(interstitialRetry);
         interstitialLoading = true;
-        InterstitialAd.load(activity, activity.getString(R.string.id_inter),
+        String adUnitId = interstitialAdUnitId;
+        if (adUnitId == null || adUnitId.isEmpty()) return;
+        InterstitialAd.load(activity, adUnitId,
                 createAdRequest(), new InterstitialAdLoadCallback() {
                     @Override
                     public void onAdLoaded(@NonNull InterstitialAd ad) {
@@ -267,6 +324,7 @@ public class UtilsAdmob {
         mInterstitialAd = null;
         interstitialLoading = false;
         adRetryHandler.removeCallbacks(interstitialRetry);
+        configExecutor.shutdownNow();
         activity = null;
     }
 
