@@ -305,7 +305,7 @@ Yeni uygulama eklenirken bu sabitleri başka uygulamaya ait değerlerle bırakma
 - Android istemcisindeki `ApiConfig` yalnızca herkese açık endpoint ve uygulama kimliği ayarlarını tutar; sunucu sırrı/API anahtarı burada saklanmaz.
 - `MobilProfApi` yalnızca HTTPS `mobilprof.store` isteklerine izin verir, yönlendirmeleri takip etmez ve yanıt boyutunu sınırlar.
 - Reklam birimi kimlikleri API'den alınır; Google Mobile Ads App ID ise SDK'nın manifest başlangıç gereksinimi nedeniyle AndroidManifest.xml içinde build-time sabitidir ve uzaktan değiştirilmez.
-- Hata raporu POST endpoint'i API anahtarı kullanmaz. Sunucu, slug ve paket adı eşleşmesini kontrol eder. Paket adı gizli bir kimlik doğrulama anahtarı değildir; kötüye kullanıma karşı tek başına yeterli koruma sayılmaz.
+- Hata raporu POST endpoint'i API anahtarı kullanmaz. Sunucu, slug ve paket adı eşleşmesini kontrol eder ve her uygulama/IP için dakikada 60 rapor sınırı uygular. IP adresinin kendisi yerine SHA-256 özeti saklanır. Limit aşımında HTTP 429 `rate_limited` döner. Paket adı gizli bir kimlik doğrulama anahtarı değildir.
 - Üretim ortamında IP/slug bazlı hız sınırlaması, istek imzası veya uygulamaya özel token eklenmesi değerlendirilebilir.
 - İstemciye veritabanı parolası veya admin oturum bilgisi kesinlikle eklenmemelidir.
 - Stack trace ve cihaz bilgileri tanılama verisidir; gereksiz kişisel veri göndermeyin.
