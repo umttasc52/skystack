@@ -1,91 +1,83 @@
 # SkyStack — Görsel Kimlik Yenileme Planı
 
-## 1. Amaç
+## Durum
+- [x] Konsept seçimi tamamlandı: **C**
+- [x] C konseptinin ilk ikon görseli üretildi.
+- [x] Splash ekranı yönü belirlendi.
+- [ ] Üretim kalitesinde ayrı Android varlıklarının hazırlanması.
+- [ ] Android kaynaklarına entegrasyon.
+- [ ] Cihaz ve derleme testleri.
 
-SkyStack'in uygulama simgesi, açılış ekranı ve uygulama içi ilk açılış deneyimini tek bir görsel dil altında yenilemek. Tasarım modern, akılda kalıcı, küçük boyutlarda okunabilir ve oyunun mevcut atmosferiyle uyumlu olmalı.
+## 1. Seçilen konsept: C
 
-Bu dosya tasarım ve uygulama planıdır. Nihai görseller onaylanmadan mevcut kaynak dosyaları değiştirilmemelidir.
+**Kimlik:** Modern, dinamik ve teknoloji odaklı.
 
-## 2. Tasarım yönü
+**Ana sembol:** Mavi-mor geçişli, şerit formunda stilize “S” harfi.
 
-- **Ana fikir:** SkyStack adını çağrıştıran, gökyüzü ve üst üste yükselen blok/kule fikrini birleştiren özgün bir sembol.
-- **Stil:** Minimal, temiz, güçlü silüet; gereksiz küçük ayrıntı ve metin yok.
-- **Renk yaklaşımı:** Derin gece mavisi/lacivert ana zemin; gök mavisi ve turkuaz geçişler; vurgu için kontrollü sıcak bir ışık rengi kullanılabilir.
-- **Kontrast:** Açık ve koyu arka planlarda, ayrıca küçük uygulama simgesi boyutlarında net görünmeli.
-- **Tutarlılık:** İkon, splash screen ve varsa yükleme ekranı aynı renk paletini, sembolü ve ışık dilini kullanmalı.
+**Görsel dil:** Koyu gece laciverti zemin, mor ışık dalgaları, parlak mavi geçişler, temiz ve yüksek kontrastlı yüzeyler. İkon üzerinde metin kullanılmayacak.
 
-## 3. Uygulama simgesi (Launcher Icon)
+## 2. Renk paleti
 
-### Tasarım gereksinimleri
-- SkyStack'e özel, başka oyunların genel kule/blok ikonlarına benzemeyen ayırt edici bir sembol.
-- Android adaptive icon yapısına uygun ön plan ve arka plan katmanları.
-- Sembol güvenli alanın içinde kalmalı; daire, kare ve yuvarlatılmış maske kırpmalarında bozulmamalı.
-- Çok küçük boyutta da tanınmalı.
-- İkon üzerinde zorunlu olmadıkça yazı veya ince detay kullanılmamalı.
+| Kullanım | Renk |
+|---|---|
+| Ana mor | #8B5CF6 |
+| Ana mavi | #0EA5E9 |
+| Turkuaz vurgu | #22D3EE |
+| Koyu arka plan | #0F172A |
+| Açık metin | #F8FAFC |
 
-### Teslim edilecek dosyalar
-- Adaptive icon foreground (vektör veya yüksek çözünürlüklü PNG).
-- Adaptive icon background.
-- Gerekli mipmap yoğunlukları / Android kaynakları.
-- Play Store için 512×512 PNG.
-- Şeffaflık, kenar boşluğu ve maske uyumluluğu kontrol edilmiş son sürüm.
+Renkler nihai varlık üretiminde referans alınacak; farklı ekranlarda kontrast kontrolü yapılacak.
 
-### Mevcut entegrasyon
-AndroidManifest.xml şu anda android:icon="@mipmap/icon" kullanıyor. Yeni ikon hazırlanırken mevcut kaynak adı ve referansları kontrol edilmeli; manifest yalnızca yeni kaynak yapısı kesinleştiğinde güncellenmeli.
+## 3. Uygulama ikonu
 
-## 4. Splash screen (Açılış ekranı)
+- Android adaptive icon formatı kullanılacak.
+- Ön plan: S sembolü, şeffaf arka plan.
+- Arka plan: koyu lacivert/mor yüzey ve kontrollü dalga motifleri.
+- Sembol Android adaptive icon güvenli alanında kalacak.
+- Daire, kare ve yuvarlatılmış maske kırpmaları kontrol edilecek.
+- Play Store için ayrıca 512×512 PNG hazırlanacak.
+- Manifest şu anda `android:icon="@mipmap/icon"` kullanıyor. Kaynak isimleri doğrulanmadan manifest değiştirilmeyecek.
 
-### Tasarım gereksinimleri
-- İkonun ana sembolü merkezde veya optik merkeze yakın konumda.
-- Sade arka plan; ikonla aynı renk paleti ve görsel atmosfer.
-- Uygulama adı yalnızca kompozisyona katkı sağlıyorsa kullanılmalı.
-- Kısa ve dikkat dağıtmayan geçiş; uzun animasyon veya gereksiz bekleme olmamalı.
-- Android 12+ sistem SplashScreen davranışıyla uyumlu olmalı.
-- Eski Android sürümlerinde de tutarlı görünüm sağlanmalı.
+## 4. Splash screen
 
-### Teknik yaklaşım
-- Android 12+ için sistem splash screen API/tema özellikleri kullanılmalı.
-- Önce mevcut Theme.Game, tema kaynakları ve MainActivity açılış akışı incelenmeli.
-- Oyun/WebView içeriği hazır olana kadar gerekiyorsa aynı marka dilinde hafif bir başlangıç görünümü kullanılmalı; çift splash veya siyah/beyaz flaş oluşmamalı.
-- Splash ekranı, uygulama yüklenmesini yapay olarak geciktirmemeli.
+- Koyu lacivert zemin ve mor/mavi dalga detayları.
+- Merkezde S sembolü; altında SkyStack yazısı.
+- Gerekiyorsa kısa ve sade yükleme göstergesi.
+- Android 12+ sistem SplashScreen API/tema özellikleriyle uyum.
+- Eski Android sürümleri için tutarlı fallback.
+- Çift splash, siyah/beyaz flaş ve yapay bekleme olmayacak.
 
-## 5. Ek görsel varlıklar
+## 5. Hazırlanacak varlıklar
 
-İkon ve splash ile birlikte aşağıdakiler de kontrol edilecek:
-- Oyun içi yükleme ekranı ve varsa logo kullanımı.
-- Açılışta görünen arka plan/boş ekran renkleri.
-- Uygulama sonlandırma/yeniden açılış geçişleri.
-- Gerekirse bildirim küçük simgesi (launcher ikonundan ayrı, tek renkli Android notification icon).
+- Adaptive icon foreground ve background.
+- Gerekli mipmap kaynakları.
+- 512×512 mağaza ikonu.
+- Splash arka planı ve tema kaynakları.
+- Gerekirse tek renkli bildirim simgesi.
 
-## 6. Uygulama aşamaları
+Konsept görselleri sunum/referans amaçlıdır; doğrudan Android kaynak dosyası olarak kullanılmayacaktır. Ayrı ve doğru ölçülerde varlıklar hazırlanacaktır.
 
-1. **Mevcut durum denetimi:** Android kaynaklarında ikon, tema, splash ve oyun yükleme görsellerinin konumlarını belirle.
-2. **Konsept:** Aynı marka fikrini taşıyan 2–3 ikon yönü hazırla; küçük boyut ve adaptive mask testi yap.
-3. **Seçim:** Bir ikon yönünü ana tasarım olarak belirle; renk ve sembol kararlarını sabitle.
-4. **Splash tasarımı:** Seçilen ikonla uyumlu statik açılış ekranı ve gerekiyorsa hafif geçiş tasarla.
-5. **Android entegrasyonu:** Adaptive icon kaynaklarını, splash tema kaynaklarını ve manifest/Activity bağlantılarını güncelle.
-6. **Kontrol:** Android 8–15 aralığında ikon maskeleri, Android 12+ splash, farklı ekran yoğunlukları ve açılış geçişlerini test et.
-7. **Temizlik:** Kullanılmayan eski ikon/splash dosyalarını yalnızca tüm referanslar doğrulandıktan sonra kaldır.
+## 6. Uygulama sırası
+
+1. [x] Konsept C seçildi.
+2. [x] İlk ikon taslağı oluşturuldu.
+3. [x] Splash görsel yönü oluşturuldu.
+4. [ ] Mevcut Android ikon/tema kaynaklarının tam envanterini çıkar.
+5. [ ] Nihai ikon katmanlarını ve splash varlıklarını üret.
+6. [ ] Android kaynaklarına entegre et.
+7. [ ] Manifest ve tema bağlantılarını kontrol et.
+8. [ ] Derleme ve cihaz testlerini yap.
+9. [ ] Kullanılmayan eski varlıkları referans kontrolünden sonra temizle.
 
 ## 7. Kabul kriterleri
 
-- İkon tüm launcher maskelerinde kırpılmadan ve net görünür.
-- 48 dp civarı küçük gösterimde sembol ayırt edilebilir.
-- Splash ekranı ikonla aynı görsel kimliği taşır.
-- Android 12+ sistem splash kurallarına uyar.
-- Açılışta siyah/beyaz flaş, çift splash veya gereksiz gecikme oluşmaz.
-- Mevcut oyun ekranı, reklam, satın alma ve API işlevleri etkilenmez.
-- Kaynaklar doğru yoğunluklarda ve doğru Android resource klasörlerinde bulunur.
+- İkon küçük boyutlarda ayırt edilebilir ve tüm adaptive maskelerde düzgün görünür.
+- Splash ekranı ikonla aynı marka kimliğini taşır.
+- Android 12+ ve önceki sürümlerde açılış tutarlı çalışır.
+- Açılışta çift ekran, boş ekran veya gereksiz gecikme oluşmaz.
+- Reklam, satın alma, API ve oyun akışı etkilenmez.
+- Android derlemesi başarılı olur.
 
-## 8. Kapsam dışı
+## 8. Henüz yapılmayanlar
 
-Bu çalışma mevcut oyun mekaniğini, oyun içi arayüzü veya API sistemini yeniden tasarlamayı kapsamaz. Bu alanlarda değişiklik ancak görsel tutarlılık için zorunlu ve ayrıca onaylanmışsa yapılır.
-
-## 9. Henüz kesinleştirilmeyen kararlar
-
-- Ana sembolün kule/blok geometrisinin kesin biçimi.
-- Nihai renk kodları ve ışık/gradient kullanımı.
-- İkon üzerinde SkyStack yazısının kullanılıp kullanılmayacağı.
-- Splash ekranının yalnızca statik mi olacağı, yoksa çok kısa bir animasyon içerip içermeyeceği.
-
-**Sıradaki adım:** Önce ikon için 2–3 görsel konsept hazırlanacak. Seçilen konsept kesinleşmeden Android kaynaklarına uygulanmayacak.
+Şu aşamada yalnızca konsept ve ilk tasarım yönü belirlenmiştir. Nihai PNG/XML kaynakları repoya eklenmedi ve Android entegrasyonu yapılmadı.
