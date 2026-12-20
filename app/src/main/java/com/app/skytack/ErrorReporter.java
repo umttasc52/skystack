@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.json.JSONObject;
@@ -16,6 +17,12 @@ import java.util.concurrent.Executors;
 public final class ErrorReporter {
     private static final String TAG = "SkyStackErrors";
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private static final Object RATE_LOCK = new Object();
+    private static final long RATE_WINDOW_MS = 60_000L;
+    private static final int MAX_NON_FATAL_PER_WINDOW = 20;
+
+    private static long rateWindowStartedAt;
+    private static int reportsInWindow;
     private static volatile Thread.UncaughtExceptionHandler previousHandler;
     private static volatile String versionName = "unknown";
     private static volatile String packageName = ApiConfig.EXPECTED_PACKAGE;
@@ -27,8 +34,7 @@ public final class ErrorReporter {
         Context appContext = context.getApplicationContext();
         packageName = appContext.getPackageName();
         try {
-            PackageInfo info = appContext.getPackageManager()
-                    .getPackageInfo(packageName, 0);
+            PackageInfo info = appContext.getPackageManager().getPackageInfo(packageName, 0);
             versionName = info.versionName != null ? info.versionName : "unknown";
         } catch (PackageManager.NameNotFoundException ignored) {
             versionName = "unknown";
@@ -38,14 +44,13 @@ public final class ErrorReporter {
         previousHandler = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
             reportFatal(thread, error);
-            if (previousHandler != null) {
-                previousHandler.uncaughtException(thread, error);
-            }
+            if (previousHandler != null) previousHandler.uncaughtException(thread, error);
         });
     }
 
     public static void info(String source, String message) {
-        report("info", source, message, "");
+        // Informational diagnostics belong in logcat, not in the remote error table.
+        if (message != null) Log.i(TAG, (source == null ? "android" : source) + ": " + message);
     }
 
     public static void warning(String source, String message) {
@@ -62,11 +67,27 @@ public final class ErrorReporter {
     }
 
     private static void report(String level, String source, String message, String trace) {
-        if (message == null || message.trim().isEmpty()) return;
+        if (message == null || message.trim().isEmpty() || !allowRemoteReport()) return;
         try {
             executor.execute(() -> send(level, source, message, trace));
         } catch (RuntimeException rejected) {
             Log.w(TAG, "Diagnostic queue is unavailable", rejected);
+        }
+    }
+
+    private static boolean allowRemoteReport() {
+        synchronized (RATE_LOCK) {
+            long now = SystemClock.elapsedRealtime();
+            if (now - rateWindowStartedAt >= RATE_WINDOW_MS || now < rateWindowStartedAt) {
+                rateWindowStartedAt = now;
+                reportsInWindow = 0;
+            }
+            if (reportsInWindow >= MAX_NON_FATAL_PER_WINDOW) {
+                Log.w(TAG, "Remote diagnostic rate limit reached; report skipped");
+                return false;
+            }
+            reportsInWindow++;
+            return true;
         }
     }
 
