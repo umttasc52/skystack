@@ -216,7 +216,6 @@ public class UtilsAdmob {
             mAdView = new AdView(activity);
             mAdView.setAdSize(AdSize.BANNER);
             mAdView.setAdUnitId(bannerAdUnitId);
-            mAdView.setId(R.id.adView);
             LinearLayout.LayoutParams bannerParams = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
