@@ -38,6 +38,14 @@ public class UtilsManager extends UtilsAdmob {
             case "hide_splash":
                 splash(false);
                 return "ok";
+            case "buy_no_ads":
+                if (activity.purchases == null) return "error";
+                activity.purchases.buy();
+                return "ok";
+            case "restore_no_ads":
+                if (activity.purchases == null) return "error";
+                activity.purchases.restore();
+                return "ok";
             case "show_privacy":
                 activity.startActivity(new Intent(activity, PrivacyActivity.class));
                 return "ok";
