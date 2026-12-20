@@ -216,7 +216,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         if (mwebView != null) mwebView.onResume();
         if (manager != null) {
             manager.on_resume();
-            manager.refreshAdsForConsent();
+            manager.refreshAdsForConsent();\n            if (purchases != null) purchases.restore();
         }
     }
 
