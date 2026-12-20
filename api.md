@@ -13,8 +13,10 @@ Bu dosya, SkyStack Android uygulamasının MobilProf API sistemiyle nasıl konu�
 Android uygulaması reklam yapılandırmasını MobilProf'tan alır. Ayrıca uygulama hatalarını, uyarıları ve yakalanmamış çökmeleri MobilProf'a gönderir.
 
 Önemli dosyalar:
-- `app/src/main/java/com/app/skytack/UtilsAdmob.java` — API'den reklam ayarlarını çeker, JSON yanıtını doğrular, Banner ve Interstitial reklam kimliklerini kullanır. API erişim ve reklam yükleme hatalarını ErrorReporter'a iletir.
-- `app/src/main/java/com/app/skytack/ErrorReporter.java` — hata/uyarı/çökme kayıtlarını JSON olarak MobilProf hata endpoint'ine gönderir.
+- `app/src/main/java/com/app/skytack/ApiConfig.java` — MobilProf sunucu adresi, uygulama slug/paket kimliği, endpoint yolları, zaman aşımı ve önbellek anahtarlarının tek kaynağıdır.
+- `app/src/main/java/com/app/skytack/MobilProfApi.java` — HTTPS doğrulamalı, boyut sınırlandırmalı ortak GET/POST JSON istemcisidir.
+- `app/src/main/java/com/app/skytack/UtilsAdmob.java` — uygulama yapılandırmasını MobilProfApi üzerinden alır, doğrular ve son geçerli yanıtı yerel önbellekte tutar.
+- `app/src/main/java/com/app/skytack/ErrorReporter.java` — tanılama kayıtlarını ortak MobilProfApi üzerinden gönderir.
 - `app/src/main/java/com/app/skytack/MainActivity.java` — uygulama açılışında `ErrorReporter.install(this)` çağrısıyla yakalanmamış hata dinleyicisini kurar ve reklam yapılandırmasının yüklenmesini başlatır.
 - `app/src/main/AndroidManifest.xml` — internet izni burada bulunmalıdır: `android.permission.INTERNET`.
 - `app/build.gradle` veya `app/build.gradle.kts` — Android modülünün derleme ayarları, SDK ve bağımlılıkları burada tutulur.
@@ -103,11 +105,11 @@ Notlar:
 - Boş reklam kimlikleri `null` veya boş metin olabilir; reklam isteği oluşturulmadan önce kontrol edilmelidir.
 
 SkyStack tarafındaki uygulama:
-- `UtilsAdmob.loadRemoteConfig(Runnable onComplete)` endpoint'e GET isteği yapar.
+- `UtilsAdmob.loadRemoteConfig(Runnable onComplete)` `MobilProfApi.getJson(ApiConfig.appConfigUrl())` çağrısını kullanır.
 - Yanıtı `data.app` ve `data.app.admob` alanlarından okur.
 - Paket adı kontrolü yapar.
 - Banner ve Interstitial kimliklerini belleğe alır.
-- Hata olursa reklam kimliklerini boşaltır ve `ErrorReporter.error(...)` çağırır.
+- Canlı API başarısızsa son doğrulanmış JSON yapılandırmasını `SharedPreferences` üzerinden kullanır; önbellek de geçersizse reklam kimliklerini boş bırakır ve `ErrorReporter.error(...)` çağırır.
 - Ağ isteği arka plan executor'ında çalışır; tamamlanma callback'i ana Android thread'ine aktarılır.
 
 ## 4. Privacy Policy ve Terms endpoint'leri
@@ -290,9 +292,9 @@ Admin sayfası:
 SkyStack için mevcut sabitler:
 
 ```java
-private static final String ENDPOINT =
-    "https://mobilprof.store/api/v1/apps/skystack/errors";
-private static final String PACKAGE = "com.app.skytack";
+// ApiConfig.java tek kaynak olarak kullanılır:
+ApiConfig.errorsUrl();
+ApiConfig.EXPECTED_PACKAGE;
 ```
 
 Yeni uygulama eklenirken bu sabitleri başka uygulamaya ait değerlerle bırakma. Yanlış slug veya paket adı raporların reddedilmesine neden olur.
@@ -300,6 +302,9 @@ Yeni uygulama eklenirken bu sabitleri başka uygulamaya ait değerlerle bırakma
 ## 8. Güvenlik ve işletim notları
 
 - API GET uçları herkese açıktır; hassas veri döndürülmemelidir.
+- Android istemcisindeki `ApiConfig` yalnızca herkese açık endpoint ve uygulama kimliği ayarlarını tutar; sunucu sırrı/API anahtarı burada saklanmaz.
+- `MobilProfApi` yalnızca HTTPS `mobilprof.store` isteklerine izin verir, yönlendirmeleri takip etmez ve yanıt boyutunu sınırlar.
+- Reklam birimi kimlikleri API'den alınır; Google Mobile Ads App ID ise SDK'nın manifest başlangıç gereksinimi nedeniyle AndroidManifest.xml içinde build-time sabitidir ve uzaktan değiştirilmez.
 - Hata raporu POST endpoint'i API anahtarı kullanmaz. Sunucu, slug ve paket adı eşleşmesini kontrol eder. Paket adı gizli bir kimlik doğrulama anahtarı değildir; kötüye kullanıma karşı tek başına yeterli koruma sayılmaz.
 - Üretim ortamında IP/slug bazlı hız sınırlaması, istek imzası veya uygulamaya özel token eklenmesi değerlendirilebilir.
 - İstemciye veritabanı parolası veya admin oturum bilgisi kesinlikle eklenmemelidir.
