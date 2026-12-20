@@ -141,6 +141,15 @@ var gradle = { log: function(val){val && console.log( gradle.isMobile && (typeof
 		return true;
     },
 
+    buyNoAds: function(){
+        if(!gradle.isMobile) return;
+        gradle.event_ext('buy_no_ads');
+    },
+    restoreNoAds: function(){
+        if(!gradle.isMobile) return;
+        gradle.event_ext('restore_no_ads');
+    },
+
     showInter: function(){
         if(!gradle.isMobile) return;
         jacob.do_event('show_inter');
