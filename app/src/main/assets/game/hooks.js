@@ -123,6 +123,12 @@ var gradle = { log: function(val){val && console.log( gradle.isMobile && (typeof
 			//this.triggerEvent(document.getElementById('game'), 'click');
 		}
 		switch(ev){
+            case 'btn_no_ads':
+                gradle.event_ext('buy_no_ads');
+                break;
+            case 'btn_restore_no_ads':
+                gradle.event_ext('restore_no_ads');
+                break;
             case 'btn_privacy':
                 gradle.event_ext('show_privacy');
                 break;
