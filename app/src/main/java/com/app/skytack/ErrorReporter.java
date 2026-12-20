@@ -1,5 +1,8 @@
 package com.app.skytack;
 
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.util.Log;
 
@@ -20,10 +23,17 @@ public final class ErrorReporter {
     private static final String PACKAGE = "com.app.skytack";
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
     private static volatile Thread.UncaughtExceptionHandler previousHandler;
+    private static volatile String versionName = "unknown";
 
     private ErrorReporter() {}
 
-    public static void install() {
+    public static void install(Context context) {
+        try {
+            PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            versionName = info.versionName != null ? info.versionName : "unknown";
+        } catch (PackageManager.NameNotFoundException ignored) {
+            versionName = "unknown";
+        }
         if (previousHandler != null) return;
         previousHandler = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
@@ -58,7 +68,7 @@ public final class ErrorReporter {
             json.put("source", source);
             json.put("message", message);
             json.put("stack", trace);
-            json.put("version", BuildConfig.VERSION_NAME);
+            json.put("version", versionName);
             json.put("device", Build.MANUFACTURER + " " + Build.MODEL + " / Android " + Build.VERSION.SDK_INT);
             connection = (HttpURLConnection) new URL(ENDPOINT).openConnection();
             connection.setRequestMethod("POST");
