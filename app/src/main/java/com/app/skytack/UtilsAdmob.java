@@ -245,7 +245,10 @@ public class UtilsAdmob {
         adRetryHandler.removeCallbacks(interstitialRetry);
         interstitialLoading = true;
         String adUnitId = interstitialAdUnitId;
-        if (adUnitId == null || adUnitId.isEmpty()) return;
+        if (adUnitId == null || adUnitId.isEmpty()) {
+            interstitialLoading = false;
+            return;
+        }
         InterstitialAd.load(activity, adUnitId,
                 createAdRequest(), new InterstitialAdLoadCallback() {
                     @Override
