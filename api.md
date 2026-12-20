@@ -10,7 +10,7 @@ Bu dosya, SkyStack Android uygulamasının MobilProf API sistemiyle nasıl konu�
 - Uygulama slug değeri: `skystack`
 - API taban adresi: `https://mobilprof.store/api/v1/apps/skystack`
 
-Android uygulaması reklam yapılandırmasını MobilProf'tan alır. Ayrıca uygulama hatalarını, uyarıları ve yakalanmamış çökmeleri MobilProf'a gönderir.
+Android uygulaması reklam birimi yapılandırmasını MobilProf'tan alır. Hatalar ve uyarılar sınırlı sayıda MobilProf'a gönderilir; bilgilendirme kayıtları yalnızca Logcat'te tutulur. Yakalanmamış çökmeler ayrıca raporlanır.
 
 Önemli dosyalar:
 - `app/src/main/java/com/app/skytack/ApiConfig.java` — MobilProf sunucu adresi, uygulama slug/paket kimliği, endpoint yolları, zaman aşımı ve önbellek anahtarlarının tek kaynağıdır.
@@ -28,7 +28,7 @@ Android uygulaması reklam yapılandırmasını MobilProf'tan alır. Ayrıca uyg
 Önemli dosyalar:
 - `api.php` — `/api/v1/...` isteklerini işler. Uygulama bilgisi, Terms, Privacy Policy ve hata raporu endpoint'leri burada tanımlıdır.
 - `.htaccess` — `/api/v1/...` isteklerini `api.php` dosyasına yönlendirir.
-- `admin/apps.php` — uygulama kayıtlarını ve API/AdMob yapılandırmasını yönetir. Uygulama düzenleme ekranında hata kayıtları sayfasına bağlantı bulunur.
+- `admin/apps.php` — uygulama kayıtlarını ve API/AdMob yapılandırmasını yönetir. Uygulama slug değeri oluşturulduktan sonra sabit kalır; uygulama adı değişikliği kurulu istemcilerin API adresini bozmaz.
 - `admin/error.php` — seçilen uygulamanın hata kayıtlarını listeler; kayıtları okundu işaretleme ve temizleme işlemlerini yapar.
 - `admin/menu.php` — admin panelinin ortak sol menüsüdür.
 - `admin/database/schema.sql` — veritabanı tablolarının kurulum şemasıdır.
@@ -98,6 +98,7 @@ Accept: application/json
 ```
 
 Notlar:
+- `admob.app_id` Android SDK uygulama kimliğidir ve AndroidManifest.xml içindeki meta-data ile derleme zamanında ayarlanır. Paneldeki değer, mevcut kurulu APK'nın kimliğini uzaktan değiştirmez; banner/interstitial reklam birimi kimlikleri uzaktan yönetilir.
 - Örnek değerler açıklama amaçlıdır; gerçek yanıt admin panelinde kaydedilmiş değerlere göre değişir.
 - Reklam kimlikleri `data.app.admob` nesnesindedir.
 - Paket adı Android'deki `Context.getPackageName()` değeriyle eşleşmelidir.
@@ -192,9 +193,10 @@ ErrorReporter.error("module_name", "İşlem başarısız", throwable);
 ErrorReporter.install(this);
 ```
 
-- Normal hata ve uyarılar tek iş parçacıklı executor üzerinden arka planda gönderilir.
+- Normal hata ve uyarılar tek iş parçacıklı executor üzerinden arka planda gönderilir; cihaz başına 60 saniyede en fazla 20 normal rapor gönderilir.
+- Bilgilendirme seviyesindeki kayıtlar sunucuya gönderilmez, Logcat'te tutulur.
 - Yakalanmamış çökme raporu, önceki default exception handler çağrılmadan önce senkron gönderilmeye çalışılır.
-- HTTP bağlantı ve okuma zaman aşımı 3 saniyedir.
+- HTTP bağlantı ve okuma zaman aşımı 10 saniyedir.
 - Stack trace Android istemcisinde 6500 karakterle sınırlandırılır.
 - Rapor gönderilemezse uygulamanın çalışması engellenmez; hata Logcat'e yazılır.
 
