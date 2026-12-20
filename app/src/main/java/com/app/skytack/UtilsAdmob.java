@@ -105,6 +105,7 @@ public class UtilsAdmob {
                             .putString(ApiConfig.KEY_LAST_GOOD_APP_CONFIG, response.toString())
                             .apply();
                     Log.i(TAG, "Remote app configuration loaded and cached");
+                    ErrorReporter.info("ad_diagnostics", "MobilProf reklam yapılandırması alındı. Banner=" + (bannerAdUnitId != null) + ", Interstitial=" + (interstitialAdUnitId != null));
                 } catch (Exception error) {
                     networkError = error;
                     Log.w(TAG, "Live MobilProf config unavailable; checking last known-good config", error);
@@ -189,14 +190,19 @@ public class UtilsAdmob {
 
     public void startAdsIfAllowed() {
         if (activity == null || activity.isFinishing() || adsInitializationStarted) return;
-        if (activity.gdpr != null && !activity.gdpr.canRequestAds()) return;
+        if (activity.gdpr != null && !activity.gdpr.canRequestAds()) {
+            ErrorReporter.warning("ad_diagnostics", "SDK başlatılmadı: GDPR/UMP reklam isteğine henüz izin vermiyor.");
+            return;
+        }
 
         adsInitializationStarted = true;
         lastConsentAllowed = true;
         Log.i(TAG, "Initializing Google Mobile Ads SDK");
+        ErrorReporter.info("ad_diagnostics", "Google Mobile Ads SDK başlatılıyor.");
         MobileAds.initialize(activity, (InitializationStatus status) -> {
             if (activity == null || activity.isFinishing()) return;
             Log.i(TAG, "Google Mobile Ads SDK initialized");
+            ErrorReporter.info("ad_diagnostics", "Google Mobile Ads SDK başlatıldı. Adapter durumları: " + status.getAdapterStatusMap());
             prepare_banner();
             prepare_inter();
         });
@@ -252,6 +258,7 @@ public class UtilsAdmob {
             if (!bannerConfigWarningSent) {
                 bannerConfigWarningSent = true;
                 Log.w(TAG, "Banner not requested: MobilProf banner_id is empty");
+                ErrorReporter.warning("ad_diagnostics", "Banner isteği gönderilmedi: reklam birimi kimliği boş.");
                 ErrorReporter.warning("admob_banner", "MobilProf API yanıtında banner_id boş.");
             }
             hideBannerSpace();
@@ -261,6 +268,7 @@ public class UtilsAdmob {
         LinearLayout main = activity.findViewById(R.id.main);
         if (main == null) {
             Log.e(TAG, "Banner not requested: main layout was not found");
+            ErrorReporter.error("ad_diagnostics", "Banner isteği gönderilmedi: R.id.main yerleşimi bulunamadı.", null);
             return;
         }
 
@@ -282,6 +290,7 @@ public class UtilsAdmob {
                     bannerRetryAttempt = 0;
                     if (mAdView != null) mAdView.setVisibility(View.VISIBLE);
                     Log.i(TAG, "Banner loaded successfully");
+                    ErrorReporter.info("ad_diagnostics", "Banner reklamı başarıyla yüklendi.");
                 }
 
                 @Override
@@ -292,7 +301,7 @@ public class UtilsAdmob {
                             + ", domain=" + error.getDomain()
                             + ", message=" + error.getMessage());
                     ErrorReporter.error("admob_banner",
-                            "Banner yüklenemedi: " + error.getMessage(), null);
+                            "Banner yüklenemedi. code=" + error.getCode() + ", domain=" + error.getDomain() + ", message=" + error.getMessage(), null);
                     scheduleBannerRetry();
                 }
 
@@ -313,6 +322,7 @@ public class UtilsAdmob {
         mAdView.setVisibility(View.GONE);
         bannerLoading = true;
         Log.i(TAG, "Requesting banner ad");
+        ErrorReporter.info("ad_diagnostics", "Banner reklam isteği Google'a gönderildi.");
         mAdView.loadAd(createAdRequest());
     }
 
@@ -334,6 +344,7 @@ public class UtilsAdmob {
             if (!interstitialConfigWarningSent) {
                 interstitialConfigWarningSent = true;
                 Log.w(TAG, "Interstitial not requested: MobilProf interstitial_id is empty");
+                ErrorReporter.warning("ad_diagnostics", "Interstitial isteği gönderilmedi: reklam birimi kimliği boş.");
                 ErrorReporter.warning("admob_interstitial",
                         "MobilProf API yanıtında interstitial_id boş.");
             }
@@ -343,6 +354,7 @@ public class UtilsAdmob {
         adRetryHandler.removeCallbacks(interstitialRetry);
         interstitialLoading = true;
         Log.i(TAG, "Requesting interstitial ad");
+        ErrorReporter.info("ad_diagnostics", "Interstitial reklam isteği Google'a gönderildi.");
         InterstitialAd.load(activity, interstitialAdUnitId, createAdRequest(),
                 new InterstitialAdLoadCallback() {
                     @Override
@@ -356,6 +368,7 @@ public class UtilsAdmob {
                         interstitialRetryAttempt = 0;
                         mInterstitialAd = ad;
                         Log.i(TAG, "Interstitial loaded successfully");
+                        ErrorReporter.info("ad_diagnostics", "Interstitial reklamı başarıyla yüklendi.");
                         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                             @Override
                             public void onAdDismissedFullScreenContent() {
@@ -387,7 +400,7 @@ public class UtilsAdmob {
                                 + ", domain=" + error.getDomain()
                                 + ", message=" + error.getMessage());
                         ErrorReporter.error("admob_interstitial",
-                                "Interstitial yüklenemedi: " + error.getMessage(), null);
+                                "Interstitial yüklenemedi. code=" + error.getCode() + ", domain=" + error.getDomain() + ", message=" + error.getMessage(), null);
                         scheduleInterstitialRetry();
                     }
                 });
