@@ -81,7 +81,7 @@ public class UtilsAdmob {
         enable_inter = activity.getResources().getBoolean(R.bool.enable_inter);
  
         bannerAdUnitId = null;
-        interstitialAdUnitId = activity.getString(R.string.id_inter);
+        interstitialAdUnitId = null;
 
         if (is_testing) {
             List<String> testDevices = new ArrayList<>();
@@ -137,7 +137,8 @@ public class UtilsAdmob {
                 Log.i("SkyStackAds", "MobilProf remote ad configuration loaded");
             } catch (Exception error) {
                 bannerAdUnitId = null;
-                Log.w("SkyStackAds", "Remote config unavailable; banner ads will remain disabled", error);
+                interstitialAdUnitId = null;
+                Log.w("SkyStackAds", "Remote config unavailable; remote ads will remain disabled", error);
             } finally {
                 if (connection != null) connection.disconnect();
                 if (activity != null && !activity.isFinishing() && onComplete != null) {
