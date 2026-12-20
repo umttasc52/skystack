@@ -55,6 +55,15 @@ jobs:
           assert "setInstanceFollowRedirects(false)" in api_client, "API client must not follow redirects"
           assert "MAX_RESPONSE_BYTES" in api_client, "API response size limit is missing"
 
+          gdpr_source = (java_root / "Gdpr.java").read_text(encoding="utf-8")
+          error_reporter = (java_root / "ErrorReporter.java").read_text(encoding="utf-8")
+          main_activity = (java_root / "MainActivity.java").read_text(encoding="utf-8")
+          assert "scheduleRetry()" in gdpr_source and "requestConsentInfo()" in gdpr_source, "UMP transient-failure retry is missing"
+          assert "MAX_NON_FATAL_PER_WINDOW" in error_reporter, "Client-side diagnostic throttling is missing"
+          assert 'Log.i(TAG' in error_reporter, "Informational diagnostics should stay local"
+          assert "onExternalPageRequest(String url)" in main_activity, "External WebView navigation handler is missing"
+          assert '"javascript:"' in main_activity or "unknown schemes" in main_activity, "External URL handling must reject unsafe schemes"
+
           manifest_path = app / "src/main/AndroidManifest.xml"
           manifest = ET.parse(manifest_path).getroot()
           android_ns = "{http://schemas.android.com/apk/res/android}"
