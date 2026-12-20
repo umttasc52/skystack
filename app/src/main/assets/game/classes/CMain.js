@@ -96,9 +96,7 @@ function CMain(_0x3beb5e) {
     this._loadImages = function() {
         s_oSpriteLibrary.init(this._onImagesLoaded, this._onAllImagesLoaded, this);
         s_oSpriteLibrary.addSprite('but_play', './images/but_play.png');
-        s_oSpriteLibrary.addSprite('but_share', './images/but_share.png');
         s_oSpriteLibrary.addSprite('but_exit', './images/but_exit.png');
-        s_oSpriteLibrary.addSprite('but_info', './images/but_info.png');
         s_oSpriteLibrary.addSprite('but_restart_small', './images/but_restart_small.png');
         s_oSpriteLibrary.addSprite('but_yes', './images/but_yes.png');
         s_oSpriteLibrary.addSprite('but_home', './images/but_home.png');
