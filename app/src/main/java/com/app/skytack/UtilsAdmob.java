@@ -18,6 +18,7 @@ import com.app.skytack.R;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
@@ -50,7 +51,6 @@ public class UtilsAdmob {
     protected boolean banner_at_bottom = true;
     protected boolean banner_not_overlap = true;
     protected AdView mAdView;
-    private boolean bannerAdUnitIdSet = false;
     protected MainActivity activity;
     protected InterstitialAd mInterstitialAd;
     private boolean adsInitializationStarted = false;
@@ -192,27 +192,40 @@ public class UtilsAdmob {
     private void hideBannerSpace() {
         if (activity == null) return;
         activity.runOnUiThread(() -> {
-            AdView banner = activity.findViewById(R.id.adView);
-            if (banner != null) banner.setVisibility(View.GONE);
+            if (mAdView != null) mAdView.setVisibility(View.GONE);
         });
     }
 
     protected void show_banner(Boolean visible) {
         if (activity == null) return;
         activity.runOnUiThread(() -> {
-            AdView banner = activity.findViewById(R.id.adView);
-            if (banner != null) banner.setVisibility(visible ? View.VISIBLE : View.GONE);
+            if (mAdView != null) mAdView.setVisibility(visible ? View.VISIBLE : View.GONE);
         });
     }
 
     protected void prepare_banner() {
         if (!enable_banner || activity == null || activity.isFinishing()) return;
-        mAdView = activity.findViewById(R.id.adView);
-        if (mAdView == null) return;
+        LinearLayout main = activity.findViewById(R.id.main);
+        if (main == null) return;
+
+        if (mAdView == null) {
+            if (bannerAdUnitId == null || bannerAdUnitId.trim().isEmpty()) {
+                Log.w("SkyStackAds", "Banner ad unit ID is empty; banner was not created");
+                return;
+            }
+            mAdView = new AdView(activity);
+            mAdView.setAdSize(AdSize.BANNER);
+            mAdView.setAdUnitId(bannerAdUnitId);
+            mAdView.setId(R.id.adView);
+            LinearLayout.LayoutParams bannerParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            bannerParams.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+            main.addView(mAdView, bannerParams);
+        }
 
         if (!banner_at_bottom) {
-            LinearLayout main = activity.findViewById(R.id.main);
-            if (main != null && main.indexOfChild(mAdView) > 0) {
+            if (main.indexOfChild(mAdView) > 0) {
                 main.removeView(mAdView);
                 main.addView(mAdView, 0);
             }
@@ -226,10 +239,6 @@ public class UtilsAdmob {
             }
         }
 
-        if (!bannerAdUnitIdSet && bannerAdUnitId != null && !bannerAdUnitId.isEmpty()) {
-            mAdView.setAdUnitId(bannerAdUnitId);
-            bannerAdUnitIdSet = true;
-        }
         mAdView.setVisibility(View.VISIBLE);
         mAdView.setAdListener(new AdListener() {
             @Override
