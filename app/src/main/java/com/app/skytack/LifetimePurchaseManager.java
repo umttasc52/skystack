@@ -135,18 +135,53 @@ public final class LifetimePurchaseManager {
     private void loadRemoteBillingConfig() {
         new Thread(() -> {
             try {
-                JSONObject response = MobilProfApi.getJson(ApiConfig.appConfigUrl());
-                JSONObject data = response.optJSONObject("data");
+                JSONObject appResponse = MobilProfApi.getJson(ApiConfig.appConfigUrl());
+                if (!appResponse.optBoolean("success", false)) {
+                    throw new IllegalStateException("MobilProf app config request failed");
+                }
+                JSONObject data = appResponse.optJSONObject("data");
                 JSONObject app = data == null ? null : data.optJSONObject("app");
                 JSONObject billingConfig = app == null ? null : app.optJSONObject("billing");
-                if (billingConfig == null) return;
-                String remoteProductId = billingConfig.optString("product_id", "");
-                if (remoteProductId.matches("[a-z][a-z0-9_]{0,99}")) productId = remoteProductId;
-                billingEnabled = billingConfig.optBoolean("enabled", false);
-                offlineEnabled = billingConfig.optBoolean("offline_enabled", true);
-                if (billing.isReady()) { queryProduct(false); queryOwnedPurchases(); }
+                boolean serverBillingEnabled = billingConfig != null
+                        && billingConfig.optBoolean("enabled", false);
+
+                JSONObject productsResponse = MobilProfApi.getJson(ApiConfig.productsUrl());
+                JSONObject productsData = productsResponse.optJSONObject("data");
+                org.json.JSONArray products = productsData == null
+                        ? null : productsData.optJSONArray("products");
+                String selectedProductId = null;
+                boolean selectedOfflineEnabled = false;
+
+                if (productsResponse.optBoolean("success", false) && products != null) {
+                    for (int i = 0; i < products.length(); i++) {
+                        JSONObject product = products.optJSONObject(i);
+                        if (product == null) continue;
+                        String type = product.optString("product_type", "");
+                        String id = product.optString("product_id", "");
+                        if ("inapp".equals(type) && id.matches("[a-zA-Z0-9._-]{1,200}")) {
+                            selectedProductId = id;
+                            selectedOfflineEnabled = product.optBoolean("offline_enabled", false);
+                            break;
+                        }
+                    }
+                }
+
+                if (selectedProductId != null) {
+                    productId = selectedProductId;
+                    offlineEnabled = selectedOfflineEnabled;
+                    billingEnabled = serverBillingEnabled;
+                } else {
+                    billingEnabled = false;
+                    Log.w(TAG, "No active one-time inapp product found in MobilProf catalog");
+                }
+
+                if (billing.isReady()) {
+                    queryProduct(false);
+                    queryOwnedPurchases();
+                }
             } catch (Exception error) {
-                Log.w(TAG, "Remote billing configuration unavailable", error);
+                billingEnabled = false;
+                Log.w(TAG, "Remote MobilProf billing catalog unavailable", error);
             }
         }, "SkyStackBillingConfig").start();
     }
@@ -161,6 +196,7 @@ public final class LifetimePurchaseManager {
         try {
             JSONObject payload = new JSONObject();
             payload.put("package_name", activity.getPackageName());
+            payload.put("product_id", productId);
             payload.put("purchase_token", purchase.getPurchaseToken());
             JSONObject response = MobilProfApi.postJson(restoring ? ApiConfig.restoreUrl() : ApiConfig.purchaseUrl(), payload);
             JSONObject data = response.optJSONObject("data");
