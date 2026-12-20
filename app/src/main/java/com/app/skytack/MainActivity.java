@@ -39,6 +39,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         init_screen();
+        ErrorReporter.install();
 
         LinearLayout main = findViewById(R.id.main);
         main.setVisibility(View.INVISIBLE);
