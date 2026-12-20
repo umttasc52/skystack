@@ -24,7 +24,11 @@ public final class ApiConfig {
         return BASE_URL + "/api/v1/apps/" + APP_SLUG;
     }
 
-    public static String productsUrl() {\n        return BASE_URL + "/api/v1/apps/" + APP_SLUG + "/products";\n    }\n\n    public static String purchaseUrl() {
+    public static String productsUrl() {
+        return BASE_URL + "/api/v1/apps/" + APP_SLUG + "/products";
+    }
+
+    public static String purchaseUrl() {
         return BASE_URL + "/api/v1/apps/" + APP_SLUG + "/purchase";
     }
 
