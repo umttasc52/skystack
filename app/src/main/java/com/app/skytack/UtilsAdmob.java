@@ -132,6 +132,7 @@ public class UtilsAdmob {
                 bannerAdUnitId = null;
                 interstitialAdUnitId = null;
                 Log.e(TAG, "Unable to load ad configuration from MobilProf", error);
+                ErrorReporter.error("mobilprof_config", "Reklam ayarları API üzerinden alınamadı", error);
             } finally {
                 if (connection != null) connection.disconnect();
                 if (activity != null && !activity.isFinishing() && onComplete != null) {
@@ -209,6 +210,7 @@ public class UtilsAdmob {
 
         if (bannerAdUnitId == null) {
             Log.e(TAG, "Banner not requested: MobilProf banner_id is empty");
+            ErrorReporter.warning("admob_banner", "MobilProf API yanıtında banner_id boş.");
             return;
         }
         LinearLayout main = activity.findViewById(R.id.main);
@@ -243,6 +245,7 @@ public class UtilsAdmob {
                     Log.e(TAG, "Banner load failed. code=" + error.getCode()
                             + ", domain=" + error.getDomain()
                             + ", message=" + error.getMessage());
+                    ErrorReporter.error("admob_banner", "Banner yüklenemedi: " + error.getMessage(), null);
                     scheduleBannerRetry();
                 }
 
@@ -282,6 +285,7 @@ public class UtilsAdmob {
                 || (activity.gdpr != null && !activity.gdpr.canRequestAds())) return;
         if (interstitialAdUnitId == null) {
             Log.e(TAG, "Interstitial not requested: MobilProf interstitial_id is empty");
+            ErrorReporter.warning("admob_interstitial", "MobilProf API yanıtında interstitial_id boş.");
             return;
         }
         adRetryHandler.removeCallbacks(interstitialRetry);
@@ -312,6 +316,7 @@ public class UtilsAdmob {
                             public void onAdFailedToShowFullScreenContent(AdError error) {
                                 mInterstitialAd = null;
                                 Log.e(TAG, "Interstitial show failed: " + error.getMessage());
+                                ErrorReporter.error("admob_interstitial", "Interstitial gösterilemedi: " + error.getMessage(), null);
                                 scheduleInterstitialRetry();
                             }
 
@@ -333,6 +338,7 @@ public class UtilsAdmob {
                         Log.e(TAG, "Interstitial load failed. code=" + error.getCode()
                                 + ", domain=" + error.getDomain()
                                 + ", message=" + error.getMessage());
+                        ErrorReporter.error("admob_interstitial", "Interstitial yüklenemedi: " + error.getMessage(), null);
                         scheduleInterstitialRetry();
                     }
                 });
