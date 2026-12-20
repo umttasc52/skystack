@@ -36,7 +36,7 @@ public final class LifetimePurchaseManager {
     private static final String KEY_ALIAS = "skystack_lifetime_entitlement_v1";
     private final MainActivity activity;
     private final BillingClient billing;
-    private String productId = "skystack_no_ads";
+    private volatile String productId = "skystack_no_ads";
     private ProductDetails productDetails;
     private volatile boolean noAds;
     private volatile boolean billingEnabled;
@@ -127,7 +127,7 @@ public final class LifetimePurchaseManager {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK
                     && response != null && !response.getProductDetailsList().isEmpty()) {
                 productDetails = response.getProductDetailsList().get(0);
-                if (launchWhenReady) {
+                if (launchWhenReady && !activity.isFinishing() && !activity.isDestroyed()) {
                     BillingFlowParams.ProductDetailsParams item = BillingFlowParams.ProductDetailsParams.newBuilder()
                             .setProductDetails(productDetails).build();
                     BillingFlowParams flow = BillingFlowParams.newBuilder()
@@ -185,9 +185,9 @@ public final class LifetimePurchaseManager {
                 }
 
                 if (selectedProductId != null) {
-                    setProductId(selectedProductId);
                     offlineEnabled = selectedOfflineEnabled;
                     billingEnabled = serverBillingEnabled;
+                    setProductId(selectedProductId);
                 } else {
                     billingEnabled = false;
                     Log.w(TAG, "No active one-time inapp product found in MobilProf catalog");
