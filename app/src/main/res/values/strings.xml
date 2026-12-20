@@ -7,7 +7,6 @@
     <bool name="enable_banner">true</bool>
         <bool name="banner_at_bottom">true</bool>
         <bool name="banner_not_overlap">true</bool>
-        <string name="id_banner">ca-app-pub-2680848791349501/6488268059</string>
 
     <bool name="enable_inter">true</bool>
         <string name="id_inter">ca-app-pub-2680848791349501/2325982561</string>

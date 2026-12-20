@@ -80,7 +80,7 @@ public class UtilsAdmob {
         banner_not_overlap = activity.getResources().getBoolean(R.bool.banner_not_overlap);
         enable_inter = activity.getResources().getBoolean(R.bool.enable_inter);
  
-        bannerAdUnitId = activity.getString(R.string.id_banner);
+        bannerAdUnitId = null;
         interstitialAdUnitId = activity.getString(R.string.id_inter);
 
         if (is_testing) {
@@ -94,8 +94,8 @@ public class UtilsAdmob {
     }
 
     /**
-     * Reads this app's public configuration from MobilProf. Local resource IDs remain
-     * the fallback when the endpoint is unavailable or returns a different package.
+     * Reads this app's public configuration from MobilProf.
+     * Banner ads use the API ID only; no local banner ID fallback is used.
      */
     public void loadRemoteConfig(Runnable onComplete) {
         if (activity == null) {
@@ -136,7 +136,8 @@ public class UtilsAdmob {
                 }
                 Log.i("SkyStackAds", "MobilProf remote ad configuration loaded");
             } catch (Exception error) {
-                Log.w("SkyStackAds", "Remote config unavailable; using local ad IDs", error);
+                bannerAdUnitId = null;
+                Log.w("SkyStackAds", "Remote config unavailable; banner ads will remain disabled", error);
             } finally {
                 if (connection != null) connection.disconnect();
                 if (activity != null && !activity.isFinishing() && onComplete != null) {
