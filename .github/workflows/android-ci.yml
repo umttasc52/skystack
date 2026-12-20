@@ -62,7 +62,7 @@ jobs:
           assert "MAX_NON_FATAL_PER_WINDOW" in error_reporter, "Client-side diagnostic throttling is missing"
           assert 'Log.i(TAG' in error_reporter, "Informational diagnostics should stay local"
           assert "onExternalPageRequest(String url)" in main_activity, "External WebView navigation handler is missing"
-          assert '"javascript:"' in main_activity or "unknown schemes" in main_activity, "External URL handling must reject unsafe schemes"
+          assert "Never forward javascript:" in main_activity, "External URL handling must reject unsafe schemes"
 
           manifest_path = app / "src/main/AndroidManifest.xml"
           manifest = ET.parse(manifest_path).getroot()
