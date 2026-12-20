@@ -28,6 +28,10 @@ public final class ApiConfig {
         return BASE_URL + "/api/v1/apps/" + APP_SLUG + "/purchase";
     }
 
+    public static String restoreUrl() {
+        return BASE_URL + "/api/v1/apps/" + APP_SLUG + "/restore";
+    }
+
     public static String errorsUrl() {
         return BASE_URL + "/api/v1/apps/" + APP_SLUG + "/errors";
     }
