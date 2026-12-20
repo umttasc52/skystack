@@ -23,6 +23,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.KeyStore;
 import java.util.Collections;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.crypto.KeyGenerator;
 import javax.crypto.Mac;
@@ -40,9 +42,16 @@ public final class LifetimePurchaseManager {
     private volatile boolean billingEnabled;
     private volatile boolean offlineEnabled = true;
     private boolean pendingLaunch;
+    private boolean connecting;
+    private final Set<String> verifyingTokens = ConcurrentHashMap.newKeySet();
 
     public LifetimePurchaseManager(MainActivity activity) {
         this.activity = activity;
+        String savedProductId = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString("product_id", null);
+        if (savedProductId != null && savedProductId.matches("[a-zA-Z0-9._-]{1,200}")) {
+            productId = savedProductId;
+        }
         noAds = readVerifiedOfflineEntitlement();
         billing = BillingClient.newBuilder(activity)
                 .setListener((result, purchases) -> {
@@ -61,7 +70,12 @@ public final class LifetimePurchaseManager {
     public boolean hasNoAds() { return noAds || readVerifiedOfflineEntitlement(); }
 
     public void setProductId(String id) {
-        if (id != null && id.matches("[a-z][a-z0-9_]{0,99}")) productId = id;
+        if (id == null || !id.matches("[a-zA-Z0-9._-]{1,200}")) return;
+        productId = id;
+        noAds = readVerifiedOfflineEntitlement();
+        activity.runOnUiThread(() -> {
+            if (activity.manager != null) activity.manager.setNoAdsEntitlement(noAds);
+        });
         if (billing.isReady()) { queryOwnedPurchases(); queryProduct(false); }
     }
 
@@ -83,8 +97,11 @@ public final class LifetimePurchaseManager {
 
     private void connectAndRestore() {
         if (billing.isReady()) { queryOwnedPurchases(); queryProduct(false); return; }
+        if (connecting) return;
+        connecting = true;
         billing.startConnection(new com.android.billingclient.api.BillingClientStateListener() {
             @Override public void onBillingSetupFinished(BillingResult result) {
+                connecting = false;
                 if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                     queryOwnedPurchases();
                     boolean launch = pendingLaunch;
@@ -93,6 +110,7 @@ public final class LifetimePurchaseManager {
                 } else Log.w(TAG, "Billing setup: " + result.getDebugMessage());
             }
             @Override public void onBillingServiceDisconnected() {
+                connecting = false;
                 Log.w(TAG, "Google Play Billing disconnected");
             }
         });
@@ -167,7 +185,7 @@ public final class LifetimePurchaseManager {
                 }
 
                 if (selectedProductId != null) {
-                    productId = selectedProductId;
+                    setProductId(selectedProductId);
                     offlineEnabled = selectedOfflineEnabled;
                     billingEnabled = serverBillingEnabled;
                 } else {
@@ -189,21 +207,32 @@ public final class LifetimePurchaseManager {
     private void processPurchase(Purchase purchase, boolean restoring) {
         if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED
                 || !purchase.getProducts().contains(productId)) return;
-        new Thread(() -> verifyOnServer(purchase, restoring), "SkyStackPurchaseVerify").start();
+        String verificationProductId = productId;
+        String token = purchase.getPurchaseToken();
+        if (token == null || token.isEmpty() || !verifyingTokens.add(token)) return;
+        new Thread(() -> {
+            try {
+                verifyOnServer(purchase, restoring, verificationProductId);
+            } finally {
+                verifyingTokens.remove(token);
+            }
+        }, "SkyStackPurchaseVerify").start();
     }
 
-    private void verifyOnServer(Purchase purchase, boolean restoring) {
+    private void verifyOnServer(Purchase purchase, boolean restoring, String verificationProductId) {
         try {
             JSONObject payload = new JSONObject();
             payload.put("package_name", activity.getPackageName());
-            payload.put("product_id", productId);
+            payload.put("product_id", verificationProductId);
             payload.put("purchase_token", purchase.getPurchaseToken());
             JSONObject response = MobilProfApi.postJson(restoring ? ApiConfig.restoreUrl() : ApiConfig.purchaseUrl(), payload);
             JSONObject data = response.optJSONObject("data");
             if (!response.optBoolean("success", false) || data == null
                     || !data.optBoolean("verified", false)
-                    || !productId.equals(data.optString("product_id"))) return;
-            if (data.optBoolean("offline_enabled", true) && offlineEnabled) saveVerifiedOfflineEntitlement();
+                    || !verificationProductId.equals(data.optString("product_id"))) return;
+            if (data.optBoolean("offline_enabled", true) && offlineEnabled) {
+                saveVerifiedOfflineEntitlement(verificationProductId);
+            }
             activity.runOnUiThread(() -> {
                 noAds = true;
                 if (activity.manager != null) activity.manager.setNoAdsEntitlement(true);
@@ -213,10 +242,11 @@ public final class LifetimePurchaseManager {
         }
     }
 
-    private void saveVerifiedOfflineEntitlement() throws Exception {
-        String value = activity.getPackageName() + "|" + productId + "|lifetime";
+    private void saveVerifiedOfflineEntitlement(String verifiedProductId) throws Exception {
+        String value = activity.getPackageName() + "|" + verifiedProductId + "|lifetime";
         String signature = Base64.encodeToString(sign(value), Base64.NO_WRAP);
         activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("product_id", verifiedProductId)
                 .putString("value", value).putString("signature", signature).commit();
     }
 
