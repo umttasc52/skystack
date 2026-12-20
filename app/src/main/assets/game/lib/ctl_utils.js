@@ -135,26 +135,27 @@ function sizeHandler() {
 
     _checkOrientation(w, h);
 
-    // Cover the available WebView while preserving the game's original aspect ratio.
-    // The previous implementation accidentally terminated the scale assignment and
-    // stretched width and height independently, distorting every menu asset.
-    var scale = Math.max(w / CANVAS_WIDTH, h / CANVAS_HEIGHT);
+    // Fit the complete portrait game canvas inside the available WebView.
+    // Using Math.max() crops the sides on narrow phones (for example 9:20 screens).
+    var scale = Math.min(w / CANVAS_WIDTH, h / CANVAS_HEIGHT);
     var destW = CANVAS_WIDTH * scale;
     var destH = CANVAS_HEIGHT * scale;
     var fOffsetX = (w - destW) / 2;
     var fOffsetY = (h - destH) / 2;
 
     s_iScaleFactor = scale;
-    s_iOffsetX = Math.max(0, -fOffsetX / scale);
-    s_iOffsetY = Math.max(0, -fOffsetY / scale);
+    // No game coordinates are cropped in "contain" mode; offsets are only
+    // used for positioning the canvas in the available viewport.
+    s_iOffsetX = 0;
+    s_iOffsetY = 0;
 
     if (s_oInterface !== null) s_oInterface.refreshButtonPos(s_iOffsetX, s_iOffsetY);
     if (s_oMenu !== null) s_oMenu.refreshButtonPos(s_iOffsetX, s_iOffsetY);
     if (s_oHelpPanel !== null) s_oHelpPanel.refreshButtonPos(s_iOffsetX, s_iOffsetY);
 
     if (iOS) {
-        s_oStage.canvas.width = destW * 2;
-        s_oStage.canvas.height = destH * 2;
+        s_oStage.canvas.width = Math.round(destW * 2);
+        s_oStage.canvas.height = Math.round(destH * 2);
         canvas.style.width = destW + "px";
         canvas.style.height = destH + "px";
         s_oStage.scaleX = (destW / CANVAS_WIDTH) * 2;
@@ -163,8 +164,8 @@ function sizeHandler() {
         $("#canvas").css("width", destW + "px");
         $("#canvas").css("height", destH + "px");
     } else {
-        s_oStage.canvas.width = destW;
-        s_oStage.canvas.height = destH;
+        s_oStage.canvas.width = Math.round(destW);
+        s_oStage.canvas.height = Math.round(destH);
         s_oStage.scaleX = destW / CANVAS_WIDTH;
         s_oStage.scaleY = destH / CANVAS_HEIGHT;
     }
@@ -174,6 +175,7 @@ function sizeHandler() {
 
     fullscreenHandler();
 }
+
 function _checkOrientation(iWidth, iHeight) {
     if (s_bMobile && ENABLE_CHECK_ORIENTATION) {
         if (iWidth > iHeight) {
