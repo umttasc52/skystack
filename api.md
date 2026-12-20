@@ -315,7 +315,7 @@ Admin sayfası:
 2. Uygulama adı, slug ve Android paket adını doğru kaydet.
 3. AdMob kimliklerini ilgili alanlara gir.
 4. Android projesinde API URL'sini yeni slug'a göre ayarla.
-5. ErrorReporter içindeki `ENDPOINT` ve `PACKAGE` sabitlerini yeni uygulamaya göre değiştir.
+5. `ApiConfig.java` içindeki `BASE_URL`, `APP_SLUG` ve `EXPECTED_PACKAGE` değerlerini yeni uygulamaya göre değiştir.
 6. Uygulama açılışında `ErrorReporter.install(this)` çağrısının bir kez yapıldığından emin ol.
 7. AndroidManifest içinde internet iznini doğrula.
 8. Yeni APK'yı derle, yükle ve gerçek cihazda test et.
