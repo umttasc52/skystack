@@ -63,39 +63,43 @@ function CMenu() {
 
         _oButPlay.pulseAnimation();
 		
-        _oButNoAds = new createjs.Text("Remove Ads - Lifetime", "24px Arial", "#ffffff");
-        _oButNoAds.textAlign = "center";
-        _oButNoAds.textBaseline = "middle";
-        _oButNoAds.x = CANVAS_WIDTH / 2;
-        _oButNoAds.y = CANVAS_HEIGHT - 150;
-        _oButNoAds.cursor = "pointer";
-        _oButNoAds.hitArea = new createjs.Shape();
-        _oButNoAds.hitArea.graphics.beginFill("#000").drawRect(-190, -34, 380, 68);
-        _oButNoAds.on("pressup", function(){ gradle.buyNoAds(); });
-        s_oStage.addChild(_oButNoAds);
+        // Styled menu action buttons
+        function createMenuActionButton(label, y, width, height, fillTop, fillBottom, strokeColor, textColor, fontSize, onRelease) {
+            var button = new createjs.Container();
+            button.x = CANVAS_WIDTH / 2;
+            button.y = y;
+            button.cursor = "pointer";
+            var shadow = new createjs.Shape();
+            shadow.graphics.beginFill("rgba(0,0,0,0.24)").drawRoundRect(-width / 2 + 2, -height / 2 + 5, width, height, 18);
+            button.addChild(shadow);
+            var background = new createjs.Shape();
+            background.graphics.setStrokeStyle(3).beginStroke(strokeColor)
+                .beginLinearGradientFill([fillTop, fillBottom], [0, 1], 0, -height / 2, 0, height / 2)
+                .drawRoundRect(-width / 2, -height / 2, width, height, 18);
+            button.addChild(background);
+            var highlight = new createjs.Shape();
+            highlight.graphics.setStrokeStyle(2).beginStroke("rgba(255,255,255,0.28)")
+                .moveTo(-width / 2 + 18, -height / 2 + 7).lineTo(width / 2 - 18, -height / 2 + 7);
+            button.addChild(highlight);
+            var text = new createjs.Text(label, "bold " + fontSize + "px Arial", textColor);
+            text.textAlign = "center";
+            text.textBaseline = "middle";
+            text.y = -1;
+            button.addChild(text);
+            button.on("pressup", onRelease);
+            button.on("mouseover", function() { button.scaleX = 1.035; button.scaleY = 1.035; });
+            button.on("mouseout", function() { button.scaleX = 1; button.scaleY = 1; });
+            s_oStage.addChild(button);
+            return button;
+        }
 
-        _oButRestore = new createjs.Text("Restore Purchase", "21px Arial", "#ffffff");
-        _oButRestore.textAlign = "center";
-        _oButRestore.textBaseline = "middle";
-        _oButRestore.x = CANVAS_WIDTH / 2;
-        _oButRestore.y = CANVAS_HEIGHT - 105;
-        _oButRestore.cursor = "pointer";
-        _oButRestore.hitArea = new createjs.Shape();
-        _oButRestore.hitArea.graphics.beginFill("#000").drawRect(-160, -30, 320, 60);
-        _oButRestore.on("pressup", function(){ gradle.restoreNoAds(); });
-        s_oStage.addChild(_oButRestore);
-
-        _oButPrivacy = new createjs.Text("Privacy Policy", "20px Arial", "#ffffff");
-        _oButPrivacy.textAlign = "center";
-        _oButPrivacy.textBaseline = "middle";
-        _oButPrivacy.x = CANVAS_WIDTH / 2;
-        _oButPrivacy.y = CANVAS_HEIGHT - 55;
-        _oButPrivacy.cursor = "pointer";
-        _oButPrivacy.mouseEnabled = true;
-        _oButPrivacy.hitArea = new createjs.Shape();
-        _oButPrivacy.hitArea.graphics.beginFill("#000").drawRect(-160, -38, 320, 76);
-        _oButPrivacy.on("pressup", this._onButPrivacyRelease, this);
-        s_oStage.addChild(_oButPrivacy);
+        _oButNoAds = createMenuActionButton("REMOVE ADS  •  LIFETIME", CANVAS_HEIGHT - 174, 330, 48,
+            "#ffe27a", "#f59b24", "#fff0ad", "#56300c", 18, function() { gradle.buyNoAds(); });
+        _oButRestore = createMenuActionButton("RESTORE PURCHASE", CANVAS_HEIGHT - 116, 290, 42,
+            "#ffffff", "#dcecff", "#ffffff", "#24516f", 16, function() { gradle.restoreNoAds(); });
+        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 64, 250, 38,
+            "rgba(12,72,110,0.88)", "rgba(7,48,82,0.92)", "rgba(255,255,255,0.72)", "#ffffff", 15,
+            this._onButPrivacyRelease.bind(this));
 		
 		
 
