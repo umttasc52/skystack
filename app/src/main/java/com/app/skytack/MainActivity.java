@@ -54,8 +54,12 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         mwebView.setManager(manager);
 
         gdpr = new Gdpr();
-        gdpr.make(this, () -> {
-            if (manager != null) manager.startAdsIfAllowed();
+        // Load the app-specific ad units before UMP grants permission to request ads.
+        manager.loadRemoteConfig(() -> {
+            if (isFinishing() || manager == null) return;
+            gdpr.make(this, () -> {
+                if (manager != null) manager.startAdsIfAllowed();
+            });
         });
         //mwebView.setVisibility(View.INVISIBLE);
 
