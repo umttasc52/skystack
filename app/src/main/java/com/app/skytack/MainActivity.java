@@ -2,6 +2,7 @@ package com.app.skytack;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -9,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.net.ConnectivityManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -303,7 +305,32 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     public void onDownloadRequested(String url, String suggestedFilename, String mimeType, long contentLength, String contentDisposition, String userAgent) { }
 
     @Override
-    public void onExternalPageRequest(String url) { }
+    public void onExternalPageRequest(String url) {
+        if (url == null || isFinishing()) return;
+        try {
+            Uri uri = Uri.parse(url);
+            String scheme = uri.getScheme();
+            if (scheme == null || uri.getUserInfo() != null) return;
+
+            Intent intent;
+            if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+                if (uri.getHost() == null) return;
+                intent = new Intent(Intent.ACTION_VIEW, uri);
+            } else if ("tel".equalsIgnoreCase(scheme)) {
+                intent = new Intent(Intent.ACTION_DIAL, uri);
+            } else if ("mailto".equalsIgnoreCase(scheme) || "sms".equalsIgnoreCase(scheme)) {
+                intent = new Intent(Intent.ACTION_SENDTO, uri);
+            } else if ("market".equalsIgnoreCase(scheme)) {
+                intent = new Intent(Intent.ACTION_VIEW, uri);
+            } else {
+                // Never forward javascript:, file:, content: or unknown schemes.
+                return;
+            }
+            startActivity(intent);
+        } catch (ActivityNotFoundException | IllegalArgumentException error) {
+            Log.w("SkyStack", "No application can handle external URL", error);
+        }
+    }
 
     @Override
     public void onLowMemory() {
