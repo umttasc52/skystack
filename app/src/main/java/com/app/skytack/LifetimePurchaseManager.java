@@ -47,7 +47,7 @@ public final class LifetimePurchaseManager {
         billing = BillingClient.newBuilder(activity)
                 .setListener((result, purchases) -> {
                     if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
-                        for (Purchase purchase : purchases) processPurchase(purchase);
+                        for (Purchase purchase : purchases) processPurchase(purchase, false);
                     } else if (result.getResponseCode() != BillingClient.BillingResponseCode.USER_CANCELED) {
                         Log.w(TAG, "Purchase update: " + result.getDebugMessage());
                     }
@@ -127,7 +127,7 @@ public final class LifetimePurchaseManager {
                 .setProductType(BillingClient.ProductType.INAPP).build();
         billing.queryPurchasesAsync(params, (result, purchases) -> {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
-                for (Purchase purchase : purchases) processPurchase(purchase);
+                for (Purchase purchase : purchases) processPurchase(purchase, true);
             }
         });
     }
@@ -151,18 +151,18 @@ public final class LifetimePurchaseManager {
         }, "SkyStackBillingConfig").start();
     }
 
-    private void processPurchase(Purchase purchase) {
+    private void processPurchase(Purchase purchase, boolean restoring) {
         if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED
                 || !purchase.getProducts().contains(productId)) return;
-        new Thread(() -> verifyOnServer(purchase), "SkyStackPurchaseVerify").start();
+        new Thread(() -> verifyOnServer(purchase, restoring), "SkyStackPurchaseVerify").start();
     }
 
-    private void verifyOnServer(Purchase purchase) {
+    private void verifyOnServer(Purchase purchase, boolean restoring) {
         try {
             JSONObject payload = new JSONObject();
             payload.put("package_name", activity.getPackageName());
             payload.put("purchase_token", purchase.getPurchaseToken());
-            JSONObject response = MobilProfApi.postJson(ApiConfig.purchaseUrl(), payload);
+            JSONObject response = MobilProfApi.postJson(restoring ? ApiConfig.restoreUrl() : ApiConfig.purchaseUrl(), payload);
             JSONObject data = response.optJSONObject("data");
             if (!response.optBoolean("success", false) || data == null
                     || !data.optBoolean("verified", false)
