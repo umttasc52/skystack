@@ -97,7 +97,6 @@ public class Gdpr {
                     "UMP izin formu hatası: " + error.getMessage());
         }
         notifyIfAdsAllowed(false);
-        if (!callbackSent) scheduleRetry();
     }
 
     private void notifyIfAdsAllowed(boolean gdprDisabled) {
