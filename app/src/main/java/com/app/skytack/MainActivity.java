@@ -34,6 +34,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     public RelativeLayout relativeLayout;
     public Button btnNoInternetConnection;
     public Gdpr gdpr;
+    public LifetimePurchaseManager purchases;
 
 
     @Override
@@ -55,6 +56,8 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         mwebView.setMixedContentAllowed(false);
         manager = new UtilsManager(this);
         manager.init();
+        purchases = new LifetimePurchaseManager(this);
+        manager.setNoAdsEntitlement(purchases.hasNoAds());
         mwebView.setManager(manager);
 
         gdpr = new Gdpr();
@@ -230,6 +233,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         if (mwebView != null) mwebView.onDestroy();
         if (gdpr != null) gdpr.onDestroy();
         if (manager != null) manager.on_destroy();
+        if (purchases != null) purchases.destroy();
 
         stopAndroidWebServer();
         androidWebServer = null;
