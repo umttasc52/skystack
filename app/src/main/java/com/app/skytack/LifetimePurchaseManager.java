@@ -37,6 +37,7 @@ public final class LifetimePurchaseManager {
     private String productId = "skystack_no_ads";
     private ProductDetails productDetails;
     private volatile boolean noAds;
+    private boolean pendingLaunch;
 
     public LifetimePurchaseManager(MainActivity activity) {
         this.activity = activity;
@@ -62,7 +63,9 @@ public final class LifetimePurchaseManager {
     }
 
     public void buy() {
+        pendingLaunch = true;
         if (!billing.isReady()) { connectAndRestore(); return; }
+        pendingLaunch = false;
         queryProduct(true);
     }
 
@@ -77,7 +80,9 @@ public final class LifetimePurchaseManager {
             @Override public void onBillingSetupFinished(BillingResult result) {
                 if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                     queryOwnedPurchases();
-                    queryProduct(false);
+                    boolean launch = pendingLaunch;
+                    pendingLaunch = false;
+                    queryProduct(launch);
                 } else Log.w(TAG, "Billing setup: " + result.getDebugMessage());
             }
             @Override public void onBillingServiceDisconnected() {
