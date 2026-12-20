@@ -23,8 +23,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.KeyStore;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 import javax.crypto.KeyGenerator;
 import javax.crypto.Mac;
@@ -43,7 +43,7 @@ public final class LifetimePurchaseManager {
     private volatile boolean offlineEnabled = true;
     private boolean pendingLaunch;
     private boolean connecting;
-    private final Set<String> verifyingTokens = ConcurrentHashMap.newKeySet();
+    private final Set<String> verifyingTokens = Collections.synchronizedSet(new HashSet<>());
 
     public LifetimePurchaseManager(MainActivity activity) {
         this.activity = activity;
