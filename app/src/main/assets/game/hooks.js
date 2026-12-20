@@ -135,9 +135,6 @@ var gradle = { log: function(val){val && console.log( gradle.isMobile && (typeof
             case 'btn_share':
                 gradle.event_ext('show_share');
                 break;
-            case 'btn_profile':
-                gradle.event_ext('show_profile');
-                break;
             case 'btn_exit_game':
                 gradle.event_ext('exit_game');
                 break;
@@ -162,9 +159,6 @@ var gradle = { log: function(val){val && console.log( gradle.isMobile && (typeof
     },
 	
 	score : 0,
-    save_score(score, level){
-        gradle.event_ext('save_score|'+score+'|'+level);
-    },
 
 	onVisibilityChanged : function(){
 	    if (document.hidden || document.mozHidden || document.webkitHidden || document.msHidden){
