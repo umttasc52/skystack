@@ -72,8 +72,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginTop="0dp"
-            ads:adSize="BANNER"
-            ads:adUnitId="@string/id_banner">
+            ads:adSize="BANNER">
         </com.google.android.gms.ads.AdView>
     </LinearLayout>
 

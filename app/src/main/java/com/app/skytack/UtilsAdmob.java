@@ -50,6 +50,7 @@ public class UtilsAdmob {
     protected boolean banner_at_bottom = true;
     protected boolean banner_not_overlap = true;
     protected AdView mAdView;
+    private boolean bannerAdUnitIdSet = false;
     protected MainActivity activity;
     protected InterstitialAd mInterstitialAd;
     private boolean adsInitializationStarted = false;
@@ -225,8 +226,9 @@ public class UtilsAdmob {
             }
         }
 
-        if (bannerAdUnitId != null && !bannerAdUnitId.isEmpty()) {
+        if (!bannerAdUnitIdSet && bannerAdUnitId != null && !bannerAdUnitId.isEmpty()) {
             mAdView.setAdUnitId(bannerAdUnitId);
+            bannerAdUnitIdSet = true;
         }
         mAdView.setVisibility(View.VISIBLE);
         mAdView.setAdListener(new AdListener() {
