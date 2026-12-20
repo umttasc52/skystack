@@ -43,13 +43,13 @@ Tüm API adresleri HTTPS kullanır. `{slug}`, MobilProf admin panelinde uygulama
 | Uygulama yapılandırmasını al | GET | `/api/v1/apps/{slug}` |
 | Privacy Policy metnini al | GET | `/api/v1/apps/{slug}/privacy` |
 | Terms of Service metnini al | GET | `/api/v1/apps/{slug}/terms` |
-| Hata/uyarı kaydı gönder | POST | `/api/v1/apps/{slug}/errors` |
+| Ürün kataloğunu al | GET | `/api/v1/apps/{slug}/products` |\n| Tek seferlik satın alımı doğrula | POST | `/api/v1/apps/{slug}/purchase` |\n| Satın alımı geri yükle/doğrula | POST | `/api/v1/apps/{slug}/restore` |\n| Hata/uyarı kaydı gönder | POST | `/api/v1/apps/{slug}/errors` |
 
 SkyStack canlı endpoint örnekleri:
 - `GET https://mobilprof.store/api/v1/apps/skystack`
 - `GET https://mobilprof.store/api/v1/apps/skystack/privacy`
 - `GET https://mobilprof.store/api/v1/apps/skystack/terms`
-- `POST https://mobilprof.store/api/v1/apps/skystack/errors`
+- `GET https://mobilprof.store/api/v1/apps/skystack/products`\n- `POST https://mobilprof.store/api/v1/apps/skystack/purchase`\n- `POST https://mobilprof.store/api/v1/apps/skystack/restore`\n- `POST https://mobilprof.store/api/v1/apps/skystack/errors`
 
 GET endpoint'leri API anahtarı istemez. Başarılı yanıtlar JSON biçimindedir.
 
@@ -113,7 +113,36 @@ SkyStack tarafındaki uygulama:
 - Canlı API başarısızsa son doğrulanmış JSON yapılandırmasını `SharedPreferences` üzerinden kullanır; önbellek de geçersizse reklam kimliklerini boş bırakır ve `ErrorReporter.error(...)` çağırır.
 - Ağ isteği arka plan executor'ında çalışır; tamamlanma callback'i ana Android thread'ine aktarılır.
 
-## 4. Privacy Policy ve Terms endpoint'leri
+## 4. Google Play ürün kataloğu ve satın alma doğrulaması
+
+SkyStack, ürünleri MobilProf panelindeki aktif ürün kataloğundan alır:
+
+```http
+GET /api/v1/apps/skystack/products
+```
+
+Yanıttaki `data.products` dizisinden `product_type: inapp` olan aktif tek seferlik ürün kullanılır. `product_id` Google Play Billing sorgusunda kullanılan kimliktir; `offline_enabled` başarılı doğrulamadan sonra çevrimdışı yetki saklanmasına izin verilip verilmediğini belirtir. Uygulama, ürün kataloğunda uygun ürün yoksa satın alma işlemini devre dışı bırakır.
+
+Satın alma tamamlandığında veya Google Play'den geri yüklenen satın alım bulunduğunda istemci şu alanları sunucuya gönderir:
+
+```http
+POST /api/v1/apps/skystack/purchase
+Content-Type: application/json
+```
+
+```json
+{
+  "package_name": "com.app.skytack",
+  "product_id": "skystack_no_ads",
+  "purchase_token": "GOOGLE_PLAY_PURCHASE_TOKEN"
+}
+```
+
+Geri yükleme için aynı gövde `/restore` endpoint'ine gönderilir. Uygulama yalnızca `success: true`, `data.verified: true` ve beklenen `product_id` eşleştiğinde reklamsız yetki verir. Yetki anahtarı istemciden gönderilmez; sunucu ürün kataloğundan belirler. Sunucu Google Play doğrulamasını yapar ve gerekli satın alma onayını yönetir.
+
+SkyStack'in `LifetimePurchaseManager` sınıfı uygulama yapılandırmasını ve ürün kataloğunu ayrı ayrı yükler, yalnızca `inapp` ürününü Google Play Billing ile sorgular ve satın alma/geri yükleme token'ını ürün kimliğiyle birlikte doğrulatır. Çevrimdışı yetki yalnızca sunucuda doğrulanmış ve `offline_enabled: true` olan ürün için Android Keystore HMAC imzasıyla yerel olarak saklanır.
+
+## 5. Privacy Policy ve Terms endpoint'leri
 
 İstekler:
 
@@ -143,7 +172,7 @@ Başarılı yanıtın yapısı:
 - İlgili metin tanımlanmamışsa API `404 policy_not_found` döndürür.
 - Bu verilerin kaynağı MobilProf veritabanındaki `pages` tablosudur.
 
-## 5. Otomatik hata raporlama
+## 6. Otomatik hata raporlama
 
 ### Android tarafı
 
@@ -257,7 +286,7 @@ Tanım hem `admin/database/schema.sql` içinde bulunur hem de `api.php` ve `admi
 
 Her kayıt `app_slug` ile ilişkilendirilir. Böylece bir uygulamanın hata kayıtları başka uygulamanın hata sayfasında gösterilmez.
 
-## 6. Admin panelinde hata kayıtlarını görüntüleme
+## 7. Admin panelinde hata kayıtlarını görüntüleme
 
 Dosyalar:
 - `admin/apps.php` — uygulama düzenleme ekranındaki “Hata sayfasını aç” bağlantısı.
@@ -280,7 +309,7 @@ Admin sayfası:
 - Stack trace ayrıntılarını açılır bölümde gösterir.
 - Okundu işaretleme ve temizleme işlemlerinde CSRF token doğrulaması yapar.
 
-## 7. Yeni bir uygulamayı sisteme bağlama
+## 8. Yeni bir uygulamayı sisteme bağlama
 
 1. MobilProf admin panelinde uygulamayı oluştur.
 2. Uygulama adı, slug ve Android paket adını doğru kaydet.
@@ -302,7 +331,7 @@ ApiConfig.EXPECTED_PACKAGE;
 
 Yeni uygulama eklenirken bu sabitleri başka uygulamaya ait değerlerle bırakma. Yanlış slug veya paket adı raporların reddedilmesine neden olur.
 
-## 8. Güvenlik ve işletim notları
+## 9. Güvenlik ve işletim notları
 
 - API GET uçları herkese açıktır; hassas veri döndürülmemelidir.
 - Android istemcisindeki `ApiConfig` yalnızca herkese açık endpoint ve uygulama kimliği ayarlarını tutar; sunucu sırrı/API anahtarı burada saklanmaz.
@@ -316,7 +345,7 @@ Yeni uygulama eklenirken bu sabitleri başka uygulamaya ait değerlerle bırakma
 - Android hata raporlama sistemi ağ hatasında uygulamanın ana akışını durdurmaz.
 - Bu dokümandaki JSON yanıtları şemayı anlatan örneklerdir; gerçek alan değerleri veritabanındaki kayıtlara bağlıdır.
 
-## 9. Hata ayıklama kontrol listesi
+## 10. Hata ayıklama kontrol listesi
 
 Rapor gelmiyorsa sırayla kontrol et:
 
@@ -335,7 +364,7 @@ Logcat filtreleri:
 
 ---
 
-## 10. Kod değişikliği yaparken
+## 11. Kod değişikliği yaparken
 
 - API endpoint veya JSON alanlarını değiştiriyorsan önce MobilProf `api.php` dosyasını incele.
 - Android'in okuduğu alanları değiştiriyorsan SkyStack `UtilsAdmob.java` dosyasını aynı değişiklikle güncelle.
