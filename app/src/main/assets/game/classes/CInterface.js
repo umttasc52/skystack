@@ -24,32 +24,34 @@ function CInterface(iPlayerTeam, iOpponentTeam) {
     this._init = function() {
 
         var oSprite = s_oSpriteLibrary.getSprite('but_exit');
-        var iControlSize = 72;
-        var fExitScale = Math.min(1, iControlSize / oSprite.width, iControlSize / oSprite.height);
-        var iExitSize = oSprite.width * fExitScale;
+        var fExitScale = Math.min(1, 62 / oSprite.width, 62 / oSprite.height);
+        var iExitWidth = oSprite.width * fExitScale;
+        var iTopY = 48;
         _pStartPosExit = {
-            x: CANVAS_WIDTH - (iExitSize / 2) - 18,
-            y: (iExitSize / 2) + 18
+            x: CANVAS_WIDTH - 42 - iExitWidth / 2,
+            y: iTopY
         };
         _oButExit = new CGfxButton(_pStartPosExit.x, _pStartPosExit.y, oSprite, s_oStage);
+        _oButExit.setScale(fExitScale);
         _oButExit.addEventListener(ON_MOUSE_UP, this._onExit, this);
 
         var oSprite = s_oSpriteLibrary.getSprite('but_restart_small');
-        var fRestartScale = Math.min(1, iControlSize / oSprite.width, iControlSize / oSprite.height);
-        var iRestartSize = oSprite.width * fRestartScale;
+        var fRestartScale = Math.min(1, 56 / oSprite.width, 56 / oSprite.height);
+        var iRestartWidth = oSprite.width * fRestartScale;
         _pStartPosRestart = {
-            x: _pStartPosExit.x - (iExitSize + iRestartSize) / 2 - 12,
-            y: _pStartPosExit.y
+            x: _pStartPosExit.x - iExitWidth / 2 - iRestartWidth / 2 - 16,
+            y: iTopY
         };
         _oButRestart = new CGfxButton(_pStartPosRestart.x, _pStartPosRestart.y, oSprite, s_oStage);
+        _oButRestart.setScale(fRestartScale);
         _oButRestart.addEventListener(ON_MOUSE_UP, this._onRestart, this);
 
         if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
             var oSprite = s_oSpriteLibrary.getSprite('audio_icon');
-            var iAudioSize = 72;
+            var iAudioWidth = 54;
             _pStartPosAudio = {
-                x: _pStartPosRestart.x - (iRestartSize + iAudioSize) / 2 - 12,
-                y: _pStartPosExit.y
+                x: _pStartPosRestart.x - iRestartWidth / 2 - iAudioWidth / 2 - 16,
+                y: iTopY
             };
             _oAudioToggle = new CToggle(_pStartPosAudio.x, _pStartPosAudio.y, oSprite, s_bAudioActive, s_oStage);
             _oAudioToggle.addEventListener(ON_MOUSE_UP, this._onAudioToggle, this);
@@ -67,10 +69,12 @@ function CInterface(iPlayerTeam, iOpponentTeam) {
         }
 
         if (_fRequestFullScreen && inIframe() === false) {
-            oSprite = s_oSpriteLibrary.getSprite("but_fullscreen")
+            oSprite = s_oSpriteLibrary.getSprite("but_fullscreen");
+            var fFullscreenScale = Math.min(1, 50 / oSprite.width, 50 / oSprite.height);
+            var iFullscreenWidth = oSprite.width * fFullscreenScale;
             _pStartPosFullscreen = {
-                x: _pStartPosAudio.x - oSprite.width / 2 - 15,
-                y: _pStartPosExit.y
+                x: _pStartPosAudio.x - 54 / 2 - iFullscreenWidth / 2 - 16,
+                y: iTopY
             };
             _oButFullscreen = new CToggle(_pStartPosFullscreen.x, _pStartPosFullscreen.y, oSprite, s_bFullscreen, s_oStage);
             _oButFullscreen.addEventListener(ON_MOUSE_UP, this._onFullscreen, this);
