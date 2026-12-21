@@ -18,37 +18,24 @@
 
         <ImageView
             android:id="@+id/noConnectionLogo"
-            android:layout_width="240dp"
-            android:layout_height="240dp"
-            android:layout_centerHorizontal="true"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
             android:contentDescription="@string/image_content"
             android:src="@drawable/no_internet" />
 
-        <TextView
-            android:id="@+id/txtNoConnection"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/noConnectionLogo"
-            android:gravity="center"
-            android:text="@string/no_connection"
-            android:textAlignment="center"
-            android:textSize="26sp" />
-
         <Button
             android:id="@+id/btnNoConnection"
-            android:layout_width="140dp"
-            android:layout_height="55dp"
-            android:layout_below="@id/txtNoConnection"
+            android:layout_width="58%"
+            android:layout_height="12%"
             android:layout_centerHorizontal="true"
-            android:layout_marginTop="60dp"
-            android:background="@color/colorAccent"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="18%"
+            android:background="@android:color/transparent"
+            android:text=""
             android:clickable="true"
             android:focusable="true"
-            android:longClickable="true"
-            android:text="@string/txtRetry"
-            android:textColor="#ffffff"
-            android:textSize="22sp"
-            tools:targetApi="m" />
+            android:stateListAnimator="@null" />
 
     </RelativeLayout>
 
