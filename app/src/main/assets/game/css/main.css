@@ -2,11 +2,20 @@ root {
     display: block;
 }
 
+html,
 body {
-    background-color: #b7b7b7;
-    background-repeat: repeat-x;
-    background-position: top;
-    background-image: url(../images/bg_tile.jpg);
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #090b3b;
+    overscroll-behavior: none;
+}
+
+body {
+    position: fixed;
+    inset: 0;
 }
 
 *,
@@ -41,6 +50,13 @@ input:after {
 
 #canvas {
     position: fixed;
+    display: block;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    touch-action: none;
 }
 
 canvas {
