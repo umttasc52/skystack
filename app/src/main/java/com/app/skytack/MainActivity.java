@@ -8,6 +8,9 @@ import android.content.Intent;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -33,6 +36,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     public Button btnNoInternetConnection;
     public Gdpr gdpr;
     public LifetimePurchaseManager purchases;
+    private ConnectivityManager.NetworkCallback networkCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,6 +80,7 @@ relativeLayout = findViewById(R.id.relativeLayout);
         });
         // The local server selects a new ephemeral port for each Activity instance.
         // Always load its current URL instead of restoring a stale WebView URL.
+        registerNetworkCallback();
         checkConnection(null);
 
         manager.splash(true);
@@ -99,11 +104,8 @@ relativeLayout = findViewById(R.id.relativeLayout);
 
     public void checkConnection(Bundle savedInstanceState){
         if (localPort <= 0) startAndroidWebServer();
-        boolean needConnection = getResources().getBoolean(R.bool.need_connection);
-        boolean isConnected;
-
         String url = "http://127.0.0.1:"+localPort+"/index.html";
-        isConnected = localPort > 0 && (!needConnection || isConnectionAvailable());
+        boolean isConnected = localPort > 0 && isConnectionAvailable();
 
         if (isConnected){
             if (savedInstanceState == null) {
@@ -115,6 +117,57 @@ relativeLayout = findViewById(R.id.relativeLayout);
         else{
             mwebView.setVisibility(View.GONE);
             relativeLayout.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void registerNetworkCallback() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null || networkCallback != null) return;
+
+        networkCallback = new ConnectivityManager.NetworkCallback() {
+            private void refreshConnectionState() {
+                runOnUiThread(() -> {
+                    if (!isFinishing() && mwebView != null && relativeLayout != null) {
+                        checkConnection(null);
+                    }
+                });
+            }
+
+            @Override
+            public void onAvailable(Network network) {
+                refreshConnectionState();
+            }
+
+            @Override
+            public void onLost(Network network) {
+                refreshConnectionState();
+            }
+
+            @Override
+            public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
+                refreshConnectionState();
+            }
+        };
+
+        NetworkRequest request = new NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build();
+        try {
+            cm.registerNetworkCallback(request, networkCallback);
+        } catch (RuntimeException error) {
+            Log.w("SkyStack", "Network monitoring could not be registered", error);
+            networkCallback = null;
+        }
+    }
+
+    private void unregisterNetworkCallback() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm != null && networkCallback != null) {
+            try {
+                cm.unregisterNetworkCallback(networkCallback);
+            } catch (IllegalArgumentException ignored) {
+            }
+            networkCallback = null;
         }
     }
 
@@ -209,6 +262,7 @@ relativeLayout = findViewById(R.id.relativeLayout);
 
     @Override
     protected void onDestroy() {
+        unregisterNetworkCallback();
         if (mwebView != null) mwebView.onDestroy();
         if (gdpr != null) gdpr.onDestroy();
         if (manager != null) manager.on_destroy();
