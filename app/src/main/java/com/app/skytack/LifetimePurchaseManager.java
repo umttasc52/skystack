@@ -9,6 +9,7 @@ import android.util.Log;
 
 import com.android.billingclient.api.BillingClient;
 import com.android.billingclient.api.BillingFlowParams;
+import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingResult;
 import com.android.billingclient.api.PendingPurchasesParams;
 import com.android.billingclient.api.ProductDetails;
@@ -252,6 +253,21 @@ public final class LifetimePurchaseManager {
                     || !data.optBoolean("verified", false)
                     || !verificationProductId.equals(data.optString("product_id"))) return;
             if (verificationGeneration != productGeneration || !verificationProductId.equals(productId)) return;
+
+            // A verified non-consumable purchase must be acknowledged to Google Play.
+            // Otherwise Play may automatically refund/revoke it after the acknowledgement window.
+            if (!purchase.isAcknowledged()) {
+                AcknowledgePurchaseParams acknowledgeParams = AcknowledgePurchaseParams.newBuilder()
+                        .setPurchaseToken(purchase.getPurchaseToken())
+                        .build();
+                billing.acknowledgePurchase(acknowledgeParams, acknowledgeResult -> {
+                    if (acknowledgeResult.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                        Log.w(TAG, "Purchase acknowledgement failed: "
+                                + acknowledgeResult.getDebugMessage());
+                    }
+                });
+            }
+
             if (data.optBoolean("offline_enabled", true) && offlineEnabled) {
                 saveVerifiedOfflineEntitlement(verificationProductId);
             }
