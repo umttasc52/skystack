@@ -23,14 +23,14 @@ function CAreYouSurePanel(oParentContainer) {
         oBg.y = CANVAS_HEIGHT_HALF;
         oBg.regX = oSprite.width * 0.5;
         oBg.regY = oSprite.height * 0.5;
-        var fDialogScale = Math.min(1, (CANVAS_WIDTH * 0.82) / oSprite.width, (CANVAS_HEIGHT * 0.62) / oSprite.height);
+        var fDialogScale = Math.min(1, (CANVAS_WIDTH * 0.80) / oSprite.width, (CANVAS_HEIGHT * 0.58) / oSprite.height);
         oBg.scaleX = fDialogScale;
         oBg.scaleY = fDialogScale;
         _oContainer.addChild(oBg);
 
         _oMsgStroke = new createjs.Text(TEXT_ARE_SURE, "80px " + FONT_GAME, TEXT_COLOR_STROKE);
         _oMsgStroke.x = CANVAS_WIDTH / 2;
-        _oMsgStroke.y = 550;
+        _oMsgStroke.y = CANVAS_HEIGHT_HALF - 140;
         _oMsgStroke.textAlign = "center";
         _oMsgStroke.textBaseline = "middle";
         _oMsgStroke.outline = 1;
@@ -45,10 +45,10 @@ function CAreYouSurePanel(oParentContainer) {
 
         _oContainer.on("click", function() {});
 
-        _oButYes = new CGfxButton(CANVAS_WIDTH / 2 + 220, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_yes'), _oContainer);
+        _oButYes = new CGfxButton(CANVAS_WIDTH / 2 + 205, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_yes'), _oContainer);
         _oButYes.addEventListener(ON_MOUSE_UP, this._onButYes, this);
 
-        _oButNo = new CGfxButton(CANVAS_WIDTH / 2 - 220, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_no'), _oContainer);
+        _oButNo = new CGfxButton(CANVAS_WIDTH / 2 - 205, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_no'), _oContainer);
         _oButNo.addEventListener(ON_MOUSE_UP, this._onButNo, this);
         _oButNo.pulseAnimation();
     };
