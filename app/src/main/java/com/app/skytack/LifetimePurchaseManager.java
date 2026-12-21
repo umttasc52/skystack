@@ -81,9 +81,7 @@ public final class LifetimePurchaseManager {
         activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("configured_product_id", id).apply();
         noAds = readVerifiedOfflineEntitlement();
-        activity.runOnUiThread(() -> {
-            if (activity.manager != null) activity.manager.setNoAdsEntitlement(noAds);
-        });
+        activity.onPurchaseEntitlementUpdated();
         if (billing.isReady()) { queryOwnedPurchases(); queryProduct(false); }
     }
 
@@ -284,7 +282,7 @@ public final class LifetimePurchaseManager {
                 if (verificationGeneration != productGeneration || !verificationProductId.equals(productId)
                         || activity.isFinishing() || activity.isDestroyed()) return;
                 noAds = true;
-                if (activity.manager != null) activity.manager.setNoAdsEntitlement(true);
+                activity.onPurchaseEntitlementUpdated();
             });
         } catch (Exception error) {
             Log.w(TAG, "Purchase verification deferred; entitlement not granted", error);
