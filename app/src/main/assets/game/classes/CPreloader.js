@@ -11,8 +11,8 @@ function CPreloader() {
 
     this._init = function() {
         s_oSpriteLibrary.init(this._onImagesLoaded, this._onAllImagesLoaded, this);
-        s_oSpriteLibrary.addSprite("bg_menu", "./images/bg_menu.png");
-        s_oSpriteLibrary.addSprite("progress_bar", "./images/progress_bar.png");
+        s_oSpriteLibrary.addSprite("bg_menu", "./images/bg_menu.webp");
+        s_oSpriteLibrary.addSprite("progress_bar", "./images/progress_bar.webp");
         s_oSpriteLibrary.loadSprites();
         _oContainer = new createjs.Container();
         s_oStage.addChild(_oContainer);
@@ -50,7 +50,7 @@ function CPreloader() {
 
         var oPreloadBgSprite = s_oSpriteLibrary.getSprite('bg_menu');
         var oCanvas = document.getElementById("canvas");
-        if (oCanvas) oCanvas.style.backgroundImage = 'url("images/bg_menu.png")';
+        if (oCanvas) oCanvas.style.backgroundImage = 'url("images/bg_menu.webp")';
         _oFBg = createBitmap(oPreloadBgSprite);
         _oFBg.scaleX = CANVAS_WIDTH / oPreloadBgSprite.width;
         _oFBg.scaleY = CANVAS_HEIGHT / oPreloadBgSprite.height;

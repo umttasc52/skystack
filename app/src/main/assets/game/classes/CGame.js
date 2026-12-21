@@ -32,7 +32,7 @@ function CGame(oData) {
 
         var oCanvas = document.getElementById("canvas");
         if (oCanvas) {
-            oCanvas.style.backgroundImage = 'url("images/bg_game.png")';
+            oCanvas.style.backgroundImage = 'url("images/bg_game.webp")';
             oCanvas.style.backgroundSize = "cover";
             oCanvas.style.backgroundPosition = "center center";
         }

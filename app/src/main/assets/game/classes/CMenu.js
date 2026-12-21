@@ -28,7 +28,7 @@ function CMenu() {
         var iColorPos = Math.floor(Math.random() * COLOR_GRADIENTS_STACKS.length);
         var oCanvas = document.getElementById("canvas");
         if (oCanvas) {
-            oCanvas.style.backgroundImage = 'url("images/bg_menu.png")';
+            oCanvas.style.backgroundImage = 'url("images/bg_menu.webp")';
             oCanvas.style.backgroundSize = "cover";
             oCanvas.style.backgroundPosition = "center center";
         }

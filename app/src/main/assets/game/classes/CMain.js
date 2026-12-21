@@ -115,8 +115,8 @@ function CMain(gameConfig) {
         s_oSpriteLibrary.addSprite('bg_score');
         s_oSpriteLibrary.addSprite('bg_bestscore');
         // Large backgrounds remain standalone assets.
-        s_oSpriteLibrary.addSprite('bg_menu', './images/bg_menu.png');
-        s_oSpriteLibrary.addSprite('bg_game', './images/bg_game.png');
+        s_oSpriteLibrary.addSprite('bg_menu', './images/bg_menu.webp');
+        s_oSpriteLibrary.addSprite('bg_game', './images/bg_game.webp');
         total_progress += s_oSpriteLibrary.getNumSprites();
         s_oSpriteLibrary.loadSprites();
     };

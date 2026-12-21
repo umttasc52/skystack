@@ -4,20 +4,20 @@
  * CreateJS Bitmap and SpriteSheet interfaces and their original dimensions.
  */
 var GAME_ATLAS_FRAMES = {
-    "but_exit": { atlas: "ui_atlas.png", x: 0, y: 0, width: 1254, height: 1254 },
-    "but_restart_small": { atlas: "ui_atlas.png", x: 1254, y: 0, width: 1254, height: 1254 },
-    "but_yes": { atlas: "ui_atlas.png", x: 2508, y: 0, width: 1254, height: 1254 },
-    "but_home": { atlas: "ui_atlas.png", x: 0, y: 1254, width: 1254, height: 1254 },
-    "but_restart": { atlas: "ui_atlas.png", x: 1254, y: 1254, width: 1254, height: 1254 },
-    "but_start": { atlas: "ui_atlas.png", x: 2508, y: 1254, width: 1254, height: 1254 },
-    "but_no": { atlas: "ui_atlas.png", x: 0, y: 2508, width: 1254, height: 1254 },
-    "but_play": { atlas: "ui_atlas.png", x: 1254, y: 2508, width: 1377, height: 1142 },
-    "msg_box": { atlas: "ui_atlas.png", x: 0, y: 3762, width: 1623, height: 969 },
-    "logo_menu": { atlas: "ui_atlas.png", x: 1623, y: 3762, width: 500, height: 384 },
-    "but_fullscreen": { atlas: "ui_atlas.png", x: 2123, y: 3762, width: 184, height: 93 },
-    "bg_score": { atlas: "score_atlas.png", x: 0, y: 0, width: 1254, height: 1254 },
-    "audio_icon": { atlas: "score_atlas.png", x: 0, y: 1254, width: 1764, height: 891 },
-    "bg_bestscore": { atlas: "score_atlas.png", x: 0, y: 2145, width: 1774, height: 887 }
+    "but_exit": { atlas: "ui_atlas.webp", x: 0, y: 0, width: 1254, height: 1254 },
+    "but_restart_small": { atlas: "ui_atlas.webp", x: 1254, y: 0, width: 1254, height: 1254 },
+    "but_yes": { atlas: "ui_atlas.webp", x: 2508, y: 0, width: 1254, height: 1254 },
+    "but_home": { atlas: "ui_atlas.webp", x: 0, y: 1254, width: 1254, height: 1254 },
+    "but_restart": { atlas: "ui_atlas.webp", x: 1254, y: 1254, width: 1254, height: 1254 },
+    "but_start": { atlas: "ui_atlas.webp", x: 2508, y: 1254, width: 1254, height: 1254 },
+    "but_no": { atlas: "ui_atlas.webp", x: 0, y: 2508, width: 1254, height: 1254 },
+    "but_play": { atlas: "ui_atlas.webp", x: 1254, y: 2508, width: 1377, height: 1142 },
+    "msg_box": { atlas: "ui_atlas.webp", x: 0, y: 3762, width: 1623, height: 969 },
+    "logo_menu": { atlas: "ui_atlas.webp", x: 1623, y: 3762, width: 500, height: 384 },
+    "but_fullscreen": { atlas: "ui_atlas.webp", x: 2123, y: 3762, width: 184, height: 93 },
+    "bg_score": { atlas: "score_atlas.webp", x: 0, y: 0, width: 1254, height: 1254 },
+    "audio_icon": { atlas: "score_atlas.webp", x: 0, y: 1254, width: 1764, height: 891 },
+    "bg_bestscore": { atlas: "score_atlas.webp", x: 0, y: 2145, width: 1774, height: 887 }
 };
 
 var GAME_STANDALONE_SIZES = {
