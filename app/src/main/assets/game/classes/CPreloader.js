@@ -49,6 +49,8 @@ function CPreloader() {
         _oContainer.addChild(_oBg);
 
         var oPreloadBgSprite = s_oSpriteLibrary.getSprite('bg_menu');
+        var oCanvas = document.getElementById("canvas");
+        if (oCanvas) oCanvas.style.backgroundImage = 'url("images/bg_menu.png")';
         _oFBg = createBitmap(oPreloadBgSprite);
         _oFBg.scaleX = CANVAS_WIDTH / oPreloadBgSprite.width;
         _oFBg.scaleY = CANVAS_HEIGHT / oPreloadBgSprite.height;
