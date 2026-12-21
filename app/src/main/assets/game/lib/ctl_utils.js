@@ -565,16 +565,44 @@ function randomRange(fMin, fMax) {
     return fRandom;
 };
 
+// WebView storage can be unavailable or full on some devices. Keep the game
+// playable in that case and use an in-memory fallback for the current session.
+var _gameStorageFallback = {};
+
 function saveItem(szItem, oValue) {
-    localStorage.setItem(szItem, oValue);
+    var key = String(szItem);
+    var value = String(oValue);
+    _gameStorageFallback[key] = value;
+    try {
+        window.localStorage.setItem(key, value);
+    } catch (storageError) {
+        // The in-memory fallback already contains the value.
+    }
 }
 
 function getItem(szItem) {
-    return localStorage.getItem(szItem);
+    var key = String(szItem);
+    try {
+        var value = window.localStorage.getItem(key);
+        if (value !== null) {
+            _gameStorageFallback[key] = value;
+            return value;
+        }
+    } catch (storageError) {
+        // Fall through to the in-memory fallback.
+    }
+    return Object.prototype.hasOwnProperty.call(_gameStorageFallback, key)
+        ? _gameStorageFallback[key]
+        : null;
 }
 
 function clearAllItem() {
-    localStorage.clear();
+    _gameStorageFallback = {};
+    try {
+        window.localStorage.clear();
+    } catch (storageError) {
+        // Clearing persistent storage is best-effort only.
+    }
 }
 
 function centerBetweenPointsV2(v1, v2) {
