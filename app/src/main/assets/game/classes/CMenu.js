@@ -98,7 +98,7 @@ function CMenu() {
             "#ffe27a", "#f59b24", "#fff0ad", "#56300c", 20, function() { gradle.buyNoAds(); });
         _oButRestore = createMenuActionButton("RESTORE PURCHASE", CANVAS_HEIGHT - 124, 300, 46,
             "#ffffff", "#dcecff", "#ffffff", "#24516f", 18, function() { gradle.restoreNoAds(); });
-        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 81, 344, 57,
+        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 55, 344, 57,
             "rgba(12,72,110,0.88)", "rgba(7,48,82,0.92)", "rgba(255,255,255,0.72)", "#ffffff", 23,
             this._onButPrivacyRelease.bind(this));
 		
@@ -194,7 +194,7 @@ function CMenu() {
         var bottomInset = Math.max(0, iNewY || 0);
         if (_oButNoAds) _oButNoAds.y = CANVAS_HEIGHT - bottomInset - 195;
         if (_oButRestore) _oButRestore.y = CANVAS_HEIGHT - bottomInset - 124;
-        if (_oButPrivacy) _oButPrivacy.y = CANVAS_HEIGHT - bottomInset - 81;
+        if (_oButPrivacy) _oButPrivacy.y = CANVAS_HEIGHT - bottomInset - 55;
     };
 
     this.unload = function() {
