@@ -62,8 +62,8 @@ public final class ErrorReporter {
     }
 
     private static void reportFatal(Thread thread, Throwable error) {
-        send("fatal", "uncaught_exception",
-                thread.getName() + ": " + error, stack(error));
+        String exceptionType = error == null ? "Unknown" : error.getClass().getName();
+        send("fatal", "uncaught_exception", exceptionType, stack(error));
     }
 
     private static void report(String level, String source, String message, String trace) {
@@ -96,12 +96,11 @@ public final class ErrorReporter {
             JSONObject json = new JSONObject();
             json.put("package_name", packageName);
             json.put("level", level);
-            json.put("source", source == null ? "android" : source);
-            json.put("message", message);
-            json.put("stack", trace == null ? "" : trace);
-            json.put("version", versionName);
-            json.put("device", Build.MANUFACTURER + " " + Build.MODEL
-                    + " / Android " + Build.VERSION.SDK_INT);
+            json.put("source", sanitize(source == null ? "android" : source, 120));
+            json.put("message", sanitize(message, 1000));
+            json.put("stack", sanitize(trace == null ? "" : trace, 4000));
+            json.put("version", sanitize(versionName, 80));
+            json.put("android_sdk", Build.VERSION.SDK_INT);
 
             JSONObject response = MobilProfApi.postJson(ApiConfig.errorsUrl(), json);
             if (!response.optBoolean("success", false)) {
@@ -112,11 +111,18 @@ public final class ErrorReporter {
         }
     }
 
+    private static String sanitize(String value, int maxLength) {
+        if (value == null) return "";
+        String safe = value.replaceAll("(?i)(authorization|access[_-]?token|refresh[_-]?token|purchase[_-]?token|api[_-]?key|password|secret)(\\s*[:=]\\s*)[^\\s,;]+", "$1$2[REDACTED]");
+        safe = safe.replaceAll("(?i)([?&](?:token|key|password|secret|email|phone)=)[^&\\s]+", "$1[REDACTED]");
+        safe = safe.replaceAll("[\\p{Cntrl}&&[^\\r\\n\\t]]", "");
+        return safe.length() > maxLength ? safe.substring(0, maxLength) : safe;
+    }
+
     private static String stack(Throwable error) {
         if (error == null) return "";
         StringWriter writer = new StringWriter();
         error.printStackTrace(new PrintWriter(writer));
-        String value = writer.toString();
-        return value.length() > 6500 ? value.substring(0, 6500) : value;
+        return sanitize(writer.toString(), 4000);
     }
 }
