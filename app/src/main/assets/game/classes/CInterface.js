@@ -54,6 +54,7 @@ function CInterface(iPlayerTeam, iOpponentTeam) {
                 y: iTopY
             };
             _oAudioToggle = new CToggle(_pStartPosAudio.x, _pStartPosAudio.y, oSprite, s_bAudioActive, s_oStage);
+            _oAudioToggle.setScale(Math.min(1, 54 / (oSprite.width / 2), 54 / oSprite.height));
             _oAudioToggle.addEventListener(ON_MOUSE_UP, this._onAudioToggle, this);
         } else {
             _pStartPosAudio = _pStartPosRestart;
@@ -77,6 +78,7 @@ function CInterface(iPlayerTeam, iOpponentTeam) {
                 y: iTopY
             };
             _oButFullscreen = new CToggle(_pStartPosFullscreen.x, _pStartPosFullscreen.y, oSprite, s_bFullscreen, s_oStage);
+            _oButFullscreen.setScale(fFullscreenScale);
             _oButFullscreen.addEventListener(ON_MOUSE_UP, this._onFullscreen, this);
         }
 
