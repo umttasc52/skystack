@@ -106,8 +106,10 @@ relativeLayout = findViewById(R.id.relativeLayout);
     public void checkConnection(Bundle savedInstanceState){
         if (localPort <= 0) startAndroidWebServer();
         String url = "http://127.0.0.1:"+localPort+"/index.html";
-        // Game assets are bundled locally and served from loopback; internet is not required to play.
-        boolean isConnected = localPort > 0;
+        // Free users require internet. Users with a locally verified lifetime entitlement
+        // may launch and play offline because all game assets are bundled in the app.
+        boolean isConnected = localPort > 0
+                && (isInternetAvailable() || (purchases != null && purchases.hasNoAds()));
 
         if (isConnected){
             // Network callbacks can fire repeatedly (available + capabilities changed).
