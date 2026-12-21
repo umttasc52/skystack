@@ -29,6 +29,9 @@ function CWinPanel(oSpriteBg, bEnd) {
         _oBg.y = CANVAS_HEIGHT_HALF;
         _oBg.regX = oSpriteBg.width * 0.5;
         _oBg.regY = oSpriteBg.height * 0.5;
+        var fPanelScale = Math.min(1, (CANVAS_WIDTH * 0.82) / oSpriteBg.width, (CANVAS_HEIGHT * 0.62) / oSpriteBg.height);
+        _oBg.scaleX = fPanelScale;
+        _oBg.scaleY = fPanelScale;
         _oGroup.addChild(_oBg);
 
         _oTitleTextStoke = new createjs.Text("", "100px " + FONT_GAME, TEXT_COLOR_STROKE);
