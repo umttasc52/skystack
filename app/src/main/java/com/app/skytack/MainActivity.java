@@ -103,6 +103,17 @@ relativeLayout = findViewById(R.id.relativeLayout);
         }
     }
 
+    public void onPurchaseEntitlementUpdated() {
+        runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                if (manager != null && purchases != null) {
+                    manager.setNoAdsEntitlement(purchases.hasNoAds());
+                }
+                checkConnection(null);
+            }
+        });
+    }
+
     public void checkConnection(Bundle savedInstanceState){
         if (localPort <= 0) startAndroidWebServer();
         String url = "http://127.0.0.1:"+localPort+"/index.html";
