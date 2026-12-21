@@ -106,7 +106,8 @@ relativeLayout = findViewById(R.id.relativeLayout);
     public void checkConnection(Bundle savedInstanceState){
         if (localPort <= 0) startAndroidWebServer();
         String url = "http://127.0.0.1:"+localPort+"/index.html";
-        boolean isConnected = localPort > 0 && isConnectionAvailable();
+        // Game assets are bundled locally and served from loopback; internet is not required to play.
+        boolean isConnected = localPort > 0;
 
         if (isConnected){
             // Network callbacks can fire repeatedly (available + capabilities changed).
