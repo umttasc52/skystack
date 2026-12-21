@@ -37,18 +37,20 @@ public final class LifetimePurchaseManager {
     private final MainActivity activity;
     private final BillingClient billing;
     private volatile String productId = "skystack_no_ads";
-    private ProductDetails productDetails;
+    private volatile ProductDetails productDetails;
+    private volatile long productGeneration;
     private volatile boolean noAds;
     private volatile boolean billingEnabled;
     private volatile boolean offlineEnabled = true;
-    private boolean pendingLaunch;
-    private boolean connecting;
+    private volatile boolean pendingLaunch;
+    private volatile boolean connecting;
     private final Set<String> verifyingTokens = Collections.synchronizedSet(new HashSet<>());
 
     public LifetimePurchaseManager(MainActivity activity) {
         this.activity = activity;
-        String savedProductId = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString("product_id", null);
+        SharedPreferences preferences = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String savedProductId = preferences.getString("configured_product_id",
+                preferences.getString("product_id", null));
         if (savedProductId != null && savedProductId.matches("[a-zA-Z0-9._-]{1,200}")) {
             productId = savedProductId;
         }
@@ -71,7 +73,12 @@ public final class LifetimePurchaseManager {
 
     public void setProductId(String id) {
         if (id == null || !id.matches("[a-zA-Z0-9._-]{1,200}")) return;
+        if (id.equals(productId)) return;
         productId = id;
+        productGeneration++;
+        productDetails = null;
+        activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("configured_product_id", id).apply();
         noAds = readVerifiedOfflineEntitlement();
         activity.runOnUiThread(() -> {
             if (activity.manager != null) activity.manager.setNoAdsEntitlement(noAds);
@@ -117,16 +124,27 @@ public final class LifetimePurchaseManager {
     }
 
     private void queryProduct(boolean launchWhenReady) {
+        final String requestedProductId = productId;
+        final long requestedGeneration = productGeneration;
         QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
                 .setProductList(Collections.singletonList(
                         QueryProductDetailsParams.Product.newBuilder()
-                                .setProductId(productId)
+                                .setProductId(requestedProductId)
                                 .setProductType(BillingClient.ProductType.INAPP).build()))
                 .build();
         billing.queryProductDetailsAsync(params, (result, response) -> {
-            if (result.getResponseCode() == BillingClient.BillingResponseCode.OK
-                    && response != null && !response.getProductDetailsList().isEmpty()) {
-                productDetails = response.getProductDetailsList().get(0);
+            if (requestedGeneration != productGeneration || !requestedProductId.equals(productId)) return;
+            ProductDetails matchingDetails = null;
+            if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && response != null) {
+                for (ProductDetails details : response.getProductDetailsList()) {
+                    if (requestedProductId.equals(details.getProductId())) {
+                        matchingDetails = details;
+                        break;
+                    }
+                }
+            }
+            if (matchingDetails != null) {
+                productDetails = matchingDetails;
                 if (launchWhenReady && !activity.isFinishing() && !activity.isDestroyed()) {
                     BillingFlowParams.ProductDetailsParams item = BillingFlowParams.ProductDetailsParams.newBuilder()
                             .setProductDetails(productDetails).build();
@@ -205,22 +223,25 @@ public final class LifetimePurchaseManager {
     }
 
     private void processPurchase(Purchase purchase, boolean restoring) {
+        final String verificationProductId = productId;
+        final long verificationGeneration = productGeneration;
         if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED
-                || !purchase.getProducts().contains(productId)) return;
-        String verificationProductId = productId;
+                || !purchase.getProducts().contains(verificationProductId)) return;
         String token = purchase.getPurchaseToken();
         if (token == null || token.isEmpty() || !verifyingTokens.add(token)) return;
         new Thread(() -> {
             try {
-                verifyOnServer(purchase, restoring, verificationProductId);
+                verifyOnServer(purchase, restoring, verificationProductId, verificationGeneration);
             } finally {
                 verifyingTokens.remove(token);
             }
         }, "SkyStackPurchaseVerify").start();
     }
 
-    private void verifyOnServer(Purchase purchase, boolean restoring, String verificationProductId) {
+    private void verifyOnServer(Purchase purchase, boolean restoring, String verificationProductId,
+                                long verificationGeneration) {
         try {
+            if (verificationGeneration != productGeneration || !verificationProductId.equals(productId)) return;
             JSONObject payload = new JSONObject();
             payload.put("package_name", activity.getPackageName());
             payload.put("product_id", verificationProductId);
@@ -230,10 +251,13 @@ public final class LifetimePurchaseManager {
             if (!response.optBoolean("success", false) || data == null
                     || !data.optBoolean("verified", false)
                     || !verificationProductId.equals(data.optString("product_id"))) return;
+            if (verificationGeneration != productGeneration || !verificationProductId.equals(productId)) return;
             if (data.optBoolean("offline_enabled", true) && offlineEnabled) {
                 saveVerifiedOfflineEntitlement(verificationProductId);
             }
             activity.runOnUiThread(() -> {
+                if (verificationGeneration != productGeneration || !verificationProductId.equals(productId)
+                        || activity.isFinishing() || activity.isDestroyed()) return;
                 noAds = true;
                 if (activity.manager != null) activity.manager.setNoAdsEntitlement(true);
             });
@@ -246,7 +270,7 @@ public final class LifetimePurchaseManager {
         String value = activity.getPackageName() + "|" + verifiedProductId + "|lifetime";
         String signature = Base64.encodeToString(sign(value), Base64.NO_WRAP);
         activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putString("product_id", verifiedProductId)
+                .putString("entitlement_product_id", verifiedProductId)
                 .putString("value", value).putString("signature", signature).commit();
     }
 
@@ -255,8 +279,10 @@ public final class LifetimePurchaseManager {
             SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             String value = prefs.getString("value", "");
             String signature = prefs.getString("signature", "");
+            String entitlementProductId = prefs.getString("entitlement_product_id",
+                    prefs.getString("product_id", ""));
             String expected = activity.getPackageName() + "|" + productId + "|lifetime";
-            if (!expected.equals(value) || signature.isEmpty()) return false;
+            if (!productId.equals(entitlementProductId) || !expected.equals(value) || signature.isEmpty()) return false;
             return java.security.MessageDigest.isEqual(sign(value), Base64.decode(signature, Base64.NO_WRAP));
         } catch (Exception error) {
             Log.w(TAG, "Offline entitlement could not be verified", error);
