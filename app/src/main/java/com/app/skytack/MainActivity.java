@@ -79,8 +79,8 @@ relativeLayout = findViewById(R.id.relativeLayout);
                 checkConnection(null);
             }
         });
-        // The local server selects a new ephemeral port for each Activity instance.
-        // Always load its current URL instead of restoring a stale WebView URL.
+        // Use a stable loopback port so WebView localStorage keeps the same origin
+        // across app launches and the game's best score remains persistent.
         registerNetworkCallback();
         checkConnection(null);
 
@@ -206,7 +206,7 @@ relativeLayout = findViewById(R.id.relativeLayout);
                 AssetManager assetManager = getAssets();
                 AndroidFile assetRoot = new AndroidFile("game");
                 assetRoot.setAssetManager(assetManager);
-                androidWebServer = new WebServer(new InetSocketAddress("127.0.0.1", 0), assetRoot);
+                androidWebServer = new WebServer(new InetSocketAddress("127.0.0.1", 8765), assetRoot);
                 localPort = androidWebServer.getLocalPort();
                 return true;
             }
