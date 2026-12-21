@@ -1,12 +1,9 @@
-//Gradle Code
-//gradlecode@outlook.com
-
-function CMain(_0x3beb5e) {
+function CMain(gameConfig) {
     var is_update;
-    var index_progress = 0x0;
-    var total_progress = 0x0;
+    var index_progress = 0;
+    var total_progress = 0;
     var state = STATE_LOADING;
-    var _0x51c1f7;
+    var gameConfig;
     var preloader;
     var menu;
     var help;
@@ -15,9 +12,9 @@ function CMain(_0x3beb5e) {
     this.initContainer = function() {
         
         var canvas = document.getElementById('canvas');
-        s_oStage = new createjs[('Stage')](canvas);
+        s_oStage = new createjs.Stage(canvas);
         createjs.Touch.enable(s_oStage);
-        s_oStage.preventSelection = ![];
+        s_oStage.preventSelection = false;
         var userAgent = navigator.userAgent || '';
         var isMobileUserAgent = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(userAgent);
         var isTouchIPad = /iPad/i.test(userAgent)
@@ -26,25 +23,25 @@ function CMain(_0x3beb5e) {
             ? window.matchMedia('(pointer: coarse)').matches
             : (navigator.maxTouchPoints || 0) > 0;
         s_bMobile = isMobileUserAgent || isTouchIPad || hasCoarsePointer;
-        if (s_bMobile === ![]) {
-            s_oStage.enableMouseOver(0x14);
+        if (s_bMobile === false) {
+            s_oStage.enableMouseOver(20);
             $('body').on('contextmenu', '#canvas', function(ev) {
-                return ![];
+                return false;
             });
         }
         s_iPrevTime = new Date().getTime();
         createjs.Ticker.addEventListener('tick', this._update);
         createjs.Ticker.setFPS(30);
         if (navigator.userAgent.match(/Windows Phone/i)) {
-            DISABLE_SOUND_MOBILE = !![];
+            DISABLE_SOUND_MOBILE = true;
         }
         s_oSpriteLibrary = new CSpriteLibrary();
         preloader = new CPreloader();
-        is_update = !![];
+        is_update = true;
     };
     this.soundLoaded = function() {
         index_progress++;
-        var current_progress = Math.floor(index_progress / total_progress * 0x64);
+        var current_progress = Math.floor(index_progress / total_progress * 100);
         preloader.refreshLoader(current_progress);
         if (index_progress === total_progress) {
             this._onRemovePreloader();
@@ -55,47 +52,47 @@ function CMain(_0x3beb5e) {
         sound_list.push({
             'path': './sounds/',
             'filename': 'cut',
-            'loop': ![],
-            'volume': 0x1,
+            'loop': false,
+            'volume': 1,
             'ingamename': 'cut'
         });
         sound_list.push({
             'path': './sounds/',
             'filename': 'click',
-            'loop': ![],
-            'volume': 0x1,
+            'loop': false,
+            'volume': 1,
             'ingamename': 'click'
         });
         sound_list.push({
             'path': './sounds/',
             'filename': 'game_over',
-            'loop': ![],
-            'volume': 0x1,
+            'loop': false,
+            'volume': 1,
             'ingamename': 'game_over'
         });
         sound_list.push({
             'path': './sounds/',
             'filename': 'perfect',
-            'loop': ![],
-            'volume': 0x1,
+            'loop': false,
+            'volume': 1,
             'ingamename': 'perfect'
         });
-        sound_list['push']({
+        sound_list.push({
             'path': './sounds/',
             'filename': 'soundtrack',
-            'loop': !![],
-            'volume': 0x1,
+            'loop': true,
+            'volume': 1,
             'ingamename': 'soundtrack'
         });
         total_progress += sound_list.length;
         s_aSounds = new Array();
-        for (var _0x15ca9b = 0x0; _0x15ca9b < sound_list.length; _0x15ca9b++) {
-            s_aSounds[sound_list[_0x15ca9b].ingamename] = new Howl({
-                'src': [sound_list[_0x15ca9b].path + sound_list[_0x15ca9b].filename + '.mp3', sound_list[_0x15ca9b].path + sound_list[_0x15ca9b].filename + '.ogg'],
-                'autoplay': ![],
-                'preload': !![],
-                'loop': sound_list[_0x15ca9b].loop,
-                'volume': sound_list[_0x15ca9b].volume,
+        for (var soundIndex = 0; soundIndex < sound_list.length; soundIndex++) {
+            s_aSounds[sound_list[soundIndex].ingamename] = new Howl({
+                'src': [sound_list[soundIndex].path + sound_list[soundIndex].filename + '.mp3', sound_list[soundIndex].path + sound_list[soundIndex].filename + '.ogg'],
+                'autoplay': false,
+                'preload': true,
+                'loop': sound_list[soundIndex].loop,
+                'volume': sound_list[soundIndex].volume,
                 'onload': function() { s_oMain.soundLoaded(); }
             });
         }
@@ -125,8 +122,8 @@ function CMain(_0x3beb5e) {
     };
     this._onImagesLoaded = function() {
         index_progress++;
-        var _0xc6e11 = Math['floor'](index_progress / total_progress * 0x64);
-        preloader['refreshLoader'](_0xc6e11);
+        var progressPercent = Math.floor(index_progress / total_progress * 100);
+        preloader.refreshLoader(progressPercent);
         if (index_progress === total_progress) {
             this._onRemovePreloader();
         }
@@ -134,15 +131,15 @@ function CMain(_0x3beb5e) {
     this._onAllImagesLoaded = function() {};
     this.preloaderReady = function() {
         this._loadImages();
-        if (DISABLE_SOUND_MOBILE === ![] || s_bMobile === ![]) {
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
             this._initSounds();
         }
-        is_update = !![];
+        is_update = true;
     };
     this._onRemovePreloader = function() {
-        preloader['unload']();
+        preloader.unload();
         if (!isIOS()) {
-            s_oSoundTrack = playSound('soundtrack', 0x1, !![]);
+            s_oSoundTrack = playSound('soundtrack', 1, true);
         }
         this.gotoMenu();
     };
@@ -151,71 +148,71 @@ function CMain(_0x3beb5e) {
         state = STATE_MENU;
     };
     this.gotoGame = function() {
-        game = new CGame(_0x51c1f7);
+        game = new CGame(gameConfig);
         state = STATE_GAME;
     };
     this.gotoHelp = function() {
         help = new CHelpPanel(0, 0, s_oSpriteLibrary.getSprite("msg_box"));
         state = STATE_HELP;
     };
-    this.gotoCongratulations = function(_0x33560a, _0x5ae57f) {
+    this.gotoCongratulations = function(score, unusedOptions) {
         congratulations = new CWinPanel(s_oSpriteLibrary.getSprite("msg_box"), true);
-        congratulations.show(_0x33560a);
+        congratulations.show(score);
         state = STATE_MENU;
     };
     this.stopUpdate = function() {
-        is_update = ![];
-        createjs.Ticker.paused = !![];
+        is_update = false;
+        createjs.Ticker.paused = true;
         $('#block_game').css('display', 'block');
-        if (DISABLE_SOUND_MOBILE === ![] || s_bMobile === ![]) {
-            Howler['mute'](!![]);
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
+            Howler.mute(true);
         }
     };
     this.startUpdate = function() {
         s_iPrevTime = new Date()['getTime']();
-        is_update = !![];
-        createjs['Ticker'].paused = ![];
+        is_update = true;
+        createjs.Ticker.paused = false;
         $('#block_game').css('display', 'none');
-        if (DISABLE_SOUND_MOBILE === ![] || s_bMobile === ![]) {
+        if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
             if (s_bAudioActive) {
-                Howler.mute(![]);
+                Howler.mute(false);
             }
         }
     };
-    this._update = function(_0x3a2a64) {
-        if (is_update === ![]) {
+    this._update = function(tickEvent) {
+        if (is_update === false) {
             return;
         }
-        var _0x5f2bf9 = new Date().getTime();
-        s_iTimeElaps = _0x5f2bf9 - s_iPrevTime;
+        var currentTime = new Date().getTime();
+        s_iTimeElaps = currentTime - s_iPrevTime;
         s_iCntTime += s_iTimeElaps;
         s_iCntFps++;
-        s_iPrevTime = _0x5f2bf9;
-        if (s_iCntTime >= 0x3e8) {
+        s_iPrevTime = currentTime;
+        if (s_iCntTime >= 1000) {
             s_iCurFps = s_iCntFps;
-            s_iCntTime -= 0x3e8;
-            s_iCntFps = 0x0;
+            s_iCntTime -= 1000;
+            s_iCntFps = 0;
         }
         if (state === STATE_GAME) {
             game.update();
         }
-        s_oStage.update(_0x3a2a64);
+        s_oStage.update(tickEvent);
     };
     s_oMain = this;
-    _0x51c1f7 = _0x3beb5e;
-    ENABLE_CHECK_ORIENTATION = _0x51c1f7.check_orientation;
-    ENABLE_FULLSCREEN = _0x3beb5e.fullscreen;
+    gameConfig = gameConfig;
+    ENABLE_CHECK_ORIENTATION = gameConfig.check_orientation;
+    ENABLE_FULLSCREEN = gameConfig.fullscreen;
     this.initContainer();
 }
 var s_bMobile;
-var s_bAudioActive = !![];
-var s_bFullscreen = ![];
-var s_iCntTime = 0x0;
-var s_iTimeElaps = 0x0;
-var s_iPrevTime = 0x0;
-var s_iCntFps = 0x0;
-var s_iCurFps = 0x0;
-var s_oAdsLevel = 0x1;
+var s_bAudioActive = true;
+var s_bFullscreen = false;
+var s_iCntTime = 0;
+var s_iTimeElaps = 0;
+var s_iPrevTime = 0;
+var s_iCntFps = 0;
+var s_iCurFps = 0;
+var s_oAdsLevel = 1;
 var s_iBestScore;
 var s_oDrawLayer;
 var s_oStage;

@@ -12,7 +12,6 @@ function CScoreBoard(oParentContainer) {
     var _oContainerBest;
     var _oBestLight;
 
-
     this._init = function() {
 
         _oContainerScore = new createjs.Container();
@@ -134,8 +133,7 @@ function CScoreBoard(oParentContainer) {
         _oBestScore.text = iScore;
         _oBestScoreStroke.text = iScore;
         if (bAnim) {
-            //            _oBestScore.color = TEXT_COLOR_BEST_SORE;
-            _oBestLight.visible = true;
+_oBestLight.visible = true;
             createjs.Tween.get(_oBestLight, {
                 override: true
             }).to({
@@ -153,7 +151,6 @@ function CScoreBoard(oParentContainer) {
         _oScoreText.text = iScore;
         _oScoreTextStroke.text = iScore;
     };
-
 
     this._init();
 

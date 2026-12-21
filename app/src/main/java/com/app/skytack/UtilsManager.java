@@ -125,13 +125,7 @@ public class UtilsManager extends UtilsAdmob {
             }
         }
     }
-
-
-    private void exit_game() {
-        go_back();
-    }
-
-    public void splash(Boolean visible) {
+public void splash(Boolean visible) {
         if (activity == null || activity.isFinishing()) return;
         activity.runOnUiThread(() -> {
             LinearLayout main = activity.findViewById(R.id.main);

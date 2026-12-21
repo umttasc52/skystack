@@ -5,8 +5,6 @@ import android.content.Context;
 import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.net.ConnectivityManager;
@@ -35,7 +33,6 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     public Button btnNoInternetConnection;
     public Gdpr gdpr;
     public LifetimePurchaseManager purchases;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,9 +65,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
                 if (manager != null) manager.startAdsIfAllowed();
             });
         });
-        //mwebView.setVisibility(View.INVISIBLE);
-
-        relativeLayout = findViewById(R.id.relativeLayout);
+relativeLayout = findViewById(R.id.relativeLayout);
         btnNoInternetConnection = findViewById(R.id.btnNoConnection);
 
         btnNoInternetConnection.setOnClickListener(new View.OnClickListener() {
@@ -152,20 +147,16 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
                 unique = app.metaData.getInt("unique_id");
                 Log.d("UNIQUE","unique="+unique);
             } catch (PackageManager.NameNotFoundException e) {
-                //e.printStackTrace();
-            }
-
-            //String url = "file:///android_asset/index.html";
-            localPort = 0;
+                //
+}
+localPort = 0;
 
             try {
                 AssetManager am = getAssets();
-                //String localPath = "file:///android_asset/game/";
-                String localPath = "game";
+String localPath = "game";
                 AndroidFile f = new AndroidFile(localPath);
                 f.setAssetManager( am );
-                Log.d("Gradle start 8082", f.getPath());
-                androidWebServer = new WebServer(new InetSocketAddress("127.0.0.1", 0), f);
+androidWebServer = new WebServer(new InetSocketAddress("127.0.0.1", 0), f);
                 localPort = androidWebServer.getLocalPort();
                 return true;
             }
@@ -201,13 +192,11 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
                               Map<String, String> header, Map<String, String> parameters,
                               Map<String, String> files) {
 
-
             return NanoHTTPD.newFixedLengthResponse(am);
         }
 
          */
     }
-
 
     @SuppressLint("NewApi")
     @Override
@@ -247,8 +236,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     protected void onActivityResult(int requestCode, int resultCode, Intent intent) {
         super.onActivityResult(requestCode, resultCode, intent);
         if (mwebView != null) mwebView.onActivityResult(requestCode, resultCode, intent);
-        // ...
-    }
+}
 
     @SuppressLint("MissingSuperCall")
     @Override
@@ -256,14 +244,12 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     public void onBackPressed() {
         openQuitDialog();
         /*if (!mwebView.onBackPressed()) { return; }
-        // ...
-        super.onBackPressed();*/
+super.onBackPressed();*/
     }
 
     public void reward(String state){
         if (mwebView != null) mwebView.loadUrl("javascript:gradle.reward('"+state+"')");
     }
-
 
     public void openQuitDialog() {
         androidx.appcompat.app.AlertDialog.Builder alert;
@@ -290,7 +276,6 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
         alert.show();
     }
 
-
     @Override
     public void onPageStarted(String url, Bitmap favicon) {
 
@@ -298,13 +283,11 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
 
     @Override
     public void onPageFinished(String url) {
-        //manager.splash(false);
-    }
+}
 
     @Override
     public void onPageError(int errorCode, String description, String failingUrl) {
-        //manager.splash(false);
-    }
+}
 
     @Override
     public void onDownloadRequested(String url, String suggestedFilename, String mimeType, long contentLength, String contentDisposition, String userAgent) { }
