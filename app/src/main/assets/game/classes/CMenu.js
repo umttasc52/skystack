@@ -31,6 +31,8 @@ function CMenu() {
         s_oStage.addChild(_oBg);
 
         var oMenuBgSprite = s_oSpriteLibrary.getSprite('bg_menu');
+        var oCanvas = document.getElementById("canvas");
+        if (oCanvas) oCanvas.style.backgroundImage = 'url("images/bg_menu.png")';
         _oFBg = createBitmap(oMenuBgSprite);
         _oFBg.scaleX = CANVAS_WIDTH / oMenuBgSprite.width;
         _oFBg.scaleY = CANVAS_HEIGHT / oMenuBgSprite.height;
