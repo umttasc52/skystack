@@ -108,9 +108,11 @@ function CMenu() {
 
         if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
             var oSprite = s_oSpriteLibrary.getSprite('audio_icon');
+            // Anchor the sound control to the top-right corner of the game canvas.
+            var iAudioButtonSize = Math.min(96, oSprite.height, oSprite.width / 2);
             _pStartPosAudio = {
-                x: CANVAS_WIDTH - (oSprite.height / 2) - 15,
-                y: (oSprite.height / 2) + 15
+                x: CANVAS_WIDTH - (iAudioButtonSize / 2) - 24,
+                y: (iAudioButtonSize / 2) + 24
             };
             _oAudioToggle = new CToggle(_pStartPosAudio.x, _pStartPosAudio.y, oSprite, s_bAudioActive, s_oStage);
             _oAudioToggle.addEventListener(ON_MOUSE_UP, this._onAudioToggle, this);
