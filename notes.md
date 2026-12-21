@@ -76,3 +76,14 @@ Bu maddeler yalnızca kodda görülen tasarım/uygulama işaretleridir; güvenli
 - Bu not oluşturulurken uygulama kaynak kodunda değişiklik yapılmadı.
 - Gerçek APK derlemesi ve cihaz testleri henüz tamamlanmadı.
 - Her düzeltme için dosya, değişiklik özeti, test komutu/sonucu ve ilgili commit burada güncellenmeli.
+
+
+## 7. 2026-12-21 düzeltme kaydı
+
+- [x] `LifetimePurchaseManager.java`: ürün sorgularına nesil/ürün kimliği kontrolü eklendi; eski asenkron sorguların yeni ürün durumunu ezmesi engellendi.
+- [x] `LifetimePurchaseManager.java`: satın alma doğrulaması sırasında ürün değişirse eski doğrulama sonucu yetki veremiyor.
+- [x] `LifetimePurchaseManager.java`: yapılandırılmış ürün kimliği ile çevrimdışı satın alma yetkisi ayrı anahtarlarda saklanıyor; eski kayıtlar için geriye dönük okuma korundu.
+- [x] `CMain.js`: desteklenmeyen `jQuery.browser.mobile` kaldırıldı; User-Agent, iPadOS dokunmatik desteği ve coarse-pointer algılaması eklendi.
+- [x] `ErrorReporter.java`: hata metni/stack uzunlukları sınırlandı, yaygın token/anahtar/parola ve URL sorgu değerleri maskelendi, cihaz üreticisi/modeli gönderimi kaldırıldı; yalnız Android SDK seviyesi bırakıldı.
+- [x] `.github/workflows/android-ci.yml`: CI doğrulama workflow dosyası tamamen silindi (kullanıcı isteği).
+- [ ] Android derlemesi ve gerçek cihaz testleri henüz çalıştırılmadı. CI workflow kaldırıldığı için GitHub Actions doğrulaması da çalışmayacak.
