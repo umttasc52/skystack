@@ -59,7 +59,6 @@ function CMenu() {
             y: CANVAS_HEIGHT - 380
         };
         _oButPlay = new CGfxButton(_pStartPosPlay.x, _pStartPosPlay.y, oSprite, s_oStage);
-        _oButPlay.setScale(0.98);
         _oButPlay.addEventListener(ON_MOUSE_UP, this._onButPlayRelease, this);
 
         _oButPlay.pulseAnimation();
@@ -100,8 +99,8 @@ function CMenu() {
         _oButRestore = createMenuActionButton("RESTORE PURCHASE", CANVAS_HEIGHT - 124, 300, 46,
             "#ffffff", "#dcecff", "#ffffff", "#24516f", 18, function() { gradle.restoreNoAds(); });
         _oButRestore.visible = false;
-        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 60, 320, 54,
-            "rgba(12,72,110,0.88)", "rgba(7,48,82,0.92)", "rgba(255,255,255,0.72)", "#ffffff", 21,
+        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 60, 255, 42,
+            "rgba(12,72,110,0.88)", "rgba(7,48,82,0.92)", "rgba(255,255,255,0.72)", "#ffffff", 17,
             this._onButPrivacyRelease.bind(this));
 		
 		
@@ -127,7 +126,7 @@ function CMenu() {
 		_oLogo.regX = oSpriteLogo.width * 0.5;
         _oLogo.regY = oSpriteLogo.height * 0.5;
         _oLogo.rotation = -15;
-		var fLogoScale = Math.min(1, (CANVAS_WIDTH * 0.98) / oSpriteLogo.width, (CANVAS_HEIGHT * 0.32) / oSpriteLogo.height);
+		var fLogoScale = Math.min(1, (CANVAS_WIDTH * 0.90) / oSpriteLogo.width, (CANVAS_HEIGHT * 0.28) / oSpriteLogo.height);
         _oLogo.scaleX = fLogoScale;
         _oLogo.scaleY = fLogoScale;
         s_oStage.addChild(_oLogo);
@@ -149,7 +148,7 @@ function CMenu() {
                 y: (oSprite.height / 2) + 15
             };
             _oButFullscreen = new CToggle(_pStartPosFullscreen.x, _pStartPosFullscreen.y, oSprite, s_bFullscreen, s_oStage);
-            _oButFullscreen.setScale(Math.min(1, 104 / (oSprite.width / 2), 104 / oSprite.height));
+            _oButFullscreen.setScale(Math.min(1, 72 / (oSprite.width / 2), 72 / oSprite.height));
             _oButFullscreen.addEventListener(ON_MOUSE_UP, this._onFullscreen, this);
         }
 
