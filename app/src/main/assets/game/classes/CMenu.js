@@ -96,10 +96,8 @@ function CMenu() {
 
         _oButNoAds = createMenuActionButton("REMOVE ADS  •  LIFETIME", CANVAS_HEIGHT - 195, 340, 52,
             "#ffe27a", "#f59b24", "#fff0ad", "#56300c", 20, function() { gradle.buyNoAds(); });
-        _oButNoAds.visible = false;
         _oButRestore = createMenuActionButton("RESTORE PURCHASE", CANVAS_HEIGHT - 124, 300, 46,
             "#ffffff", "#dcecff", "#ffffff", "#24516f", 18, function() { gradle.restoreNoAds(); });
-        _oButRestore.visible = false;
         _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 81, 344, 57,
             "rgba(12,72,110,0.88)", "rgba(7,48,82,0.92)", "rgba(255,255,255,0.72)", "#ffffff", 23,
             this._onButPrivacyRelease.bind(this));
