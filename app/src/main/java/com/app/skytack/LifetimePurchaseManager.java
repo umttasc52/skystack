@@ -251,7 +251,16 @@ public final class LifetimePurchaseManager {
             JSONObject data = response.optJSONObject("data");
             if (!response.optBoolean("success", false) || data == null
                     || !data.optBoolean("verified", false)
-                    || !verificationProductId.equals(data.optString("product_id"))) return;
+                    || !verificationProductId.equals(data.optString("product_id"))) {
+                String reason = response.optString("error", "verification_response_invalid");
+                Log.e(TAG, "Purchase verification rejected: " + reason);
+                ErrorReporter.error("billing_verification",
+                        "MobilProf satın alma doğrulamasını kabul etmedi: " + reason, null);
+                activity.runOnUiThread(() -> android.widget.Toast.makeText(activity,
+                        "Satın alma doğrulanamadı. İnternet bağlantısını kontrol edip Restore Purchase deneyin.",
+                        android.widget.Toast.LENGTH_LONG).show());
+                return;
+            }
             if (verificationGeneration != productGeneration || !verificationProductId.equals(productId)) return;
 
             // A verified non-consumable purchase must be acknowledged to Google Play.
@@ -279,6 +288,14 @@ public final class LifetimePurchaseManager {
             });
         } catch (Exception error) {
             Log.w(TAG, "Purchase verification deferred; entitlement not granted", error);
+            ErrorReporter.error("billing_verification",
+                    "Satın alma sunucuda doğrulanamadı; yetki verilmedi. " + error.getClass().getSimpleName()
+                            + ": " + String.valueOf(error.getMessage()), error);
+            activity.runOnUiThread(() -> {
+                if (!activity.isFinishing()) android.widget.Toast.makeText(activity,
+                        "Satın alma doğrulanamadı. Biraz sonra Restore Purchase deneyin.",
+                        android.widget.Toast.LENGTH_LONG).show();
+            });
         }
     }
 
