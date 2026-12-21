@@ -130,40 +130,42 @@ function sizeHandler() {
     var iOS = /(iPad|iPhone|iPod)/i.test(navigator.userAgent);
     var h = iOS ? getIOSWindowHeight() : getSize("Height");
     var w = getSize("Width");
-
     if (!w || !h) return;
 
     _checkOrientation(w, h);
 
-    // Fill the complete WebView while preserving the game's aspect ratio.
-    // The centered overflow is clipped by the canvas, removing letterbox bars.
-    var scale = Math.max(w / CANVAS_WIDTH, h / CANVAS_HEIGHT);
+    // Keep the complete game visible on every aspect ratio. The page background
+    // fills the unused area, while the game canvas is uniformly scaled and centered.
+    var scale = Math.min(w / CANVAS_WIDTH, h / CANVAS_HEIGHT);
+    var destW = CANVAS_WIDTH * scale;
+    var destH = CANVAS_HEIGHT * scale;
+    var offsetX = (w - destW) / 2;
+    var offsetY = (h - destH) / 2;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var renderScale = scale * dpr;
-    var backingWidth = Math.max(1, Math.round(w * dpr));
-    var backingHeight = Math.max(1, Math.round(h * dpr));
 
     s_iScaleFactor = scale;
     s_iOffsetX = 0;
     s_iOffsetY = 0;
 
-    canvas.width = backingWidth;
-    canvas.height = backingHeight;
+    canvas.width = Math.max(1, Math.round(destW * dpr));
+    canvas.height = Math.max(1, Math.round(destH * dpr));
     canvas.style.position = "fixed";
     canvas.style.display = "block";
-    canvas.style.width = w + "px";
-    canvas.style.height = h + "px";
-    canvas.style.left = "0px";
-    canvas.style.top = "0px";
+    canvas.style.width = destW + "px";
+    canvas.style.height = destH + "px";
+    canvas.style.left = offsetX + "px";
+    canvas.style.top = offsetY + "px";
 
-    s_oStage.scaleX = renderScale;
-    s_oStage.scaleY = renderScale;
-    s_oStage.x = (backingWidth - CANVAS_WIDTH * renderScale) / 2;
-    s_oStage.y = (backingHeight - CANVAS_HEIGHT * renderScale) / 2;
+    s_oStage.scaleX = scale * dpr;
+    s_oStage.scaleY = scale * dpr;
+    s_oStage.x = 0;
+    s_oStage.y = 0;
 
     if (s_oInterface !== null) s_oInterface.refreshButtonPos(0, 0);
     if (s_oMenu !== null) s_oMenu.refreshButtonPos(0, 0);
-    if (s_oHelpPanel !== null) s_oHelpPanel.refreshButtonPos(0, 0);
+    if (s_oHelpPanel !== null && s_oHelpPanel.refreshButtonPos) {
+        s_oHelpPanel.refreshButtonPos(0, 0);
+    }
 
     fullscreenHandler();
 }
