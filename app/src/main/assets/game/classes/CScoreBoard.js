@@ -58,7 +58,7 @@ function CScoreBoard(oParentContainer) {
         _oBestScoreStroke.textAlign = "center";
         _oBestScoreStroke.textBaseline = "middle";
         _oBestScoreStroke.outline = 3;
-        _oBestScoreStroke.x = -5;
+        _oBestScoreStroke.x = -7;
         _oContainerBest.addChild(_oBestScoreStroke);
 
         _oBestScore = new createjs.Text("25", "40px " + FONT_GAME, TEXT_COLOR);
@@ -104,7 +104,7 @@ function CScoreBoard(oParentContainer) {
 
         var oBest = createSprite(oSpriteSheet, "normal", (oSpriteSheet.width / 2) / 2, oSpriteSheet.height / 2, oSpriteSheet.width / 2, oSpriteSheet.height);
         oBest.y = -5;
-        oBest.x = 5;
+        oBest.x = 0;
         oBest.scaleX = fBestScale;
         oBest.scaleY = fBestScale;
 
