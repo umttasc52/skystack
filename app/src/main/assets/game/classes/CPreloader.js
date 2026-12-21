@@ -48,7 +48,10 @@ function CPreloader() {
         _oBg.graphics.beginFill(COLOR_GRADIENTS_STACKS[Math.floor(Math.random() * COLOR_GRADIENTS_STACKS.length)]).drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         _oContainer.addChild(_oBg);
 
-        _oFBg = createBitmap(s_oSpriteLibrary.getSprite('bg_menu'));
+        var oPreloadBgSprite = s_oSpriteLibrary.getSprite('bg_menu');
+        _oFBg = createBitmap(oPreloadBgSprite);
+        _oFBg.scaleX = CANVAS_WIDTH / oPreloadBgSprite.width;
+        _oFBg.scaleY = CANVAS_HEIGHT / oPreloadBgSprite.height;
         _oContainer.addChild(_oFBg);
 
         var oSprite = s_oSpriteLibrary.getSprite('progress_bar');
