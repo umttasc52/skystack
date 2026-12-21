@@ -39,6 +39,9 @@ function CToggle(iXPos, iYPos, oSprite, bActive, oParentContainer) {
 
         _oButton.x = iXPos;
         _oButton.y = iYPos;
+        var fToggleScale = Math.min(1, 96 / (oSprite.width / 2), 96 / oSprite.height);
+        _oButton.scaleX = fToggleScale;
+        _oButton.scaleY = fToggleScale;
         _oButton.stop();
 
         if (!s_bMobile)
@@ -76,8 +79,9 @@ function CToggle(iXPos, iYPos, oSprite, bActive, oParentContainer) {
     };
 
     this.buttonRelease = function() {
-        _oButton.scaleX = 1;
-        _oButton.scaleY = 1;
+        var fToggleScale = Math.abs(_oButton.scaleX) || 1;
+        _oButton.scaleX = fToggleScale;
+        _oButton.scaleY = fToggleScale;
 
         playSound("click", 1, false);
 
@@ -90,8 +94,8 @@ function CToggle(iXPos, iYPos, oSprite, bActive, oParentContainer) {
     };
 
     this.buttonDown = function() {
-        _oButton.scaleX = 0.9;
-        _oButton.scaleY = 0.9;
+        _oButton.scaleX *= 0.9;
+        _oButton.scaleY *= 0.9;
 
         if (_aCbCompleted[ON_MOUSE_DOWN]) {
             _aCbCompleted[ON_MOUSE_DOWN].call(_aCbOwner[ON_MOUSE_DOWN]);
