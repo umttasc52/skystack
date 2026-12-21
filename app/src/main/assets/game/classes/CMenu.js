@@ -30,7 +30,10 @@ function CMenu() {
         _oBg.graphics.beginFill(COLOR_GRADIENTS_STACKS[iColorPos]).drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         s_oStage.addChild(_oBg);
 
-        _oFBg = createBitmap(s_oSpriteLibrary.getSprite('bg_menu'));
+        var oMenuBgSprite = s_oSpriteLibrary.getSprite('bg_menu');
+        _oFBg = createBitmap(oMenuBgSprite);
+        _oFBg.scaleX = CANVAS_WIDTH / oMenuBgSprite.width;
+        _oFBg.scaleY = CANVAS_HEIGHT / oMenuBgSprite.height;
         s_oStage.addChild(_oFBg);
 
         _oContainerStack = new createjs.Container();
@@ -121,8 +124,9 @@ function CMenu() {
 		_oLogo.regX = oSpriteLogo.width * 0.5;
         _oLogo.regY = oSpriteLogo.height * 0.5;
         _oLogo.rotation = -15;
-		_oLogo.scaleX = 1.0;
-		_oLogo.scaleY = 1.0;
+		var fLogoScale = Math.min(1, (CANVAS_WIDTH * 0.78) / oSpriteLogo.width, (CANVAS_HEIGHT * 0.24) / oSpriteLogo.height);
+        _oLogo.scaleX = fLogoScale;
+        _oLogo.scaleY = fLogoScale;
         s_oStage.addChild(_oLogo);
 
 
