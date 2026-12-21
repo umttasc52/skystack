@@ -47,7 +47,7 @@ function CScoreBoard(oParentContainer) {
         var oScore = createBitmap(oSpriteScore);
         oScore.regX = oSpriteScore.width * 0.5;
         oScore.regY = oSpriteScore.height * 0.5;
-        var fScoreScale = Math.min(1, 190 / oSpriteScore.width, 100 / oSpriteScore.height);
+        var fScoreScale = Math.min(1, 104 / oSpriteScore.width, 104 / oSpriteScore.height);
         oScore.scaleX = fScoreScale;
         oScore.scaleY = fScoreScale;
         _oContainerScore.addChild(oScore);
