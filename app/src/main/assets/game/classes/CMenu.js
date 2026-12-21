@@ -93,12 +93,12 @@ function CMenu() {
             return button;
         }
 
-        _oButNoAds = createMenuActionButton("REMOVE ADS  •  LIFETIME", CANVAS_HEIGHT - 174, 310, 46,
-            "#ffe27a", "#f59b24", "#fff0ad", "#56300c", 18, function() { gradle.buyNoAds(); });
-        _oButRestore = createMenuActionButton("RESTORE PURCHASE", CANVAS_HEIGHT - 116, 270, 40,
-            "#ffffff", "#dcecff", "#ffffff", "#24516f", 16, function() { gradle.restoreNoAds(); });
-        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 64, 230, 36,
-            "rgba(12,72,110,0.88)", "rgba(7,48,82,0.92)", "rgba(255,255,255,0.72)", "#ffffff", 15,
+        _oButNoAds = createMenuActionButton("REMOVE ADS  •  LIFETIME", CANVAS_HEIGHT - 195, 340, 52,
+            "#ffe27a", "#f59b24", "#fff0ad", "#56300c", 20, function() { gradle.buyNoAds(); });
+        _oButRestore = createMenuActionButton("RESTORE PURCHASE", CANVAS_HEIGHT - 124, 300, 46,
+            "#ffffff", "#dcecff", "#ffffff", "#24516f", 18, function() { gradle.restoreNoAds(); });
+        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 60, 255, 42,
+            "rgba(12,72,110,0.88)", "rgba(7,48,82,0.92)", "rgba(255,255,255,0.72)", "#ffffff", 17,
             this._onButPrivacyRelease.bind(this));
 		
 		
@@ -106,13 +106,13 @@ function CMenu() {
         if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
             var oSprite = s_oSpriteLibrary.getSprite('audio_icon');
             // Anchor the sound control to the top-right corner of the game canvas.
-            var iAudioButtonSize = Math.min(54, oSprite.height, oSprite.width / 2);
+            var iAudioButtonSize = Math.min(104, oSprite.height, oSprite.width / 2);
             _pStartPosAudio = {
                 x: CANVAS_WIDTH - (iAudioButtonSize / 2) - 24,
                 y: (iAudioButtonSize / 2) + 24
             };
             _oAudioToggle = new CToggle(_pStartPosAudio.x, _pStartPosAudio.y, oSprite, s_bAudioActive, s_oStage);
-            _oAudioToggle.setScale(Math.min(1, 54 / (oSprite.width / 2), 54 / oSprite.height));
+            _oAudioToggle.setScale(Math.min(1, 104 / (oSprite.width / 2), 104 / oSprite.height));
             _oAudioToggle.addEventListener(ON_MOUSE_UP, this._onAudioToggle, this);
         }
 
@@ -124,7 +124,7 @@ function CMenu() {
 		_oLogo.regX = oSpriteLogo.width * 0.5;
         _oLogo.regY = oSpriteLogo.height * 0.5;
         _oLogo.rotation = -15;
-		var fLogoScale = Math.min(1, (CANVAS_WIDTH * 0.78) / oSpriteLogo.width, (CANVAS_HEIGHT * 0.24) / oSpriteLogo.height);
+		var fLogoScale = Math.min(1, (CANVAS_WIDTH * 0.90) / oSpriteLogo.width, (CANVAS_HEIGHT * 0.28) / oSpriteLogo.height);
         _oLogo.scaleX = fLogoScale;
         _oLogo.scaleY = fLogoScale;
         s_oStage.addChild(_oLogo);
@@ -190,9 +190,9 @@ function CMenu() {
         // Keep the purchase actions inside the visible canvas when a device crops
         // the top/bottom edges to fill a tall or wide display.
         var bottomInset = Math.max(0, iNewY || 0);
-        if (_oButNoAds) _oButNoAds.y = CANVAS_HEIGHT - bottomInset - 174;
-        if (_oButRestore) _oButRestore.y = CANVAS_HEIGHT - bottomInset - 116;
-        if (_oButPrivacy) _oButPrivacy.y = CANVAS_HEIGHT - bottomInset - 64;
+        if (_oButNoAds) _oButNoAds.y = CANVAS_HEIGHT - bottomInset - 195;
+        if (_oButRestore) _oButRestore.y = CANVAS_HEIGHT - bottomInset - 124;
+        if (_oButPrivacy) _oButPrivacy.y = CANVAS_HEIGHT - bottomInset - 60;
     };
 
     this.unload = function() {
