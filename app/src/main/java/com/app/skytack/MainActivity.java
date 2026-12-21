@@ -37,6 +37,7 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     public Gdpr gdpr;
     public LifetimePurchaseManager purchases;
     private ConnectivityManager.NetworkCallback networkCallback;
+    private boolean gamePageLoaded;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -108,7 +109,10 @@ relativeLayout = findViewById(R.id.relativeLayout);
         boolean isConnected = localPort > 0 && isConnectionAvailable();
 
         if (isConnected){
-            if (savedInstanceState == null) {
+            // Network callbacks can fire repeatedly (available + capabilities changed).
+            // Do not reload the game when the local asset-server URL is already open.
+            if (!gamePageLoaded || !url.equals(mwebView.getUrl())) {
+                gamePageLoaded = true;
                 mwebView.loadUrl(url);
             }
             mwebView.setVisibility(View.VISIBLE);
