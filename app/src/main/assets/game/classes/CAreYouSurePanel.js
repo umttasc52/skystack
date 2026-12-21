@@ -23,6 +23,9 @@ function CAreYouSurePanel(oParentContainer) {
         oBg.y = CANVAS_HEIGHT_HALF;
         oBg.regX = oSprite.width * 0.5;
         oBg.regY = oSprite.height * 0.5;
+        var fDialogScale = Math.min(1, (CANVAS_WIDTH * 0.82) / oSprite.width, (CANVAS_HEIGHT * 0.62) / oSprite.height);
+        oBg.scaleX = fDialogScale;
+        oBg.scaleY = fDialogScale;
         _oContainer.addChild(oBg);
 
         _oMsgStroke = new createjs.Text(TEXT_ARE_SURE, "80px " + FONT_GAME, TEXT_COLOR_STROKE);
