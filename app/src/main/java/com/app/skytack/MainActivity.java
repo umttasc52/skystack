@@ -140,29 +140,18 @@ relativeLayout = findViewById(R.id.relativeLayout);
     int localPort = 0;
     private boolean startAndroidWebServer() {
         if (androidWebServer == null) {
-            ApplicationInfo app = null;
-            int unique = 0;
-            try {
-                app = getPackageManager().getApplicationInfo(getPackageName(), PackageManager.GET_META_DATA);
-                unique = app.metaData.getInt("unique_id");
-                Log.d("UNIQUE","unique="+unique);
-            } catch (PackageManager.NameNotFoundException e) {
-                //
-}
-localPort = 0;
+            localPort = 0;
 
             try {
-                AssetManager am = getAssets();
-String localPath = "game";
-                AndroidFile f = new AndroidFile(localPath);
-                f.setAssetManager( am );
-androidWebServer = new WebServer(new InetSocketAddress("127.0.0.1", 0), f);
+                AssetManager assetManager = getAssets();
+                AndroidFile assetRoot = new AndroidFile("game");
+                assetRoot.setAssetManager(assetManager);
+                androidWebServer = new WebServer(new InetSocketAddress("127.0.0.1", 0), assetRoot);
                 localPort = androidWebServer.getLocalPort();
                 return true;
             }
             catch (Exception e) {
-                Log.w("Gradle not 8082", "The server could not start."+e);
-                e.printStackTrace();
+                Log.e("SkyStack", "The local asset server could not start.", e);
             }
         }
         return false;
