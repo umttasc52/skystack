@@ -21,7 +21,7 @@ function CGfxButton(iXPos, iYPos, oSprite, oParentContainer) {
         _oButton.x = iXPos;
         _oButton.y = iYPos;
 
-        var fButtonScale = Math.min(1, (CANVAS_WIDTH * 0.28) / oSprite.width, (CANVAS_HEIGHT * 0.18) / oSprite.height);
+        var fButtonScale = Math.min(0.78, (CANVAS_WIDTH * 0.22) / oSprite.width, (CANVAS_HEIGHT * 0.14) / oSprite.height);
         _fScaleX = fButtonScale;
         _fScaleY = fButtonScale;
 
