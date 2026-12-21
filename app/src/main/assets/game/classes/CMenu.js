@@ -26,17 +26,12 @@ function CMenu() {
             && parsedBestScore >= 0 ? Math.floor(parsedBestScore) : 0;
 
         var iColorPos = Math.floor(Math.random() * COLOR_GRADIENTS_STACKS.length);
-        _oBg = new createjs.Shape();
-        _oBg.graphics.beginFill(COLOR_GRADIENTS_STACKS[iColorPos]).drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        s_oStage.addChild(_oBg);
-
-        var oMenuBgSprite = s_oSpriteLibrary.getSprite('bg_menu');
         var oCanvas = document.getElementById("canvas");
-        if (oCanvas) oCanvas.style.backgroundImage = 'url("images/bg_menu.png")';
-        _oFBg = createBitmap(oMenuBgSprite);
-        _oFBg.scaleX = CANVAS_WIDTH / oMenuBgSprite.width;
-        _oFBg.scaleY = CANVAS_HEIGHT / oMenuBgSprite.height;
-        s_oStage.addChild(_oFBg);
+        if (oCanvas) {
+            oCanvas.style.backgroundImage = 'url("images/bg_menu.png")';
+            oCanvas.style.backgroundSize = "cover";
+            oCanvas.style.backgroundPosition = "center center";
+        }
 
         _oContainerStack = new createjs.Container();
         s_oStage.addChild(_oContainerStack);
