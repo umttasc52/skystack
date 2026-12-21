@@ -26,6 +26,8 @@ function CGfxButton(iXPos, iYPos, oSprite, oParentContainer) {
 
         _oButton.regX = oSprite.width / 2;
         _oButton.regY = oSprite.height / 2;
+        _oButton.scaleX = _fScaleX;
+        _oButton.scaleY = _fScaleY;
 
         if (!s_bMobile)
             _oButton.cursor = "pointer";
