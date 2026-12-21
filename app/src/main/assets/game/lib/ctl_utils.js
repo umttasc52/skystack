@@ -137,7 +137,8 @@ function sizeHandler() {
     // Keep the full logical game visible; use the canvas CSS background to
     // cover any aspect-ratio margins without cropping gameplay or controls.
     var scale = Math.min(w / CANVAS_WIDTH, h / CANVAS_HEIGHT);
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var devicePixelRatio = window.devicePixelRatio || 1;
+    var dpr = Math.min(devicePixelRatio, s_bMobile ? 1.25 : 1.5);
     var backingWidth = Math.max(1, Math.round(w * dpr));
     var backingHeight = Math.max(1, Math.round(h * dpr));
     var scaledWidth = CANVAS_WIDTH * scale * dpr;
