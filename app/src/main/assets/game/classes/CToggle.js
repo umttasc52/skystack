@@ -40,7 +40,7 @@ function CToggle(iXPos, iYPos, oSprite, bActive, oParentContainer) {
 
         _oButton.x = iXPos;
         _oButton.y = iYPos;
-        _fToggleScale = Math.min(1, 96 / (oSprite.width / 2), 96 / oSprite.height);
+        _fToggleScale = Math.min(1, 72 / (oSprite.width / 2), 72 / oSprite.height);
         _oButton.scaleX = _fToggleScale;
         _oButton.scaleY = _fToggleScale;
         _oButton.stop();
