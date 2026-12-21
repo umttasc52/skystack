@@ -59,6 +59,7 @@ function CMenu() {
             y: CANVAS_HEIGHT - 380
         };
         _oButPlay = new CGfxButton(_pStartPosPlay.x, _pStartPosPlay.y, oSprite, s_oStage);
+        _oButPlay.setScale(Math.min(1.05, _oButPlay.getButton().scaleX * 1.35));
         _oButPlay.addEventListener(ON_MOUSE_UP, this._onButPlayRelease, this);
 
         _oButPlay.pulseAnimation();
@@ -70,16 +71,16 @@ function CMenu() {
             button.y = y;
             button.cursor = "pointer";
             var shadow = new createjs.Shape();
-            shadow.graphics.beginFill("rgba(0,0,0,0.24)").drawRoundRect(-width / 2 + 2, -height / 2 + 5, width, height, 18);
+            shadow.graphics.beginFill("rgba(0,0,0,0.24)").drawRoundRect(-width / 2 + 3, -height / 2 + 7, width, height, 24);
             button.addChild(shadow);
             var background = new createjs.Shape();
-            background.graphics.setStrokeStyle(3).beginStroke(strokeColor)
+            background.graphics.setStrokeStyle(4).beginStroke(strokeColor)
                 .beginLinearGradientFill([fillTop, fillBottom], [0, 1], 0, -height / 2, 0, height / 2)
-                .drawRoundRect(-width / 2, -height / 2, width, height, 18);
+                .drawRoundRect(-width / 2, -height / 2, width, height, 24);
             button.addChild(background);
             var highlight = new createjs.Shape();
-            highlight.graphics.setStrokeStyle(2).beginStroke("rgba(255,255,255,0.28)")
-                .moveTo(-width / 2 + 18, -height / 2 + 7).lineTo(width / 2 - 18, -height / 2 + 7);
+            highlight.graphics.setStrokeStyle(2.7).beginStroke("rgba(255,255,255,0.28)")
+                .moveTo(-width / 2 + 24, -height / 2 + 9).lineTo(width / 2 - 24, -height / 2 + 9);
             button.addChild(highlight);
             var text = new createjs.Text(label, "bold " + fontSize + "px Arial", textColor);
             text.textAlign = "center";
@@ -99,8 +100,8 @@ function CMenu() {
         _oButRestore = createMenuActionButton("RESTORE PURCHASE", CANVAS_HEIGHT - 124, 300, 46,
             "#ffffff", "#dcecff", "#ffffff", "#24516f", 18, function() { gradle.restoreNoAds(); });
         _oButRestore.visible = false;
-        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 60, 255, 42,
-            "rgba(12,72,110,0.88)", "rgba(7,48,82,0.92)", "rgba(255,255,255,0.72)", "#ffffff", 17,
+        _oButPrivacy = createMenuActionButton("PRIVACY POLICY", CANVAS_HEIGHT - 81, 344, 57,
+            "rgba(12,72,110,0.88)", "rgba(7,48,82,0.92)", "rgba(255,255,255,0.72)", "#ffffff", 23,
             this._onButPrivacyRelease.bind(this));
 		
 		
@@ -195,7 +196,7 @@ function CMenu() {
         var bottomInset = Math.max(0, iNewY || 0);
         if (_oButNoAds) _oButNoAds.y = CANVAS_HEIGHT - bottomInset - 195;
         if (_oButRestore) _oButRestore.y = CANVAS_HEIGHT - bottomInset - 124;
-        if (_oButPrivacy) _oButPrivacy.y = CANVAS_HEIGHT - bottomInset - 60;
+        if (_oButPrivacy) _oButPrivacy.y = CANVAS_HEIGHT - bottomInset - 81;
     };
 
     this.unload = function() {
