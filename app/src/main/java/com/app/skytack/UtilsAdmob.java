@@ -210,6 +210,8 @@ public class UtilsAdmob {
             interstitialLoading = false;
             bannerLoading = false;
             if (mAdView != null) {
+                FrameLayout slot = activity == null ? null : activity.findViewById(R.id.banner_container);
+                if (slot != null) slot.removeView(mAdView);
                 mAdView.destroy();
                 mAdView = null;
             }
