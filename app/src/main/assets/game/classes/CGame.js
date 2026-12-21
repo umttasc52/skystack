@@ -10,7 +10,6 @@ function CGame(oData) {
     var _iStartCheckStack = 0;
     var _oInterface;
     var _oBg;
-    var _oFBg;
     var _oFade;
     var _oContainerStack;
     var _oPrevStack;
@@ -26,6 +25,10 @@ function CGame(oData) {
         _aStacks = new Array();
 
         this.restartColorGrandients();
+
+        _oBg = new createjs.Shape();
+        _oBg.graphics.beginFill(COLOR_GRADIENTS_STACKS[_iBgColorPos]).drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        _oBg.cache(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
         var oCanvas = document.getElementById("canvas");
         if (oCanvas) {
