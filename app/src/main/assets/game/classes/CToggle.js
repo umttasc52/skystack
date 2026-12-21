@@ -102,6 +102,12 @@ function CToggle(iXPos, iYPos, oSprite, bActive, oParentContainer) {
         }
     };
 
+    this.setScale = function(fValue) {
+        _fToggleScale = fValue;
+        _oButton.scaleX = fValue;
+        _oButton.scaleY = fValue;
+    };
+
     this.setPosition = function(iX, iY) {
         _oButton.x = iX;
         _oButton.y = iY;
