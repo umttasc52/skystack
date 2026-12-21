@@ -21,8 +21,9 @@ function CGfxButton(iXPos, iYPos, oSprite, oParentContainer) {
         _oButton.x = iXPos;
         _oButton.y = iYPos;
 
-        _fScaleX = 1;
-        _fScaleY = 1;
+        var fButtonScale = Math.min(1, (CANVAS_WIDTH * 0.28) / oSprite.width, (CANVAS_HEIGHT * 0.18) / oSprite.height);
+        _fScaleX = fButtonScale;
+        _fScaleY = fButtonScale;
 
         _oButton.regX = oSprite.width / 2;
         _oButton.regY = oSprite.height / 2;
@@ -75,11 +76,11 @@ function CGfxButton(iXPos, iYPos, oSprite, oParentContainer) {
         }
 
         if (_fScaleX > 0) {
-            _oButton.scaleX = 1;
+            _oButton.scaleX = _fScaleX;
         } else {
-            _oButton.scaleX = -1;
+            _oButton.scaleX = -_fScaleX;
         }
-        _oButton.scaleY = 1;
+        _oButton.scaleY = _fScaleY;
 
         playSound("click", 1, false);
 
@@ -94,11 +95,11 @@ function CGfxButton(iXPos, iYPos, oSprite, oParentContainer) {
         }
 
         if (_fScaleX > 0) {
-            _oButton.scaleX = 0.9;
+            _oButton.scaleX = _fScaleX * 0.9;
         } else {
-            _oButton.scaleX = -0.9;
+            _oButton.scaleX = -_fScaleX * 0.9;
         }
-        _oButton.scaleY = 0.9;
+        _oButton.scaleY = _fScaleY * 0.9;
 
         if (_aCbCompleted[ON_MOUSE_DOWN]) {
             _aCbCompleted[ON_MOUSE_DOWN].call(_aCbOwner[ON_MOUSE_DOWN], _aParams);
