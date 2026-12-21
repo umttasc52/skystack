@@ -3,10 +3,12 @@ root {
 }
 
 body {
-    background-color: #b7b7b7;
-    background-repeat: repeat-x;
-    background-position: top;
-    background-image: url(../images/bg_tile.jpg);
+    background-color: #160044;
+    background-image: url(../images/bg_menu.png);
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    background-attachment: fixed;
 }
 
 *,
