@@ -95,11 +95,9 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
     };
 
     this.cacheStack = function() {
-        //        var oResult = BoundingBoxEdge(_aEdges);
-        //
-        //        _oContainer.cache(-oResult.xMin, -oResult.yMin, oResult.xMax*2, oResult.yMax*2);
-        //
-        //        _bCached = true;
+        // Stack geometry changes during cutting and color tweens. Avoid a costly
+        // raster cache that would need refreshing throughout those animations.
+        _bCached = false;
     };
 
     this.updateCache = function() {
