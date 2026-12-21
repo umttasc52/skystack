@@ -102,22 +102,24 @@ function CMain(_0x3beb5e) {
     };
     this._loadImages = function() {
         s_oSpriteLibrary.init(this._onImagesLoaded, this._onAllImagesLoaded, this);
-        s_oSpriteLibrary.addSprite('but_play', './images/but_play.png');
-        s_oSpriteLibrary.addSprite('but_exit', './images/but_exit.png');
-        s_oSpriteLibrary.addSprite('but_restart_small', './images/but_restart_small.png');
-        s_oSpriteLibrary.addSprite('but_yes', './images/but_yes.png');
-        s_oSpriteLibrary.addSprite('but_home', './images/but_home.png');
-        s_oSpriteLibrary.addSprite('but_restart', './images/but_restart.png');
-        s_oSpriteLibrary.addSprite('but_start', './images/but_start.png');
-        s_oSpriteLibrary.addSprite('but_no', './images/but_no.png');
-        s_oSpriteLibrary.addSprite('but_fullscreen', './images/but_fullscreen.png');
+        // UI and score assets are extracted from the two sprite atlases.
+        s_oSpriteLibrary.addSprite('but_play');
+        s_oSpriteLibrary.addSprite('but_exit');
+        s_oSpriteLibrary.addSprite('but_restart_small');
+        s_oSpriteLibrary.addSprite('but_yes');
+        s_oSpriteLibrary.addSprite('but_home');
+        s_oSpriteLibrary.addSprite('but_restart');
+        s_oSpriteLibrary.addSprite('but_start');
+        s_oSpriteLibrary.addSprite('but_no');
+        s_oSpriteLibrary.addSprite('but_fullscreen');
+        s_oSpriteLibrary.addSprite('msg_box');
+        s_oSpriteLibrary.addSprite('audio_icon');
+        s_oSpriteLibrary.addSprite('logo_menu');
+        s_oSpriteLibrary.addSprite('bg_score');
+        s_oSpriteLibrary.addSprite('bg_bestscore');
+        // Large backgrounds remain standalone assets.
         s_oSpriteLibrary.addSprite('bg_menu', './images/bg_menu.png');
         s_oSpriteLibrary.addSprite('bg_game', './images/bg_game.png');
-        s_oSpriteLibrary.addSprite('msg_box', './images/msg_box.png');
-        s_oSpriteLibrary.addSprite('audio_icon', './images/audio_icon.png');
-        s_oSpriteLibrary.addSprite('logo_menu', './images/logo_menu.png');
-        s_oSpriteLibrary.addSprite('bg_score', './images/bg_score.png');
-        s_oSpriteLibrary.addSprite('bg_bestscore', './images/bg_bestscore.png');
         total_progress += s_oSpriteLibrary.getNumSprites();
         s_oSpriteLibrary.loadSprites();
     };

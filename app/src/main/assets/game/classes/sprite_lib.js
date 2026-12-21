@@ -1,9 +1,30 @@
 /*
  * Atlas-backed sprite library.
- * Atlas entries are exposed as canvas images so existing CreateJS consumers
- * (Bitmap, SpriteSheet, width/height calculations) remain unchanged.
+ * Each atlas frame is exposed as a canvas image, preserving the existing
+ * CreateJS Bitmap and SpriteSheet interfaces and their original dimensions.
  */
-var GAME_ATLAS_FRAMES = {"but_exit":{"atlas":"ui_atlas.png","x":0,"y":0,"width":1254,"height":1254},"but_restart_small":{"atlas":"ui_atlas.png","x":1254,"y":0,"width":1254,"height":1254},"but_yes":{"atlas":"ui_atlas.png","x":2508,"y":0,"width":1254,"height":1254},"but_home":{"atlas":"ui_atlas.png","x":0,"y":1254,"width":1254,"height":1254},"but_restart":{"atlas":"ui_atlas.png","x":1254,"y":1254,"width":1254,"height":1254},"but_start":{"atlas":"ui_atlas.png","x":2508,"y":1254,"width":1254,"height":1254},"but_no":{"atlas":"ui_atlas.png","x":0,"y":2508,"width":1254,"height":1254},"but_play":{"atlas":"ui_atlas.png","x":1254,"y":2508,"width":1377,"height":1142},"msg_box":{"atlas":"ui_atlas.png","x":0,"y":3762,"width":1623,"height":969},"logo_menu":{"atlas":"ui_atlas.png","x":1623,"y":3762,"width":500,"height":384},"but_fullscreen":{"atlas":"ui_atlas.png","x":2123,"y":3762,"width":184,"height":93},"bg_score":{"atlas":"score_atlas.png","x":0,"y":0,"width":1254,"height":1254},"audio_icon":{"atlas":"score_atlas.png","x":0,"y":1254,"width":1764,"height":891},"bg_bestscore":{"atlas":"score_atlas.png","x":0,"y":2145,"width":1774,"height":887}};
+var GAME_ATLAS_FRAMES = {
+    "but_exit": { atlas: "ui_atlas.png", x: 0, y: 0, width: 1254, height: 1254 },
+    "but_restart_small": { atlas: "ui_atlas.png", x: 1254, y: 0, width: 1254, height: 1254 },
+    "but_yes": { atlas: "ui_atlas.png", x: 2508, y: 0, width: 1254, height: 1254 },
+    "but_home": { atlas: "ui_atlas.png", x: 0, y: 1254, width: 1254, height: 1254 },
+    "but_restart": { atlas: "ui_atlas.png", x: 1254, y: 1254, width: 1254, height: 1254 },
+    "but_start": { atlas: "ui_atlas.png", x: 2508, y: 1254, width: 1254, height: 1254 },
+    "but_no": { atlas: "ui_atlas.png", x: 0, y: 2508, width: 1254, height: 1254 },
+    "but_play": { atlas: "ui_atlas.png", x: 1254, y: 2508, width: 1377, height: 1142 },
+    "msg_box": { atlas: "ui_atlas.png", x: 0, y: 3762, width: 1623, height: 969 },
+    "logo_menu": { atlas: "ui_atlas.png", x: 1623, y: 3762, width: 500, height: 384 },
+    "but_fullscreen": { atlas: "ui_atlas.png", x: 2123, y: 3762, width: 184, height: 93 },
+    "bg_score": { atlas: "score_atlas.png", x: 0, y: 0, width: 1254, height: 1254 },
+    "audio_icon": { atlas: "score_atlas.png", x: 0, y: 1254, width: 1764, height: 891 },
+    "bg_bestscore": { atlas: "score_atlas.png", x: 0, y: 2145, width: 1774, height: 887 }
+};
+
+var GAME_STANDALONE_SIZES = {
+    "bg_menu": { width: 960, height: 1440 },
+    "bg_game": { width: 960, height: 1440 },
+    "progress_bar": { width: 476, height: 30 }
+};
 
 function CSpriteLibrary() {
     var _oLibSprites = {};
@@ -13,10 +34,12 @@ function CSpriteLibrary() {
     var _cbCompleted;
     var _cbTotalCompleted;
     var _cbOwner;
+    var _bCompleted = false;
 
     this.init = function(cbCompleted, cbTotalCompleted, cbOwner) {
         _iNumSprites = 0;
         _iCntSprites = 0;
+        _bCompleted = false;
         _cbCompleted = cbCompleted;
         _cbTotalCompleted = cbTotalCompleted;
         _cbOwner = cbOwner;
@@ -25,19 +48,17 @@ function CSpriteLibrary() {
     };
 
     this.addSprite = function(szKey, szPath) {
-        if (Object.prototype.hasOwnProperty.call(_oLibSprites, szKey)) {
-            return;
-        }
+        if (Object.prototype.hasOwnProperty.call(_oLibSprites, szKey)) return;
 
         var frame = GAME_ATLAS_FRAMES[szKey];
         if (frame) {
-            var atlasPath = "./images/atlases/" + frame.atlas;
             if (!_oAtlases[frame.atlas]) {
                 _oAtlases[frame.atlas] = {
-                    path: atlasPath,
+                    path: "./images/atlases/" + frame.atlas,
                     image: new Image(),
                     loaded: false,
-                    frames: {}
+                    failed: false,
+                    settled: false
                 };
                 _iNumSprites++;
             }
@@ -51,51 +72,60 @@ function CSpriteLibrary() {
 
         _oLibSprites[szKey] = {
             path: szPath,
-            image: new Image()
+            image: new Image(),
+            failed: false,
+            fallback: GAME_STANDALONE_SIZES[szKey] || { width: 1, height: 1 }
         };
         _iNumSprites++;
     };
 
     this.getSprite = function(szKey) {
-        if (!Object.prototype.hasOwnProperty.call(_oLibSprites, szKey)) {
-            return null;
-        }
+        if (!Object.prototype.hasOwnProperty.call(_oLibSprites, szKey)) return null;
 
         var entry = _oLibSprites[szKey];
         if (!entry.atlas) {
-            return entry.image;
+            return entry.failed ? this._createFallback(entry.fallback.width, entry.fallback.height) : entry.image;
         }
 
         var atlas = _oAtlases[entry.atlas];
-        if (!atlas || !atlas.loaded) {
-            return null;
-        }
+        if (!atlas || !atlas.loaded) return null;
 
         if (!entry.canvas) {
             var frame = entry.frame;
-            var canvas = document.createElement("canvas");
-            canvas.width = frame.width;
-            canvas.height = frame.height;
-            var context = canvas.getContext("2d");
-            context.drawImage(
-                atlas.image,
-                frame.x, frame.y, frame.width, frame.height,
-                0, 0, frame.width, frame.height
-            );
-            entry.canvas = canvas;
+            entry.canvas = document.createElement("canvas");
+            entry.canvas.width = frame.width;
+            entry.canvas.height = frame.height;
+            if (!atlas.failed) {
+                var context = entry.canvas.getContext("2d");
+                if (context) {
+                    context.drawImage(
+                        atlas.image,
+                        frame.x, frame.y, frame.width, frame.height,
+                        0, 0, frame.width, frame.height
+                    );
+                }
+            }
         }
         return entry.canvas;
     };
 
+    this._createFallback = function(width, height) {
+        var canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        return canvas;
+    };
+
     this._onSpritesLoaded = function() {
-        _cbTotalCompleted.call(_cbOwner);
+        if (_bCompleted) return;
+        _bCompleted = true;
+        if (typeof _cbTotalCompleted === "function") _cbTotalCompleted.call(_cbOwner);
     };
 
     this._onSpriteLoaded = function() {
-        _cbCompleted.call(_cbOwner);
-        if (++_iCntSprites === _iNumSprites) {
-            this._onSpritesLoaded();
-        }
+        if (typeof _cbCompleted === "function") _cbCompleted.call(_cbOwner);
+        _iCntSprites++;
+        if (_iCntSprites >= _iNumSprites) this._onSpritesLoaded();
     };
 
     this.loadSprites = function() {
@@ -104,13 +134,16 @@ function CSpriteLibrary() {
         for (var atlasName in _oAtlases) {
             if (!Object.prototype.hasOwnProperty.call(_oAtlases, atlasName)) continue;
             (function(atlas) {
-                atlas.image.onload = function() {
+                function settle(failed) {
+                    if (atlas.settled) return;
+                    atlas.settled = true;
                     atlas.loaded = true;
+                    atlas.failed = failed;
+                    if (failed) console.error("Unable to load sprite atlas: " + atlas.path);
                     self._onSpriteLoaded();
-                };
-                atlas.image.onerror = function() {
-                    console.error("Unable to load sprite atlas: " + atlas.path);
-                };
+                }
+                atlas.image.onload = function() { settle(false); };
+                atlas.image.onerror = function() { settle(true); };
                 atlas.image.src = atlas.path;
             })(_oAtlases[atlasName]);
         }
@@ -121,19 +154,21 @@ function CSpriteLibrary() {
             if (entry.atlas) continue;
 
             (function(sprite) {
-                sprite.image.onload = function() {
+                var settled = false;
+                function settle(failed) {
+                    if (settled) return;
+                    settled = true;
+                    sprite.failed = failed;
+                    if (failed) console.error("Unable to load sprite: " + sprite.path);
                     self._onSpriteLoaded();
-                };
-                sprite.image.onerror = function() {
-                    console.error("Unable to load sprite: " + sprite.path);
-                };
+                }
+                sprite.image.onload = function() { settle(false); };
+                sprite.image.onerror = function() { settle(true); };
                 sprite.image.src = sprite.path;
             })(entry);
         }
 
-        if (_iNumSprites === 0) {
-            this._onSpritesLoaded();
-        }
+        if (_iNumSprites === 0) this._onSpritesLoaded();
     };
 
     this.getNumSprites = function() {
