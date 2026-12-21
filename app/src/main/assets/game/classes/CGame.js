@@ -34,6 +34,8 @@ function CGame(oData) {
 
         var oSpriteFBg = s_oSpriteLibrary.getSprite("bg_game");
         _oFBg = createBitmap(oSpriteFBg);
+        _oFBg.scaleX = CANVAS_WIDTH / oSpriteFBg.width;
+        _oFBg.scaleY = CANVAS_HEIGHT / oSpriteFBg.height;
         s_oStage.addChild(_oFBg);
         _oFBg.cache(0, 0, oSpriteFBg.width, oSpriteFBg.height);
 
