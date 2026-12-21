@@ -17,8 +17,8 @@ function CScoreBoard(oParentContainer) {
 
         _oContainerScore = new createjs.Container();
         _oContainerBest = new createjs.Container();
-        _oContainerBest.x = -360;
-        _oContainerBest.y = 120;
+        _oContainerBest.x = -275;
+        _oContainerBest.y = 112;
 
         _pContainerPos = {
             x: CANVAS_WIDTH * 0.5,
@@ -31,7 +31,7 @@ function CScoreBoard(oParentContainer) {
 
         _oContainer.addChild(_oContainerBest, _oContainerScore);
 
-        _oScoreTextStroke = new createjs.Text("999", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oScoreTextStroke = new createjs.Text("999", "32px " + FONT_GAME, TEXT_COLOR_STROKE);
         _oScoreTextStroke.textAlign = "center";
         _oScoreTextStroke.textBaseline = "middle";
         _oScoreTextStroke.x = -7;
@@ -48,10 +48,11 @@ function CScoreBoard(oParentContainer) {
         var oScore = createBitmap(oSpriteScore);
         oScore.regX = oSpriteScore.width * 0.5;
         oScore.regY = oSpriteScore.height * 0.5;
-        var fScoreScale = Math.min(1, 300 / oSpriteScore.width, 150 / oSpriteScore.height);
+        var fScoreScale = Math.min(1, 190 / oSpriteScore.width, 100 / oSpriteScore.height);
         oScore.scaleX = fScoreScale;
         oScore.scaleY = fScoreScale;
         _oContainerScore.addChild(oScore);
+        _oContainerScore.setChildIndex(oScore, 0);
         _oContainerScore.x = -360;
 
         _oBestScoreStroke = new createjs.Text("25", "40px " + FONT_GAME, TEXT_COLOR_STROKE);
@@ -73,16 +74,18 @@ function CScoreBoard(oParentContainer) {
 
         var oBest = this.createStar();
         _oContainerBest.addChild(oBest);
+        _oContainerBest.setChildIndex(oBest, 0);
 
         _oBestLight = this.createStar();
         _oBestLight.visible = false;
         _oBestLight.alpha = 0;
         _oContainerBest.addChild(_oBestLight);
+        _oContainerBest.setChildIndex(_oBestLight, 0);
     };
 
     this.createStar = function() {
         var oSpriteBest = s_oSpriteLibrary.getSprite("bg_bestscore");
-        var fBestScale = Math.min(1, 180 / (oSpriteBest.width / 2), 180 / oSpriteBest.height);
+        var fBestScale = Math.min(1, 104 / (oSpriteBest.width / 2), 104 / oSpriteBest.height);
 
         var oData = {
             images: [oSpriteBest],
