@@ -103,6 +103,16 @@ function CSpriteLibrary() {
                         frame.x, frame.y, frame.width, frame.height,
                         0, 0, frame.width, frame.height
                     );
+                    if (szKey === "but_yes") {
+                        var imageData = context.getImageData(0, 0, frame.width, frame.height);
+                        var pixels = imageData.data;
+                        for (var i = 0; i < pixels.length; i += 4) {
+                            if (pixels[i] < 20 && pixels[i + 1] < 20 && pixels[i + 2] < 20) {
+                                pixels[i + 3] = 0;
+                            }
+                        }
+                        context.putImageData(imageData, 0, 0);
+                    }
                 }
             }
         }
