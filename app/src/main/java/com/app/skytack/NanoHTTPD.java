@@ -321,9 +321,10 @@ public class NanoHTTPD {
         if (response.mimeType != null) {
             header.append("Content-Type: ").append(response.mimeType).append("\r\n");
         }
-        header.append("Date: ").append(new java.text.SimpleDateFormat(
-                "EEE, dd MMM yyyy HH:mm:ss 'GMT'", Locale.US).format(new Date()))
-                .append("\r\n");
+        java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat(
+                "EEE, dd MMM yyyy HH:mm:ss 'GMT'", Locale.US);
+        dateFormat.setTimeZone(java.util.TimeZone.getTimeZone("GMT"));
+        header.append("Date: ").append(dateFormat.format(new Date())).append("\r\n");
         header.append("Connection: close\r\n");
         Enumeration<?> names = response.header.propertyNames();
         while (names.hasMoreElements()) {
