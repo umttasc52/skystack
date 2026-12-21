@@ -124,54 +124,46 @@ function getHeightOfIOSToolbars() {
 //THIS FUNCTION MANAGES THE CANVAS SCALING TO FIT PROPORTIONALLY THE GAME TO THE CURRENT DEVICE RESOLUTION
 
 function sizeHandler() {
-    window.scrollTo(0, 1);
-
     var canvas = document.getElementById("canvas");
-    if (!canvas) return;
+    if (!canvas || !s_oStage) return;
 
-    var iOS = /(iPad|iPhone|iPod)/g.test(navigator.userAgent);
+    var iOS = /(iPad|iPhone|iPod)/i.test(navigator.userAgent);
     var h = iOS ? getIOSWindowHeight() : getSize("Height");
     var w = getSize("Width");
 
+    if (!w || !h) return;
+
     _checkOrientation(w, h);
 
-    // Fit the complete portrait game canvas inside the available WebView.
-    // Using Math.max() crops the sides on narrow phones (for example 9:20 screens).
-    var scale = Math.min(w / CANVAS_WIDTH, h / CANVAS_HEIGHT);
-    var destW = CANVAS_WIDTH * scale;
-    var destH = CANVAS_HEIGHT * scale;
-    var fOffsetX = (w - destW) / 2;
-    var fOffsetY = (h - destH) / 2;
+    // Fill the complete WebView while preserving the game's aspect ratio.
+    // The centered overflow is clipped by the canvas, removing letterbox bars.
+    var scale = Math.max(w / CANVAS_WIDTH, h / CANVAS_HEIGHT);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var renderScale = scale * dpr;
+    var backingWidth = Math.max(1, Math.round(w * dpr));
+    var backingHeight = Math.max(1, Math.round(h * dpr));
 
     s_iScaleFactor = scale;
-    // No game coordinates are cropped in "contain" mode; offsets are only
-    // used for positioning the canvas in the available viewport.
     s_iOffsetX = 0;
     s_iOffsetY = 0;
 
-    if (s_oInterface !== null) s_oInterface.refreshButtonPos(s_iOffsetX, s_iOffsetY);
-    if (s_oMenu !== null) s_oMenu.refreshButtonPos(s_iOffsetX, s_iOffsetY);
-    if (s_oHelpPanel !== null) s_oHelpPanel.refreshButtonPos(s_iOffsetX, s_iOffsetY);
+    canvas.width = backingWidth;
+    canvas.height = backingHeight;
+    canvas.style.position = "fixed";
+    canvas.style.display = "block";
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.left = "0px";
+    canvas.style.top = "0px";
 
-    if (iOS) {
-        s_oStage.canvas.width = Math.round(destW * 2);
-        s_oStage.canvas.height = Math.round(destH * 2);
-        canvas.style.width = destW + "px";
-        canvas.style.height = destH + "px";
-        s_oStage.scaleX = (destW / CANVAS_WIDTH) * 2;
-        s_oStage.scaleY = (destH / CANVAS_HEIGHT) * 2;
-    } else if (s_bMobile || isChrome()) {
-        $("#canvas").css("width", destW + "px");
-        $("#canvas").css("height", destH + "px");
-    } else {
-        s_oStage.canvas.width = Math.round(destW);
-        s_oStage.canvas.height = Math.round(destH);
-        s_oStage.scaleX = destW / CANVAS_WIDTH;
-        s_oStage.scaleY = destH / CANVAS_HEIGHT;
-    }
+    s_oStage.scaleX = renderScale;
+    s_oStage.scaleY = renderScale;
+    s_oStage.x = (backingWidth - CANVAS_WIDTH * renderScale) / 2;
+    s_oStage.y = (backingHeight - CANVAS_HEIGHT * renderScale) / 2;
 
-    $("#canvas").css("top", fOffsetY + "px");
-    $("#canvas").css("left", fOffsetX + "px");
+    if (s_oInterface !== null) s_oInterface.refreshButtonPos(0, 0);
+    if (s_oMenu !== null) s_oMenu.refreshButtonPos(0, 0);
+    if (s_oHelpPanel !== null) s_oHelpPanel.refreshButtonPos(0, 0);
 
     fullscreenHandler();
 }
