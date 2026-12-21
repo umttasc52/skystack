@@ -18,7 +18,14 @@ function CMain(_0x3beb5e) {
         s_oStage = new createjs[('Stage')](canvas);
         createjs.Touch.enable(s_oStage);
         s_oStage.preventSelection = ![];
-        s_bMobile = jQuery.browser.mobile;
+        var userAgent = navigator.userAgent || '';
+        var isMobileUserAgent = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(userAgent);
+        var isTouchIPad = /iPad/i.test(userAgent)
+            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var hasCoarsePointer = window.matchMedia
+            ? window.matchMedia('(pointer: coarse)').matches
+            : (navigator.maxTouchPoints || 0) > 0;
+        s_bMobile = isMobileUserAgent || isTouchIPad || hasCoarsePointer;
         if (s_bMobile === ![]) {
             s_oStage.enableMouseOver(0x14);
             $('body').on('contextmenu', '#canvas', function(ev) {
