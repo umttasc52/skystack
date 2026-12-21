@@ -48,6 +48,9 @@ function CScoreBoard(oParentContainer) {
         var oScore = createBitmap(oSpriteScore);
         oScore.regX = oSpriteScore.width * 0.5;
         oScore.regY = oSpriteScore.height * 0.5;
+        var fScoreScale = Math.min(1, 300 / oSpriteScore.width, 150 / oSpriteScore.height);
+        oScore.scaleX = fScoreScale;
+        oScore.scaleY = fScoreScale;
         _oContainerScore.addChild(oScore);
         _oContainerScore.x = -360;
 
@@ -79,6 +82,7 @@ function CScoreBoard(oParentContainer) {
 
     this.createStar = function() {
         var oSpriteBest = s_oSpriteLibrary.getSprite("bg_bestscore");
+        var fBestScale = Math.min(1, 180 / (oSpriteBest.width / 2), 180 / oSpriteBest.height);
 
         var oData = {
             images: [oSpriteBest],
@@ -99,6 +103,8 @@ function CScoreBoard(oParentContainer) {
         var oBest = createSprite(oSpriteSheet, "normal", (oSpriteSheet.width / 2) / 2, oSpriteSheet.height / 2, oSpriteSheet.width / 2, oSpriteSheet.height);
         oBest.y = -5;
         oBest.x = 5;
+        oBest.scaleX = fBestScale;
+        oBest.scaleY = fBestScale;
 
         return oBest;
     };
