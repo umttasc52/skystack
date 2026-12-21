@@ -106,11 +106,41 @@ function CSpriteLibrary() {
                     if (szKey === "but_yes") {
                         var imageData = context.getImageData(0, 0, frame.width, frame.height);
                         var pixels = imageData.data;
-                        for (var i = 0; i < pixels.length; i += 4) {
-                            if (pixels[i] < 20 && pixels[i + 1] < 20 && pixels[i + 2] < 20) {
-                                pixels[i + 3] = 0;
-                            }
+                        var pixelCount = frame.width * frame.height;
+                        var visited = new Uint8Array(pixelCount);
+                        var queue = new Int32Array(pixelCount);
+                        var head = 0;
+                        var tail = 0;
+
+                        function addBackgroundPixel(index) {
+                            if (visited[index]) return;
+                            var offset = index * 4;
+                            if (pixels[offset + 3] === 0 ||
+                                Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]) > 72) return;
+                            visited[index] = 1;
+                            queue[tail++] = index;
                         }
+
+                        for (var edgeX = 0; edgeX < frame.width; edgeX++) {
+                            addBackgroundPixel(edgeX);
+                            addBackgroundPixel((frame.height - 1) * frame.width + edgeX);
+                        }
+                        for (var edgeY = 0; edgeY < frame.height; edgeY++) {
+                            addBackgroundPixel(edgeY * frame.width);
+                            addBackgroundPixel(edgeY * frame.width + frame.width - 1);
+                        }
+
+                        while (head < tail) {
+                            var index = queue[head++];
+                            pixels[index * 4 + 3] = 0;
+                            var x = index % frame.width;
+                            var y = Math.floor(index / frame.width);
+                            if (x > 0) addBackgroundPixel(index - 1);
+                            if (x + 1 < frame.width) addBackgroundPixel(index + 1);
+                            if (y > 0) addBackgroundPixel(index - frame.width);
+                            if (y + 1 < frame.height) addBackgroundPixel(index + frame.width);
+                        }
+
                         context.putImageData(imageData, 0, 0);
                     }
                 }
