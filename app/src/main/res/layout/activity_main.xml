@@ -26,11 +26,9 @@
 
         <Button
             android:id="@+id/btnNoConnection"
-            android:layout_width="58%"
-            android:layout_height="12%"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:layout_centerHorizontal="true"
-            android:layout_alignParentBottom="true"
-            android:layout_marginBottom="18%"
             android:background="@android:color/transparent"
             android:text=""
             android:clickable="true"
