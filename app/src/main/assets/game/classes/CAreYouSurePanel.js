@@ -45,10 +45,10 @@ function CAreYouSurePanel(oParentContainer) {
 
         _oContainer.on("click", function() {});
 
-        _oButYes = new CGfxButton(CANVAS_WIDTH / 2 + 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_yes'), _oContainer);
+        _oButYes = new CGfxButton(CANVAS_WIDTH / 2 + 220, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_yes'), _oContainer);
         _oButYes.addEventListener(ON_MOUSE_UP, this._onButYes, this);
 
-        _oButNo = new CGfxButton(CANVAS_WIDTH / 2 - 280, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_no'), _oContainer);
+        _oButNo = new CGfxButton(CANVAS_WIDTH / 2 - 220, CANVAS_HEIGHT_HALF + 120, s_oSpriteLibrary.getSprite('but_no'), _oContainer);
         _oButNo.addEventListener(ON_MOUSE_UP, this._onButNo, this);
         _oButNo.pulseAnimation();
     };
