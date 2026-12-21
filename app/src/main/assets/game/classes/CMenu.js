@@ -20,10 +20,10 @@ function CMenu() {
 
     var _oLogo;
     this._init = function() {
-        s_iBestScore = getItem("box_best_score");
-        if (s_iBestScore === null) {
-            s_iBestScore = 0;
-        }
+        var savedBestScore = getItem("box_best_score");
+        var parsedBestScore = Number(savedBestScore);
+        s_iBestScore = savedBestScore !== null && isFinite(parsedBestScore)
+            && parsedBestScore >= 0 ? Math.floor(parsedBestScore) : 0;
 
         var iColorPos = Math.floor(Math.random() * COLOR_GRADIENTS_STACKS.length);
         _oBg = new createjs.Shape();
