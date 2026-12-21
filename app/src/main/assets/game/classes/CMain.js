@@ -180,7 +180,7 @@ function CMain(gameConfig) {
         }
     };
     this._update = function(tickEvent) {
-        if (is_update === false) {
+        if (is_update === false || document.hidden) {
             return;
         }
         var currentTime = new Date().getTime();
