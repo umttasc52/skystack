@@ -16,7 +16,7 @@ function CScoreBoard(oParentContainer) {
 
         _oContainerScore = new createjs.Container();
         _oContainerBest = new createjs.Container();
-        _oContainerBest.x = -275;
+        _oContainerBest.x = -360;
         _oContainerBest.y = 112;
 
         _pContainerPos = {
