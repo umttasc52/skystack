@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
@@ -276,6 +277,8 @@ public class UtilsAdmob {
         if (activity == null) return;
         activity.runOnUiThread(() -> {
             if (mAdView != null) mAdView.setVisibility(View.GONE);
+            FrameLayout slot = activity.findViewById(R.id.banner_container);
+            if (slot != null) slot.setVisibility(View.GONE);
         });
     }
 
@@ -283,7 +286,10 @@ public class UtilsAdmob {
         if (activity == null) return;
         activity.runOnUiThread(() -> {
             if (mAdView != null) {
-                mAdView.setVisibility(Boolean.TRUE.equals(visible) ? View.VISIBLE : View.GONE);
+                boolean show = Boolean.TRUE.equals(visible);
+                mAdView.setVisibility(show ? View.VISIBLE : View.GONE);
+                FrameLayout slot = activity.findViewById(R.id.banner_container);
+                if (slot != null) slot.setVisibility(show ? View.VISIBLE : View.GONE);
             }
         });
     }
@@ -304,23 +310,26 @@ public class UtilsAdmob {
             return;
         }
 
-        LinearLayout main = activity.findViewById(R.id.main);
-        if (main == null) {
-            Log.e(TAG, "Banner not requested: main layout was not found");
-            ErrorReporter.error("ad_diagnostics", "Banner isteği gönderilmedi: R.id.main yerleşimi bulunamadı.", null);
+        FrameLayout bannerSlot = activity.findViewById(R.id.banner_container);
+        if (bannerSlot == null) {
+            Log.e(TAG, "Banner not requested: banner container was not found");
+            ErrorReporter.error("ad_diagnostics", "Banner isteği gönderilmedi: banner_container bulunamadı.", null);
             return;
         }
 
         if (mAdView == null) {
             mAdView = new AdView(activity);
-            mAdView.setAdSize(AdSize.BANNER);
+            int widthDp = (int) (activity.getResources().getDisplayMetrics().widthPixels
+                    / activity.getResources().getDisplayMetrics().density);
+            AdSize adaptiveSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+                    activity, Math.max(1, widthDp));
+            mAdView.setAdSize(adaptiveSize);
             mAdView.setAdUnitId(bannerAdUnitId);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            params.gravity = android.view.Gravity.CENTER_HORIZONTAL;
-            if (banner_at_bottom) main.addView(mAdView, params);
-            else main.addView(mAdView, 0, params);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.CENTER);
+            bannerSlot.addView(mAdView, params);
 
             mAdView.setAdListener(new AdListener() {
                 @Override
@@ -328,14 +337,18 @@ public class UtilsAdmob {
                     bannerLoading = false;
                     bannerRetryAttempt = 0;
                     if (mAdView != null) mAdView.setVisibility(View.VISIBLE);
-                    Log.i(TAG, "Banner loaded successfully");
-                    ErrorReporter.info("ad_diagnostics", "Banner reklamı başarıyla yüklendi.");
+                    FrameLayout slot = activity.findViewById(R.id.banner_container);
+                    if (slot != null) slot.setVisibility(View.VISIBLE);
+                    Log.i(TAG, "Adaptive anchored banner loaded successfully");
+                    ErrorReporter.info("ad_diagnostics", "Uyarlanabilir alt banner başarıyla yüklendi.");
                 }
 
                 @Override
                 public void onAdFailedToLoad(@NonNull LoadAdError error) {
                     bannerLoading = false;
                     if (mAdView != null) mAdView.setVisibility(View.GONE);
+                    FrameLayout slot = activity.findViewById(R.id.banner_container);
+                    if (slot != null) slot.setVisibility(View.GONE);
                     Log.e(TAG, "Banner load failed. code=" + error.getCode()
                             + ", domain=" + error.getDomain()
                             + ", message=" + error.getMessage());
@@ -349,14 +362,6 @@ public class UtilsAdmob {
                     Log.i(TAG, "Banner impression recorded");
                 }
             });
-        }
-
-        if (!banner_not_overlap) {
-            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) mAdView.getLayoutParams();
-            if (params != null) {
-                params.setMargins(0, -140, 0, 0);
-                mAdView.setLayoutParams(params);
-            }
         }
         mAdView.setVisibility(View.GONE);
         bannerLoading = true;
