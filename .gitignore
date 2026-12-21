@@ -15,3 +15,7 @@
 local.properties
 /.platform/caches/
 /app/release/
+
+# CodeAssist machine-local indexes (regenerated per device)
+/.platform/libraries.json
+/.platform/sdks.json
