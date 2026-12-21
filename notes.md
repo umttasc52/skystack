@@ -115,8 +115,6 @@
 | Dosya | Görevi |
 |---|---|
 | `docs/GOOGLE_PLAY_BILLING_SETUP.md` | Tek seferlik reklamsız ürünün Play Console, sunucu doğrulaması ve test kurulum adımlarını açıklar. |
-| `scripts/convert_game_assets_webp.py` | Eski PNG oyun görsellerini WebP'ye dönüştürmek ve kod içindeki dosya referanslarını güncellemek için kullanılan bakım betiğidir. Yeni görsel üretim akışının parçası değildir. |
-| `.github/workflows/convert-game-assets-webp.yml` | İlgili workflow dosyası değiştiğinde eski WebP dönüştürme betiğini çalıştırıp değişiklikleri commit etmeyi amaçlayan GitHub Actions iş akışıdır. |
 
 ## Depo kuralları
 
@@ -129,10 +127,7 @@
 
 Aşağıdakiler uygulama kaynak dosyası veya kullanıcı tarafından yönetilen oyun içeriği değildir; yeniden üretilebilen platform/IDE durum dosyaları ve önbellekler oldukları için yukarıdaki işlevsel dosya rehberine eklenmemiştir:
 
-- `.platform/caches/core-platform/core-java-10417160-v1-a1.jar` – platform önbelleği.
-- `.platform/.deps-reconciled` – CodeAssist bağımlılık eşitleme durumu.
-- `.platform/sync/gradle-compat.snapshot` ve `.platform/sync/gradle-compat.stamp` – IDE senkronizasyon/uyumluluk kayıtları.
 - `.platform/settings.properties` ve `.platform/workspace.json` – yerel çalışma alanı/IDE görünüm ayarları.
 - `.platform/plugins.json` – CodeAssist eklenti gereksinimi metaverisi.
 
-Bu dosyalar silinmedi veya değiştirilmedi; yalnızca uygulamanın işlevsel dosya envanterine dahil edilmedi.
+Listelenen üretilmiş önbellek ve senkronizasyon dosyaları depodan temizlenmiştir. `.platform` altındaki çalışma alanı ve eklenti ayarları korunmuştur.
