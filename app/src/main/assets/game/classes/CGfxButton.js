@@ -142,6 +142,13 @@ function CGfxButton(iXPos, iYPos, oSprite, oParentContainer) {
         _fScaleX = fValue;
     };
 
+    this.setScale = function(fValue) {
+        _fScaleX = fValue;
+        _fScaleY = fValue;
+        _oButton.scaleX = fValue;
+        _oButton.scaleY = fValue;
+    };
+
     this.getX = function() {
         return _oButton.x;
     };
