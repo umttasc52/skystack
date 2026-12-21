@@ -9,11 +9,7 @@ body {
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #090b3b;
-    background-image: url("../images/bg_menu.png");
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-size: cover;
+    background: #090b3b;
     overscroll-behavior: none;
 }
 
