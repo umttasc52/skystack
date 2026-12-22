@@ -18,6 +18,21 @@ body {
     inset: 0;
 }
 
+#game-background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: #090b3b;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+}
+
+#canvas {
+    z-index: 1;
+}
+
 *,
 *:before,
 *:after {
