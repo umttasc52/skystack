@@ -29,7 +29,8 @@ function CWinPanel(oSpriteBg, bEnd) {
         _oBg.y = CANVAS_HEIGHT_HALF;
         _oBg.regX = oSpriteBg.width * 0.5;
         _oBg.regY = oSpriteBg.height * 0.5;
-        var fPanelScale = Math.min(1, (CANVAS_WIDTH * 0.82) / oSpriteBg.width, (CANVAS_HEIGHT * 0.62) / oSpriteBg.height);
+        var visibleWidth = Math.max(320, CANVAS_WIDTH - (2 * (s_iOffsetX || 0)));
+        var fPanelScale = Math.min(1, (visibleWidth * 0.92) / oSpriteBg.width, (CANVAS_HEIGHT * 0.62) / oSpriteBg.height);
         _oBg.scaleX = fPanelScale;
         _oBg.scaleY = fPanelScale;
         _oGroup.addChild(_oBg);
@@ -80,14 +81,15 @@ function CWinPanel(oSpriteBg, bEnd) {
         _oGroup.addChild(_oBestScoreText);
 
         var oSpriteButRestart = s_oSpriteLibrary.getSprite("but_restart");
-        _oButRestart = new CGfxButton(CANVAS_WIDTH * 0.5 + 290, CANVAS_HEIGHT * 0.5 + 160, oSpriteButRestart, _oGroup);
+        var buttonOffset = Math.min(290, visibleWidth * 0.36);
+        _oButRestart = new CGfxButton(CANVAS_WIDTH * 0.5 + buttonOffset, CANVAS_HEIGHT * 0.5 + 160, oSpriteButRestart, _oGroup);
         // Reduce the large game-over actions while keeping their touch targets comfortable.
         _oButRestart.setScale(_oButRestart.getButton().scaleX * 0.585);
         _oButRestart.pulseAnimation();
         _oButRestart.addEventListener(ON_MOUSE_DOWN, this._onRestart, this);
 
         var oSpriteButHome = s_oSpriteLibrary.getSprite("but_home");
-        _oButMenu = new CGfxButton(CANVAS_WIDTH * 0.5 - 290, CANVAS_HEIGHT * 0.5 + 160, oSpriteButHome, _oGroup);
+        _oButMenu = new CGfxButton(CANVAS_WIDTH * 0.5 - buttonOffset, CANVAS_HEIGHT * 0.5 + 160, oSpriteButHome, _oGroup);
         _oButMenu.setScale(_oButMenu.getButton().scaleX * 0.585);
         _oButMenu.addEventListener(ON_MOUSE_DOWN, this._onExit, this);
 
