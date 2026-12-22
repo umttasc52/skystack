@@ -107,10 +107,14 @@ function CGame(oData) {
 
     this.startFade = function() {
         _oFade.visible = true;
-        _oFade.alpha = 1;
-        createjs.Tween.get(_oFade).to({
+        createjs.Tween.removeTweens(_oFade);
+        // Continue from the menu transition's subtle dim level instead of flashing black.
+        _oFade.alpha = 0.28;
+        createjs.Tween.get(_oFade, {
+            override: true
+        }).to({
             alpha: 0
-        }, MS_FADE_ANIM, createjs.Ease.cubicOut).call(function() {
+        }, 360, createjs.Ease.cubicOut).call(function() {
             _oFade.visible = false;
         });
     };
