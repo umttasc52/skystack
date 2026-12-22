@@ -120,7 +120,7 @@ relativeLayout = findViewById(R.id.relativeLayout);
         // Free users require internet. Users with a locally verified lifetime entitlement
         // may launch and play offline because all game assets are bundled in the app.
         boolean isConnected = localPort > 0
-                && (isInternetAvailable() || (purchases != null && purchases.hasNoAds()));
+                && (isInternetAvailable() || (purchases != null && purchases.canPlayOffline()));
 
         if (isConnected){
             // Network callbacks can fire repeatedly (available + capabilities changed).
