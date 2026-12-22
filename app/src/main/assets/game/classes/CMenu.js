@@ -124,8 +124,9 @@ function CMenu() {
 		_oLogo.regX = oSpriteLogo.width * 0.5;
         _oLogo.regY = oSpriteLogo.height * 0.5;
         _oLogo.rotation = -15;
-        // Leave 50 logical pixels of additional horizontal space on each side.
-        var fLogoScale = Math.min(1.35, ((CANVAS_WIDTH - 100) * 0.98) / oSpriteLogo.width, (CANVAS_HEIGHT * 0.38) / oSpriteLogo.height);
+        // Fit the rotated logo inside the currently visible mobile viewport,
+        // preserving a 50px logical margin on both sides.
+        var fLogoScale = getResponsiveLogoScale(oSpriteLogo);
         _oLogo.scaleX = fLogoScale;
         _oLogo.scaleY = fLogoScale;
         s_oStage.addChild(_oLogo);
@@ -179,7 +180,22 @@ function CMenu() {
         this.refreshButtonPos(s_iOffsetX, s_iOffsetY);
     };
 
+    function getResponsiveLogoScale(sprite) {
+        var visibleWidth = Math.max(200, CANVAS_WIDTH - (2 * Math.max(0, s_iOffsetX || 0)));
+        var angle = Math.abs(_oLogo.rotation) * Math.PI / 180;
+        var rotatedWidth = (Math.abs(sprite.width * Math.cos(angle)) + Math.abs(sprite.height * Math.sin(angle)));
+        var availableWidth = Math.max(100, visibleWidth - 100);
+        return Math.min(1.35, availableWidth / rotatedWidth, (CANVAS_HEIGHT * 0.38) / sprite.height);
+    }
+
     this.refreshButtonPos = function(iNewX, iNewY) {
+        if (_oLogo) {
+            var logoSprite = s_oSpriteLibrary.getSprite("logo_menu");
+            var logoScale = getResponsiveLogoScale(logoSprite);
+            _oLogo.scaleX = logoScale;
+            _oLogo.scaleY = logoScale;
+            _oLogo.x = CANVAS_WIDTH_HALF;
+        }
 
         if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
             _oAudioToggle.setPosition(_pStartPosAudio.x - iNewX, iNewY + _pStartPosAudio.y);
