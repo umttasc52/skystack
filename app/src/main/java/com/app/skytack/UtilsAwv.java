@@ -243,10 +243,10 @@ public class UtilsAwv extends WebView {
 	@SuppressLint("NewApi")
 	@SuppressWarnings("all")
 	public void onPause() {
-		//pauseTimers();
 		if (Build.VERSION.SDK_INT >= 11) {
 			super.onPause();
 		}
+		pauseTimers();
 	}
 
 	public void onDestroy() {
@@ -463,7 +463,6 @@ public class UtilsAwv extends WebView {
 		webSettings.setJavaScriptCanOpenWindowsAutomatically(false);
 		webSettings.setSaveFormData(false);
 		webSettings.setSavePassword(false);
-		webSettings.setDomStorageEnabled(true);
 
 		if (Build.VERSION.SDK_INT < 18) {
 			webSettings.setRenderPriority(WebSettings.RenderPriority.HIGH);
