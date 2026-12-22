@@ -124,7 +124,8 @@ function CMenu() {
 		_oLogo.regX = oSpriteLogo.width * 0.5;
         _oLogo.regY = oSpriteLogo.height * 0.5;
         _oLogo.rotation = -15;
-		var fLogoScale = Math.min(1.35, (CANVAS_WIDTH * 0.98) / oSpriteLogo.width, (CANVAS_HEIGHT * 0.38) / oSpriteLogo.height);
+        // Leave 50 logical pixels of additional horizontal space on each side.
+        var fLogoScale = Math.min(1.35, ((CANVAS_WIDTH - 100) * 0.98) / oSpriteLogo.width, (CANVAS_HEIGHT * 0.38) / oSpriteLogo.height);
         _oLogo.scaleX = fLogoScale;
         _oLogo.scaleY = fLogoScale;
         s_oStage.addChild(_oLogo);
