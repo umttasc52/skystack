@@ -115,6 +115,8 @@ relativeLayout = findViewById(R.id.relativeLayout);
     }
 
     public void checkConnection(Bundle savedInstanceState){
+        LinearLayout main = findViewById(R.id.main);
+        if (main != null) main.setVisibility(View.VISIBLE);
         if (localPort <= 0) startAndroidWebServer();
         String url = "http://127.0.0.1:"+localPort+"/index.html";
 
@@ -228,7 +230,8 @@ relativeLayout = findViewById(R.id.relativeLayout);
                 AssetManager assetManager = getAssets();
                 AndroidFile assetRoot = new AndroidFile("game");
                 assetRoot.setAssetManager(assetManager);
-                androidWebServer = new WebServer(new InetSocketAddress("127.0.0.1", 8765), assetRoot);
+                // Let the OS allocate a free loopback port to avoid fixed-port conflicts.
+                androidWebServer = new WebServer(new InetSocketAddress("127.0.0.1", 0), assetRoot);
                 localPort = androidWebServer.getLocalPort();
                 return true;
             }
