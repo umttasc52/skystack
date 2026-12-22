@@ -37,7 +37,7 @@ function CWinPanel(oSpriteBg, bEnd) {
 
         _oTitleTextStoke = new createjs.Text("", "64px " + FONT_GAME, TEXT_COLOR_STROKE);
         _oTitleTextStoke.x = CANVAS_WIDTH / 2;
-        _oTitleTextStoke.y = 505;
+        _oTitleTextStoke.y = 525;
         _oTitleTextStoke.textAlign = "center";
         _oTitleTextStoke.outline = 5;
 
