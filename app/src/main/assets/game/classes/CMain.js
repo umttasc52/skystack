@@ -142,6 +142,14 @@ function CMain(gameConfig) {
             s_oSoundTrack = playSound('soundtrack', 1, true);
         }
         this.gotoMenu();
+
+        // Reveal the WebView only after the menu has had a chance to render.
+        // The native splash remains in place while images and sounds load.
+        setTimeout(function() {
+            if (typeof gradle !== 'undefined' && gradle.event_ext) {
+                gradle.event_ext('game_ready');
+            }
+        }, 120);
     };
     this.gotoMenu = function() {
         menu = new CMenu();
