@@ -53,7 +53,7 @@
 | Dosya | Görevi |
 |---|---|
 | `app/src/main/assets/game/classes/CMain.js` | Oyun uygulamasının başlangıç akışını, canvas/oyun durumunu, yönlendirmeyi ve ekran boyutlandırmasını yönetir. |
-| `app/src/main/assets/game/classes/CPreloader.js` | Oyun görsellerini yükler, yükleme çubuğunu gösterir ve menüye geçişi başlatır. |
+| `app/src/main/assets/game/classes/CPreloader.js` | Yerel Android splash ekranı kullanıldığı için görsel yükleme çubuğu göstermeyen uyumluluk sınıfıdır; CMain'in hazır olma callback'ini başlatır. |
 | `app/src/main/assets/game/classes/CMenu.js` | Ana menüyü, oyna/ses/tam ekran/gizlilik ve reklamsız satın alma/geri yükleme düğmelerini oluşturur. |
 | `app/src/main/assets/game/classes/CGame.js` | Ana oyun döngüsünü, blok yerleştirme-kesme mantığını, skor, renk geçişleri ve oyun sonunu yönetir. |
 | `app/src/main/assets/game/classes/CStack.js` | Hareket eden ve üst üste yerleşen blokların geometrisini, çizimini, yönünü ve animasyonlarını yönetir. |
@@ -131,3 +131,37 @@ Aşağıdakiler uygulama kaynak dosyası veya kullanıcı tarafından yönetilen
 - `.platform/plugins.json` – CodeAssist eklenti gereksinimi metaverisi.
 
 Listelenen üretilmiş önbellek ve senkronizasyon dosyaları depodan temizlenmiştir. `.platform` altındaki çalışma alanı ve eklenti ayarları korunmuştur.
+
+
+---
+
+## Kod incelemesi ve tespit edilen sorunlar
+
+**İnceleme tarihi:** 22.12.2026  
+**İncelenen dal:** `main`  
+**İnceleme kapsamı:** Depodaki 73 takip edilen dosyanın envanteri; uygulamaya ait Java, JavaScript, HTML, CSS, XML, TOML ve Markdown kaynaklarının statik incelemesi. Üçüncü taraf minified kütüphaneler ve ikili medya dosyaları davranışsal olarak satır satır denetlenmemiştir.
+
+### Tespit edilen sorunlar
+
+| Öncelik | Dosya / bölüm | Tespit | Etki / öneri |
+|---|---|---|---|
+| **Yüksek** | `app/src/main/assets/game/lib/ctl_utils.js` – `sizeHandler()` | Ekranı doldurmak için `Math.max()` ile cover ölçekleme uygulanıyor ve mantıksal canvas'ın kenarları kırpılıyor. Yalnızca bazı HUD kontrolleri yeni offset'e taşınıyor; oyun sahnesindeki bloklar ve diğer sabit koordinatlı nesneler aynı şekilde yeniden yerleşmiyor. | Dar en-boy oranlı telefonlarda oyun blokları/sahne kenarları kesilebilir. Ekran görüntülerinde de oyun nesnesinin sağ kenara taşması görülüyor. Responsive düzen, kırpma yerine görünür mantıksal alanı esas alacak şekilde tamamlanmalı. |
+| **Orta** | `app/src/main/java/com/app/skytack/LifetimePurchaseManager.java` – `verifyOnServer()` | Sunucu doğrulaması sonrası Google Play acknowledge isteği asenkron başlatılıyor; callback sonucu beklenmeden yerel kalıcı offline entitlement kaydedilip reklamsız yetki veriliyor. | Acknowledge başarısız olursa Google Play satın almayı sonradan iptal/iade edebilirken yerel yetki kalabilir. Acknowledge sonucu ve tekrar deneme/uzlaştırma akışı ele alınmalı. |
+| **Orta** | Proje genelinde | Depoda otomatik test kaynakları veya CI iş akışı bulunmuyor. | Satın alma, çevrimdışı başlatma, reklam/UMP ve farklı ekran oranları için regresyon testi yok. Bu alanlar cihaz ve servis testleriyle doğrulanmalı. |
+| **Düşük** | `app/src/main/assets/game/css/main.css` | İlk seçici `root` olarak yazılmış; CSS kök pseudo-class seçicisi `:root` olmalı. | Şu anki kural yalnızca `display:block` tanımlıyor ve oyun akışını etkilemiyor; yine de yazım hatası düzeltilmeli veya kural kaldırılmalı. |
+| **Düşük** | `app/src/main/assets/game/classes/CMain.js` – `_initSounds()` | Howler kaynak listesinde MP3 yanında OGG dosya yolları da belirtilmiş; depoda ilgili OGG ses dosyaları yok. | Android WebView MP3 desteklediğinden beklenen Android akışında kritik değil. OGG fallback kaldırılmalı veya dosyalar eklenmeli. |
+
+### İncelemede doğrulanan mevcut davranışlar
+
+- Oyun dosyaları APK içindeki asset'lerden loopback HTTP sunucusuyla açılıyor; oyun başlatmak için internet bağlantısı zorunlu değil.
+- Yerel sunucu yalnızca `127.0.0.1` adresine bağlanıyor; GET/HEAD dışındaki istekleri reddediyor ve dosya yolu geçişlerini engelliyor.
+- MobilProf API istemcisi HTTPS, sabit host doğrulaması, timeout ve yanıt boyutu sınırları uyguluyor.
+- WebView dış bağlantıları izin verilen şemalara göre ayrılıyor; JavaScript köprüsü yerel oyun sayfasına bağlanıyor.
+- Satın alma sunucu doğrulaması olmadan verilmemeli; mevcut kod bu kontrolü yapıyor ve çevrimdışı yetkiyi Android Keystore HMAC imzasıyla doğruluyor.
+- Uygulama oyun asset'leri eksik olduğunda internet ekranı yerine yerel sunucu başlatma sonucuna göre oyun ekranını açıyor.
+
+### Doğrulama sınırları
+
+- Bu incelemede Android APK derlemesi, emülatör/gerçek cihaz çalıştırması, Google Play Billing sandbox satın alması, MobilProf canlı uç noktaları ve AdMob gerçek reklam gösterimi çalıştırılmadı.
+- Bu nedenle derleme ve çalışma zamanı hatası olmadığı garanti edilmez. Yukarıdaki bulgular kaynak kodu incelemesinde görülen sorunlar ve test eksikleridir.
+- Öncelikli düzeltme: responsive canvas kırpmasının giderilmesi. Sonrasında Billing acknowledge akışı ve otomatik test altyapısı ele alınmalı.
