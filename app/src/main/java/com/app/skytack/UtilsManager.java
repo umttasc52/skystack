@@ -143,6 +143,13 @@ public void splash(Boolean visible) {
                 // the native splash is visible to avoid rendering the hidden game.
                 if (activity.mwebView != null) {
                     activity.mwebView.pauseTimers();
+                    // onResume() may run immediately after onCreate(); pause again
+                    // on the next UI turn so the splash state remains effective.
+                    main.post(() -> {
+                        if (main.getVisibility() != View.VISIBLE && activity.mwebView != null) {
+                            activity.mwebView.pauseTimers();
+                        }
+                    });
                 }
 
                 long delay = activity.getResources().getInteger(R.integer.splash_delay);
