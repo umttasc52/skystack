@@ -27,11 +27,9 @@ function CMenu() {
             && parsedBestScore >= 0 ? Math.floor(parsedBestScore) : 0;
 
         var iColorPos = Math.floor(Math.random() * COLOR_GRADIENTS_STACKS.length);
-        var oCanvas = document.getElementById("canvas");
-        if (oCanvas) {
-            oCanvas.style.backgroundImage = 'url("images/bg_menu.webp")';
-            oCanvas.style.backgroundSize = "cover";
-            oCanvas.style.backgroundPosition = "center center";
+        var oBackground = document.getElementById("game-background");
+        if (oBackground) {
+            oBackground.style.backgroundImage = 'url("images/bg_menu.webp")';
         }
 
         _oContainerStack = new createjs.Container();
