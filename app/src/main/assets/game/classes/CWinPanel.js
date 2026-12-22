@@ -34,7 +34,7 @@ function CWinPanel(oSpriteBg, bEnd) {
         _oBg.scaleY = fPanelScale;
         _oGroup.addChild(_oBg);
 
-        _oTitleTextStoke = new createjs.Text("", "100px " + FONT_GAME, TEXT_COLOR_STROKE);
+        _oTitleTextStoke = new createjs.Text("", "84px " + FONT_GAME, TEXT_COLOR_STROKE);
         _oTitleTextStoke.x = CANVAS_WIDTH / 2;
         _oTitleTextStoke.y = 500;
         _oTitleTextStoke.textAlign = "center";
@@ -42,7 +42,7 @@ function CWinPanel(oSpriteBg, bEnd) {
 
         _oGroup.addChild(_oTitleTextStoke);
 
-        _oTitleText = new createjs.Text("", "100px " + FONT_GAME, TEXT_COLOR);
+        _oTitleText = new createjs.Text("", "84px " + FONT_GAME, TEXT_COLOR);
         _oTitleText.x = CANVAS_WIDTH / 2;
         _oTitleText.y = _oTitleTextStoke.y;
         _oTitleText.textAlign = "center";
