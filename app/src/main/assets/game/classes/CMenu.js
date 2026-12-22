@@ -17,6 +17,7 @@ function CMenu() {
     var _oButFullscreen;
     var _fRequestFullScreen = null;
     var _fCancelFullScreen = null;
+    var _bTransitioning = false;
 
     var _oLogo;
     this._init = function() {
@@ -265,13 +266,22 @@ function CMenu() {
     };
 
     this.fadeAnim = function() {
+        if (_bTransitioning) {
+            return;
+        }
+        _bTransitioning = true;
+
         var oParent = this;
         _oFade.visible = true;
+        createjs.Tween.removeTweens(_oFade);
+        _oFade.alpha = 0;
+
+        // A restrained overlay avoids the harsh full-black flash between scenes.
         createjs.Tween.get(_oFade, {
             override: true
         }).to({
-            alpha: 1
-        }, MS_FADE_ANIM, createjs.Ease.cubicIn).call(function() {
+            alpha: 0.28
+        }, 220, createjs.Ease.cubicOut).call(function() {
             oParent.unload();
             s_oMain.gotoGame();
         });
