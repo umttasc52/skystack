@@ -80,10 +80,10 @@ var gradle = { log: function(val){val && console.log( gradle.isMobile && (typeof
                 num_levels_for_ads: gradle.intervalAds //NUMBER OF TURNS PLAYED BEFORE AD SHOWING //
             });
             
-			setTimeout(function() {
-				sizeHandler();
-			}, 500);
-            setTimeout(function(){sizeHandler();}, 600);
+            // Resize the canvas only once; duplicate sizing during preload causes flicker.
+            setTimeout(function() {
+                sizeHandler();
+            }, 500);
         });
         //setTimeout(function(){sizeHandler();gradle.event_ext('hide_splash');}, 600);
     },
