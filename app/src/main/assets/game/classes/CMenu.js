@@ -106,13 +106,13 @@ function CMenu() {
         if (DISABLE_SOUND_MOBILE === false || s_bMobile === false) {
             var oSprite = s_oSpriteLibrary.getSprite('audio_icon');
             // Anchor the sound control to the top-right corner of the game canvas.
-            var iAudioButtonSize = Math.min(104, oSprite.height, oSprite.width / 2);
+            var iAudioButtonSize = Math.min(80, oSprite.height, oSprite.width / 2);
             _pStartPosAudio = {
                 x: CANVAS_WIDTH - (iAudioButtonSize / 2) - 24,
                 y: (iAudioButtonSize / 2) + 24
             };
             _oAudioToggle = new CToggle(_pStartPosAudio.x, _pStartPosAudio.y, oSprite, s_bAudioActive, s_oStage);
-            _oAudioToggle.setScale(Math.min(1, 104 / (oSprite.width / 2), 104 / oSprite.height));
+            _oAudioToggle.setScale(Math.min(1, 80 / (oSprite.width / 2), 80 / oSprite.height));
             _oAudioToggle.addEventListener(ON_MOUSE_UP, this._onAudioToggle, this);
         }
 
@@ -148,7 +148,7 @@ function CMenu() {
                 y: (oSprite.height / 2) + 15
             };
             _oButFullscreen = new CToggle(_pStartPosFullscreen.x, _pStartPosFullscreen.y, oSprite, s_bFullscreen, s_oStage);
-            _oButFullscreen.setScale(Math.min(1, 72 / (oSprite.width / 2), 72 / oSprite.height));
+            _oButFullscreen.setScale(Math.min(1, 80 / (oSprite.width / 2), 80 / oSprite.height));
             _oButFullscreen.addEventListener(ON_MOUSE_UP, this._onFullscreen, this);
         }
 
