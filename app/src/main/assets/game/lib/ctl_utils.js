@@ -134,19 +134,21 @@ function sizeHandler() {
 
     _checkOrientation(w, h);
 
-    // Keep the full logical game visible; use the canvas CSS background to
-    // cover any aspect-ratio margins without cropping gameplay or controls.
-    var scale = Math.min(w / CANVAS_WIDTH, h / CANVAS_HEIGHT);
+    // Fill the available screen while preserving proportions. The visible
+    // logical viewport is calculated below so edge controls can stay on-screen.
+    var scale = Math.max(w / CANVAS_WIDTH, h / CANVAS_HEIGHT);
     var devicePixelRatio = window.devicePixelRatio || 1;
     var dpr = Math.min(devicePixelRatio, s_bMobile ? 1.25 : 1.5);
     var backingWidth = Math.max(1, Math.round(w * dpr));
     var backingHeight = Math.max(1, Math.round(h * dpr));
     var scaledWidth = CANVAS_WIDTH * scale * dpr;
     var scaledHeight = CANVAS_HEIGHT * scale * dpr;
+    var cropX = Math.max(0, (CANVAS_WIDTH - (w / scale)) / 2);
+    var cropY = Math.max(0, (CANVAS_HEIGHT - (h / scale)) / 2);
 
     s_iScaleFactor = scale;
-    s_iOffsetX = 0;
-    s_iOffsetY = 0;
+    s_iOffsetX = cropX;
+    s_iOffsetY = cropY;
 
     canvas.width = backingWidth;
     canvas.height = backingHeight;
@@ -162,8 +164,8 @@ function sizeHandler() {
 
     s_oStage.scaleX = scale * dpr;
     s_oStage.scaleY = scale * dpr;
-    s_oStage.x = (backingWidth - scaledWidth) / 2;
-    s_oStage.y = (backingHeight - scaledHeight) / 2;
+    s_oStage.x = -cropX * scale * dpr;
+    s_oStage.y = -cropY * scale * dpr;
 
     if (s_oInterface !== null) s_oInterface.refreshButtonPos(s_iOffsetX, s_iOffsetY);
     if (s_oMenu !== null) s_oMenu.refreshButtonPos(s_iOffsetX, s_iOffsetY);
