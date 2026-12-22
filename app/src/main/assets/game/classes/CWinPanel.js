@@ -84,13 +84,13 @@ function CWinPanel(oSpriteBg, bEnd) {
         var buttonOffset = Math.min(290, visibleWidth * 0.36);
         _oButRestart = new CGfxButton(CANVAS_WIDTH * 0.5 + buttonOffset, CANVAS_HEIGHT * 0.5 + 105, oSpriteButRestart, _oGroup);
         // Reduce the large game-over actions while keeping their touch targets comfortable.
-        _oButRestart.setScale(_oButRestart.getButton().scaleX * 0.585);
+        _oButRestart.setScale(80 / oSpriteButRestart.width);
         _oButRestart.pulseAnimation();
         _oButRestart.addEventListener(ON_MOUSE_DOWN, this._onRestart, this);
 
         var oSpriteButHome = s_oSpriteLibrary.getSprite("but_home");
         _oButMenu = new CGfxButton(CANVAS_WIDTH * 0.5 - buttonOffset, CANVAS_HEIGHT * 0.5 + 105, oSpriteButHome, _oGroup);
-        _oButMenu.setScale(_oButMenu.getButton().scaleX * 0.585);
+        _oButMenu.setScale(80 / oSpriteButHome.width);
         _oButMenu.addEventListener(ON_MOUSE_DOWN, this._onExit, this);
 
         _oFlagContainer = new createjs.Container();
