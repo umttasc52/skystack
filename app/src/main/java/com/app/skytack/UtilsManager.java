@@ -137,9 +137,21 @@ public void splash(Boolean visible) {
                 splashTimer = null;
             }
 
-            // Keep the native launch screen visible until the game reports
-            // that its assets and required sounds are ready.
-            main.setVisibility(Boolean.TRUE.equals(visible) ? View.GONE : View.VISIBLE);
+            // Keep the native splash visible while assets and sounds load.
+            if (Boolean.TRUE.equals(visible)) {
+                main.animate().cancel();
+                main.setAlpha(1f);
+                main.setVisibility(View.GONE);
+            } else {
+                main.animate().cancel();
+                main.setAlpha(0f);
+                main.setVisibility(View.VISIBLE);
+                // A short fade makes the transition from splash to menu smoother.
+                main.animate()
+                        .alpha(1f)
+                        .setDuration(450L)
+                        .start();
+            }
         });
     }
 
