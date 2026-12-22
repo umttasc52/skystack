@@ -36,7 +36,7 @@ function CInterface(iPlayerTeam, iOpponentTeam) {
         _oButExit.addEventListener(ON_MOUSE_UP, this._onExit, this);
 
         var oSprite = s_oSpriteLibrary.getSprite('but_restart_small');
-        var fRestartScale = Math.min(1, 104 / oSprite.width, 104 / oSprite.height);
+        var fRestartScale = Math.min(1, 80 / oSprite.width, 80 / oSprite.height);
         var iRestartWidth = oSprite.width * fRestartScale;
         _pStartPosRestart = {
             x: _pStartPosExit.x - iExitWidth / 2 - iRestartWidth / 2 - 14,
