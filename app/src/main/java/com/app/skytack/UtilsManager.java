@@ -129,27 +129,23 @@ public class UtilsManager extends UtilsAdmob {
 public void splash(Boolean visible) {
         if (activity == null || activity.isFinishing()) return;
         activity.runOnUiThread(() -> {
-            LinearLayout main = activity.findViewById(R.id.main);
-            if (main == null || activity.isFinishing()) return;
+            View splashOverlay = activity.findViewById(R.id.splashOverlay);
+            if (splashOverlay == null || activity.isFinishing()) return;
 
-            if (splashTimer != null) {
-                splashTimer.cancel();
-                splashTimer = null;
-            }
-
-            // Keep the native splash visible while assets and sounds load.
+            splashOverlay.animate().cancel();
             if (Boolean.TRUE.equals(visible)) {
-                main.animate().cancel();
-                main.setAlpha(1f);
-                main.setVisibility(View.GONE);
-            } else {
-                main.animate().cancel();
-                main.setAlpha(0f);
-                main.setVisibility(View.VISIBLE);
-                // A short fade makes the transition from splash to menu smoother.
-                main.animate()
-                        .alpha(1f)
-                        .setDuration(450L)
+                splashOverlay.setAlpha(1f);
+                splashOverlay.setVisibility(View.VISIBLE);
+            } else if (splashOverlay.getVisibility() == View.VISIBLE) {
+                // Fade the persistent splash away only after the game menu is ready.
+                splashOverlay.animate()
+                        .alpha(0f)
+                        .setDuration(500L)
+                        .withEndAction(() -> {
+                            if (!activity.isFinishing()) {
+                                splashOverlay.setVisibility(View.GONE);
+                            }
+                        })
                         .start();
             }
         });
