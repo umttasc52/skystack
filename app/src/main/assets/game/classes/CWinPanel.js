@@ -37,7 +37,7 @@ function CWinPanel(oSpriteBg, bEnd) {
 
         _oTitleTextStoke = new createjs.Text("", "84px " + FONT_GAME, TEXT_COLOR_STROKE);
         _oTitleTextStoke.x = CANVAS_WIDTH / 2;
-        _oTitleTextStoke.y = 490;
+        _oTitleTextStoke.y = 525;
         _oTitleTextStoke.textAlign = "center";
         _oTitleTextStoke.outline = 5;
 
@@ -82,14 +82,14 @@ function CWinPanel(oSpriteBg, bEnd) {
 
         var oSpriteButRestart = s_oSpriteLibrary.getSprite("but_restart");
         var buttonOffset = Math.min(290, visibleWidth * 0.36);
-        _oButRestart = new CGfxButton(CANVAS_WIDTH * 0.5 + buttonOffset, CANVAS_HEIGHT * 0.5 + 160, oSpriteButRestart, _oGroup);
+        _oButRestart = new CGfxButton(CANVAS_WIDTH * 0.5 + buttonOffset, CANVAS_HEIGHT * 0.5 + 105, oSpriteButRestart, _oGroup);
         // Reduce the large game-over actions while keeping their touch targets comfortable.
         _oButRestart.setScale(_oButRestart.getButton().scaleX * 0.585);
         _oButRestart.pulseAnimation();
         _oButRestart.addEventListener(ON_MOUSE_DOWN, this._onRestart, this);
 
         var oSpriteButHome = s_oSpriteLibrary.getSprite("but_home");
-        _oButMenu = new CGfxButton(CANVAS_WIDTH * 0.5 - buttonOffset, CANVAS_HEIGHT * 0.5 + 160, oSpriteButHome, _oGroup);
+        _oButMenu = new CGfxButton(CANVAS_WIDTH * 0.5 - buttonOffset, CANVAS_HEIGHT * 0.5 + 105, oSpriteButHome, _oGroup);
         _oButMenu.setScale(_oButMenu.getButton().scaleX * 0.585);
         _oButMenu.addEventListener(ON_MOUSE_DOWN, this._onExit, this);
 
