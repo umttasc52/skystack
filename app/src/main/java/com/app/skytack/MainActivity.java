@@ -8,9 +8,7 @@ import android.content.Intent;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.net.ConnectivityManager;
-import android.net.Network;
 import android.net.NetworkCapabilities;
-import android.net.NetworkRequest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -36,7 +34,6 @@ public class MainActivity extends AppCompatActivity implements UtilsAwv.Listener
     public Button btnNoInternetConnection;
     public Gdpr gdpr;
     public LifetimePurchaseManager purchases;
-    private ConnectivityManager.NetworkCallback networkCallback;
     private boolean gamePageLoaded;
 
     @Override
@@ -81,7 +78,6 @@ relativeLayout = findViewById(R.id.relativeLayout);
         });
         // Use a stable loopback port so WebView localStorage keeps the same origin
         // across app launches and the game's best score remains persistent.
-        registerNetworkCallback();
         checkConnection(null);
 
         manager.splash(true);
@@ -136,57 +132,6 @@ relativeLayout = findViewById(R.id.relativeLayout);
         }
     }
 
-    private void registerNetworkCallback() {
-        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (cm == null || networkCallback != null) return;
-
-        networkCallback = new ConnectivityManager.NetworkCallback() {
-            private void refreshConnectionState() {
-                runOnUiThread(() -> {
-                    if (!isFinishing() && mwebView != null && relativeLayout != null) {
-                        checkConnection(null);
-                    }
-                });
-            }
-
-            @Override
-            public void onAvailable(Network network) {
-                refreshConnectionState();
-            }
-
-            @Override
-            public void onLost(Network network) {
-                refreshConnectionState();
-            }
-
-            @Override
-            public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
-                refreshConnectionState();
-            }
-        };
-
-        NetworkRequest request = new NetworkRequest.Builder()
-                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                .build();
-        try {
-            cm.registerNetworkCallback(request, networkCallback);
-        } catch (RuntimeException error) {
-            Log.w("SkyStack", "Network monitoring could not be registered", error);
-            networkCallback = null;
-        }
-    }
-
-    private void unregisterNetworkCallback() {
-        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (cm != null && networkCallback != null) {
-            try {
-                cm.unregisterNetworkCallback(networkCallback);
-            } catch (IllegalArgumentException ignored) {
-            }
-            networkCallback = null;
-        }
-    }
-
     public boolean isConnectionAvailable(){
         return isInternetAvailable();
     }
@@ -223,22 +168,34 @@ relativeLayout = findViewById(R.id.relativeLayout);
     }
     int localPort = 0;
     private boolean startAndroidWebServer() {
-        if (androidWebServer == null) {
-            localPort = 0;
+        if (androidWebServer != null) return localPort > 0;
 
+        localPort = 0;
+        AssetManager assetManager = getAssets();
+        AndroidFile assetRoot = new AndroidFile("game");
+        assetRoot.setAssetManager(assetManager);
+
+        if (!assetRoot.isDirectory()) {
+            Log.e("SkyStack", "Bundled game assets directory is missing.");
+            return false;
+        }
+
+        // Keep the primary origin stable so WebView localStorage survives app restarts.
+        // Try nearby stable ports only when the primary port is already occupied.
+        int[] ports = {8765, 8766, 8767, 8768, 0};
+        for (int port : ports) {
             try {
-                AssetManager assetManager = getAssets();
-                AndroidFile assetRoot = new AndroidFile("game");
-                assetRoot.setAssetManager(assetManager);
-                // Let the OS allocate a free loopback port to avoid fixed-port conflicts.
-                androidWebServer = new WebServer(new InetSocketAddress("127.0.0.1", 0), assetRoot);
+                androidWebServer = new WebServer(
+                        new InetSocketAddress("127.0.0.1", port), assetRoot);
                 localPort = androidWebServer.getLocalPort();
+                Log.i("SkyStack", "Local game server started on 127.0.0.1:" + localPort);
                 return true;
-            }
-            catch (Exception e) {
-                Log.e("SkyStack", "The local asset server could not start.", e);
+            } catch (IOException error) {
+                Log.w("SkyStack", "Local game server could not bind port " + port, error);
             }
         }
+
+        Log.e("SkyStack", "No available local game server port.");
         return false;
     }
 
@@ -294,7 +251,6 @@ relativeLayout = findViewById(R.id.relativeLayout);
 
     @Override
     protected void onDestroy() {
-        unregisterNetworkCallback();
         if (mwebView != null) mwebView.onDestroy();
         if (gdpr != null) gdpr.onDestroy();
         if (manager != null) manager.on_destroy();
