@@ -197,13 +197,28 @@ relativeLayout = findViewById(R.id.relativeLayout);
     public boolean isInternetAvailable() {
         ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         if (cm == null) return false;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            android.net.Network network = cm.getActiveNetwork();
-            if (network == null) return false;
-            android.net.NetworkCapabilities capabilities = cm.getNetworkCapabilities(network);
-            return capabilities != null
-                    && capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                    && capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            android.net.Network activeNetwork = cm.getActiveNetwork();
+            android.net.Network[] networks = cm.getAllNetworks();
+
+            // First accept any network Android has positively validated.
+            for (android.net.Network network : networks) {
+                android.net.NetworkCapabilities capabilities = cm.getNetworkCapabilities(network);
+                if (capabilities != null
+                        && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                    return true;
+                }
+            }
+
+            // Some devices temporarily omit VALIDATED after returning from Play Billing.
+            // Do not show the offline screen if the active network still advertises internet.
+            if (activeNetwork != null) {
+                android.net.NetworkCapabilities capabilities = cm.getNetworkCapabilities(activeNetwork);
+                return capabilities != null
+                        && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            }
+            return false;
         }
         android.net.NetworkInfo info = cm.getActiveNetworkInfo();
         return info != null && info.isConnected();
