@@ -36,6 +36,7 @@ public class UtilsManager extends UtilsAdmob {
                 splash(true);
                 return "ok";
             case "hide_splash":
+            case "game_ready":
                 splash(false);
                 return "ok";
             case "buy_no_ads":
@@ -136,22 +137,9 @@ public void splash(Boolean visible) {
                 splashTimer = null;
             }
 
-            if (Boolean.TRUE.equals(visible)) {
-                main.setVisibility(View.GONE);
-                long delay = activity.getResources().getInteger(R.integer.splash_delay);
-                splashTimer = new CountDownTimer(delay, 1000) {
-                    @Override
-                    public void onTick(long millisUntilFinished) { }
-
-                    @Override
-                    public void onFinish() {
-                        if (!activity.isFinishing()) main.setVisibility(View.VISIBLE);
-                        splashTimer = null;
-                    }
-                }.start();
-            } else {
-                main.setVisibility(View.VISIBLE);
-            }
+            // Keep the native launch screen visible until the game reports
+            // that its assets and required sounds are ready.
+            main.setVisibility(Boolean.TRUE.equals(visible) ? View.GONE : View.VISIBLE);
         });
     }
 
