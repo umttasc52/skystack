@@ -1,5 +1,6 @@
 function CMain(gameConfig) {
     var is_update;
+    var is_preloader_removed = false;
     var index_progress = 0;
     var total_progress = 0;
     var state = STATE_LOADING;
@@ -137,6 +138,10 @@ function CMain(gameConfig) {
         is_update = true;
     };
     this._onRemovePreloader = function() {
+        if (is_preloader_removed) {
+            return;
+        }
+        is_preloader_removed = true;
         preloader.unload();
         if (!isIOS()) {
             s_oSoundTrack = playSound('soundtrack', 1, true);
