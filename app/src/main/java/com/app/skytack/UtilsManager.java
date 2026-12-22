@@ -138,20 +138,6 @@ public void splash(Boolean visible) {
 
             if (Boolean.TRUE.equals(visible)) {
                 main.setVisibility(View.GONE);
-
-                // The game runs inside WebView. Pause its JavaScript timers while
-                // the native splash is visible to avoid rendering the hidden game.
-                if (activity.mwebView != null) {
-                    activity.mwebView.pauseTimers();
-                    // onResume() may run immediately after onCreate(); pause again
-                    // on the next UI turn so the splash state remains effective.
-                    main.post(() -> {
-                        if (main.getVisibility() != View.VISIBLE && activity.mwebView != null) {
-                            activity.mwebView.pauseTimers();
-                        }
-                    });
-                }
-
                 long delay = activity.getResources().getInteger(R.integer.splash_delay);
                 splashTimer = new CountDownTimer(delay, 1000) {
                     @Override
@@ -159,20 +145,12 @@ public void splash(Boolean visible) {
 
                     @Override
                     public void onFinish() {
-                        if (!activity.isFinishing()) {
-                            main.setVisibility(View.VISIBLE);
-                            if (activity.mwebView != null) {
-                                activity.mwebView.resumeTimers();
-                            }
-                        }
+                        if (!activity.isFinishing()) main.setVisibility(View.VISIBLE);
                         splashTimer = null;
                     }
                 }.start();
             } else {
                 main.setVisibility(View.VISIBLE);
-                if (activity.mwebView != null) {
-                    activity.mwebView.resumeTimers();
-                }
             }
         });
     }
