@@ -41,6 +41,7 @@ public final class LifetimePurchaseManager {
     private volatile ProductDetails productDetails;
     private volatile long productGeneration;
     private volatile boolean noAds;
+    private volatile boolean offlineEntitlement;
     private volatile boolean billingEnabled;
     private volatile boolean offlineEnabled = true;
     private volatile boolean pendingLaunch;
@@ -55,7 +56,8 @@ public final class LifetimePurchaseManager {
         if (savedProductId != null && savedProductId.matches("[a-zA-Z0-9._-]{1,200}")) {
             productId = savedProductId;
         }
-        noAds = readVerifiedOfflineEntitlement();
+        offlineEntitlement = readVerifiedOfflineEntitlement();
+        noAds = offlineEntitlement;
         billing = BillingClient.newBuilder(activity)
                 .setListener((result, purchases) -> {
                     if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
@@ -72,6 +74,10 @@ public final class LifetimePurchaseManager {
 
     public boolean hasNoAds() { return noAds || readVerifiedOfflineEntitlement(); }
 
+    public boolean canPlayOffline() {
+        return offlineEntitlement || readVerifiedOfflineEntitlement();
+    }
+
     public void setProductId(String id) {
         if (id == null || !id.matches("[a-zA-Z0-9._-]{1,200}")) return;
         if (id.equals(productId)) return;
@@ -80,7 +86,8 @@ public final class LifetimePurchaseManager {
         productDetails = null;
         activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("configured_product_id", id).apply();
-        noAds = readVerifiedOfflineEntitlement();
+        offlineEntitlement = readVerifiedOfflineEntitlement();
+        noAds = offlineEntitlement;
         activity.onPurchaseEntitlementUpdated();
         if (billing.isReady()) { queryOwnedPurchases(); queryProduct(false); }
     }
@@ -275,9 +282,10 @@ public final class LifetimePurchaseManager {
                 });
             }
 
-            if (data.optBoolean("offline_enabled", true) && offlineEnabled) {
-                saveVerifiedOfflineEntitlement(verificationProductId);
-            }
+            // A server-verified lifetime ad-removal purchase grants offline play.
+            // Persist it locally so the game can start without contacting Google Play or MobilProf.
+            saveVerifiedOfflineEntitlement(verificationProductId);
+            offlineEntitlement = true;
             activity.runOnUiThread(() -> {
                 if (verificationGeneration != productGeneration || !verificationProductId.equals(productId)
                         || activity.isFinishing() || activity.isDestroyed()) return;
@@ -300,9 +308,10 @@ public final class LifetimePurchaseManager {
     private void saveVerifiedOfflineEntitlement(String verifiedProductId) throws Exception {
         String value = activity.getPackageName() + "|" + verifiedProductId + "|lifetime";
         String signature = Base64.encodeToString(sign(value), Base64.NO_WRAP);
-        activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        boolean saved = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("entitlement_product_id", verifiedProductId)
                 .putString("value", value).putString("signature", signature).commit();
+        if (!saved) throw new IllegalStateException("Offline entitlement could not be saved");
     }
 
     private boolean readVerifiedOfflineEntitlement() {
