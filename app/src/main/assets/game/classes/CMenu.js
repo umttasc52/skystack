@@ -185,7 +185,7 @@ function CMenu() {
         }
 
         if (_fRequestFullScreen && inIframe() === false) {
-            _oButFullscreen.setPosition(_pStartPosFullscreen.x + iNewX, _pStartPosFullscreen.y + iNewY);
+            _oButFullscreen.setPosition(_pStartPosFullscreen.x - iNewX, _pStartPosFullscreen.y + iNewY);
         }
 
         // Keep the purchase actions inside the visible canvas when a device crops
