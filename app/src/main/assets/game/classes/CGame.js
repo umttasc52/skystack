@@ -30,11 +30,9 @@ function CGame(oData) {
         _oBg.graphics.beginFill(COLOR_GRADIENTS_STACKS[_iBgColorPos]).drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         _oBg.cache(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-        var oCanvas = document.getElementById("canvas");
-        if (oCanvas) {
-            oCanvas.style.backgroundImage = 'url("images/bg_game.webp")';
-            oCanvas.style.backgroundSize = "cover";
-            oCanvas.style.backgroundPosition = "center center";
+        var oBackground = document.getElementById("game-background");
+        if (oBackground) {
+            oBackground.style.backgroundImage = 'url("images/bg_game.webp")';
         }
 
         _oContainerStack = new createjs.Container();
