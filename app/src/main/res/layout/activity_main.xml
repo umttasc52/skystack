@@ -61,4 +61,14 @@
 
     </LinearLayout>
 
+    <!-- Persistent splash overlay shown until the WebView game is fully ready. -->
+    <ImageView
+        android:id="@+id/splashOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/splash_screen"
+        android:scaleType="fitXY"
+        android:contentDescription="@string/app_name"
+        android:visibility="visible" />
+
 </RelativeLayout>
