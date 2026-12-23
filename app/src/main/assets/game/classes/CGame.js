@@ -2,6 +2,8 @@ function CGame(oData) {
     var _bStartGame = true;
     var _bPressedKeys = false;
     var _iScore = 0;
+    var _iPerfectStreak = 0;
+    var _fBaseStackVelocity = 0;
     var _iGameState = STATE_PAUSE;
     var _iStartPos = 1;
     var _iContainerY;
@@ -216,7 +218,16 @@ function CGame(oData) {
         _oCurrentStack.cacheStack();
         s_oGame.changeDirStack();
         s_oGame.createNewStack(_oCurrentStack.getEdges(), oResult.point, oResult.cut);
-        s_oGame.addScore(1);
+        if (!oResult.cut) {
+            _iPerfectStreak++;
+            var iComboBonus = (_iPerfectStreak % 3 === 0) ? 2 : 0;
+            s_oGame.addScore(1 + iComboBonus);
+            _oInterface.showCombo(_iPerfectStreak, iComboBonus);
+        } else {
+            _iPerfectStreak = 0;
+            s_oGame.addScore(1);
+            _oInterface.hideCombo();
+        }
         s_oGame.animPerfectText(oResult.cut);
         s_oGame.checkVisibleStack();
     };
@@ -677,6 +688,8 @@ function CGame(oData) {
                 y: 0
             };
             _iScore = 0;
+            _iPerfectStreak = 0;
+            _oInterface.hideCombo();
             _oInterface.refreshScoreText(_iScore);
             s_oGame.restartColorGrandients();
             s_oGame.createStartStacks();
@@ -712,7 +725,9 @@ function CGame(oData) {
 
     this._updatePlay = function() {
         if (_bStartGame) {
-            _oCurrentStack.update(STACK_VELOCITY);
+            // Start slower and increase gently, capped below the original speed.
+            var fSpeedMultiplier = 0.78 + Math.min(0.15, _iScore * 0.002);
+            _oCurrentStack.update(_fBaseStackVelocity * fSpeedMultiplier);
         }
     };
 
@@ -737,6 +752,7 @@ function CGame(oData) {
     s_oGame = this;
 
     STACK_VELOCITY = oData.stack_velocity;
+    _fBaseStackVelocity = oData.stack_velocity;
     NUM_LEVEL_FOR_ADS = oData.num_levels_for_ads;
 
 
