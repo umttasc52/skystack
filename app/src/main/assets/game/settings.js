@@ -142,7 +142,8 @@ var STACK_HEIGHT_OFFSET_HALF = STACK_HEIGHT_OFFSET * 0.5;
 
 var STACKS_DISTANCE_OFFSET = 300;
 
-var PERFECT_RANGE = 10;
+// A wider alignment window makes precise placements more forgiving.
+var PERFECT_RANGE = 16;
 
 var DEFAULT_COLOR = ["#cc0000", "#00cc00", "#0000cc", "#ffff00"];
 

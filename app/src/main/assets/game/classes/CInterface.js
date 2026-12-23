@@ -15,6 +15,7 @@ function CInterface(iPlayerTeam, iOpponentTeam) {
     var _oScoreBoard;
     var _oController;
     var _oPerfectText;
+    var _oComboText;
     var _oPause;
     var _oLevelBoard;
     var _oButFullscreen;
@@ -85,6 +86,16 @@ function CInterface(iPlayerTeam, iOpponentTeam) {
         _oScoreBoard = new CScoreBoard(s_oStage);
 
         _oPerfectText = new CTextPerfect(s_oStage);
+
+        _oComboText = new createjs.Text("", "30px " + FONT_GAME, "#72f7ff");
+        _oComboText.textAlign = "center";
+        _oComboText.textBaseline = "middle";
+        _oComboText.x = CANVAS_WIDTH_HALF;
+        _oComboText.y = CANVAS_HEIGHT - 360;
+        _oComboText.outline = 3;
+        _oComboText.shadow = new createjs.Shadow("#00d9ff", 0, 0, 12);
+        _oComboText.alpha = 0;
+        s_oStage.addChild(_oComboText);
 
         this.createButStart();
 
@@ -177,6 +188,29 @@ function CInterface(iPlayerTeam, iOpponentTeam) {
 
     this.animPerfectText = function() {
         _oPerfectText.animText();
+    };
+
+    this.showCombo = function(iCombo, iBonus) {
+        if (iCombo < 2) {
+            return;
+        }
+        _oComboText.text = "COMBO x" + iCombo + (iBonus > 0 ? "  +" + iBonus : "");
+        createjs.Tween.removeTweens(_oComboText);
+        _oComboText.alpha = 1;
+        _oComboText.scaleX = _oComboText.scaleY = 0.88;
+        createjs.Tween.get(_oComboText).to({
+            scaleX: 1,
+            scaleY: 1
+        }, 140, createjs.Ease.backOut).wait(420).to({
+            alpha: 0
+        }, 380, createjs.Ease.cubicOut);
+    };
+
+    this.hideCombo = function() {
+        if (_oComboText) {
+            createjs.Tween.removeTweens(_oComboText);
+            _oComboText.alpha = 0;
+        }
     };
 
     this.refreshLevelText = function(iLevel) {
