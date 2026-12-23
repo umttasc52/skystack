@@ -305,9 +305,9 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
             _aLocalEdge[i] = new CEdge(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(), aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(),
                 iEdgeType);
             var oEdge = new CEdge(aEdges[i].getPointA().getX() + oOffset.x, aEdges[i].getPointA().getY() + oOffset.y,
-                aEdges[i].getPointB().getX() + oOffset.x, aEdges[i].getPointB().getY() + oOffset.y, START_EDGES_POSITION[i].type);
+                aEdges[i].getPointB().getX() + oOffset.x, aEdges[i].getPointB().getY() + oOffset.y, iEdgeType);
 
-            if (START_EDGES_POSITION[i].type === EDGE_RIGHT_UP || START_EDGES_POSITION[i].type === EDGE_LEFT_DOWN) {
+            if (iEdgeType === EDGE_RIGHT_UP || iEdgeType === EDGE_LEFT_DOWN) {
                 _aEdgesLDRU.push(oEdge);
             } else {
                 _aEdgesLURD.push(oEdge);
