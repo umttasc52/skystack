@@ -322,25 +322,14 @@ function CGame(oData) {
 
         // Remove floating-point noise before deciding whether edges overlap.
         var fGeometryEpsilon = 0.001;
-        var aDeltas = [
-            "iCutDimRightPointAX", "iCutDimLeftPointAX",
-            "iCutDimRightPointAY", "iCutDimLeftPointAY",
-            "iCutDimRightPointBX", "iCutDimLeftPointBX",
-            "iCutDimRightPointBY", "iCutDimLeftPointBY"
-        ];
-        for (var iDelta = 0; iDelta < aDeltas.length; iDelta++) {
-            var szDelta = aDeltas[iDelta];
-            if (Math.abs(eval(szDelta)) < fGeometryEpsilon) {
-                if (szDelta === "iCutDimRightPointAX") iCutDimRightPointAX = 0;
-                else if (szDelta === "iCutDimLeftPointAX") iCutDimLeftPointAX = 0;
-                else if (szDelta === "iCutDimRightPointAY") iCutDimRightPointAY = 0;
-                else if (szDelta === "iCutDimLeftPointAY") iCutDimLeftPointAY = 0;
-                else if (szDelta === "iCutDimRightPointBX") iCutDimRightPointBX = 0;
-                else if (szDelta === "iCutDimLeftPointBX") iCutDimLeftPointBX = 0;
-                else if (szDelta === "iCutDimRightPointBY") iCutDimRightPointBY = 0;
-                else if (szDelta === "iCutDimLeftPointBY") iCutDimLeftPointBY = 0;
-            }
-        }
+        if (Math.abs(iCutDimRightPointAX) < fGeometryEpsilon) iCutDimRightPointAX = 0;
+        if (Math.abs(iCutDimLeftPointAX) < fGeometryEpsilon) iCutDimLeftPointAX = 0;
+        if (Math.abs(iCutDimRightPointAY) < fGeometryEpsilon) iCutDimRightPointAY = 0;
+        if (Math.abs(iCutDimLeftPointAY) < fGeometryEpsilon) iCutDimLeftPointAY = 0;
+        if (Math.abs(iCutDimRightPointBX) < fGeometryEpsilon) iCutDimRightPointBX = 0;
+        if (Math.abs(iCutDimLeftPointBX) < fGeometryEpsilon) iCutDimLeftPointBX = 0;
+        if (Math.abs(iCutDimRightPointBY) < fGeometryEpsilon) iCutDimRightPointBY = 0;
+        if (Math.abs(iCutDimLeftPointBY) < fGeometryEpsilon) iCutDimLeftPointBY = 0;
 
         var oPointOffset = {
             x: 0,
