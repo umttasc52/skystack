@@ -117,58 +117,30 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
     this.createDepthEdge = function() {
         _aEdgesDepth = [];
 
-        // Build the visible vertical face from the actual polygon. A cut changes
-        // the edge order and shape, so fixed edge indexes produce stray triangles.
-        var fCenterY = 0;
+        // The two visible side faces are the edges adjacent to the lowest
+        // (front-most) vertex of the top polygon. This remains valid after cuts.
+        var iBottom = 0;
+        var fBottomY = -Infinity;
         for (var i = 0; i < _aEdges.length; i++) {
-            fCenterY += _aEdges[i].getPointA().getY();
-        }
-        fCenterY /= _aEdges.length;
-
-        var aFrontEdges = [];
-        for (var j = 0; j < _aEdges.length; j++) {
-            var fMidY = (_aEdges[j].getPointA().getY() + _aEdges[j].getPointB().getY()) * 0.5;
-            if (fMidY > fCenterY) {
-                aFrontEdges.push(j);
+            var fY = _aEdges[i].getPointA().getY();
+            if (fY > fBottomY) {
+                fBottomY = fY;
+                iBottom = i;
             }
         }
 
-        if (aFrontEdges.length === 0) {
-            return;
-        }
+        var iPrev = (iBottom + _aEdges.length - 1) % _aEdges.length;
+        var oLeft = _aEdges[iPrev].getPointA();
+        var oBottom = _aEdges[iBottom].getPointA();
+        var oRight = _aEdges[iBottom].getPointB();
 
-        // Keep the selected front edges in polygon order and join their endpoints.
-        var aFrontPoints = [];
-        var iFirstEdge = aFrontEdges[0];
-        aFrontPoints.push({
-            x: _aEdges[iFirstEdge].getPointA().getX(),
-            y: _aEdges[iFirstEdge].getPointA().getY()
-        });
-        for (var k = 0; k < aFrontEdges.length; k++) {
-            var oEnd = _aEdges[aFrontEdges[k]].getPointB();
-            aFrontPoints.push({x: oEnd.getX(), y: oEnd.getY()});
-        }
-
-        // A wrapped run (last edge + first edge) must be kept contiguous.
-        if (aFrontEdges.length > 1 && aFrontEdges[0] === 0 &&
-            aFrontEdges[aFrontEdges.length - 1] === _aEdges.length - 1) {
-            var aWrapped = [];
-            var iLast = aFrontEdges[aFrontEdges.length - 1];
-            aWrapped.push({x: _aEdges[iLast].getPointA().getX(), y: _aEdges[iLast].getPointA().getY()});
-            aWrapped.push({x: _aEdges[iLast].getPointB().getX(), y: _aEdges[iLast].getPointB().getY()});
-            for (var m = 0; m < aFrontEdges.length - 1; m++) {
-                var oWrappedEnd = _aEdges[aFrontEdges[m]].getPointB();
-                aWrapped.push({x: oWrappedEnd.getX(), y: oWrappedEnd.getY()});
-            }
-            aFrontPoints = aWrapped;
-        }
-
-        for (var n = 0; n < aFrontPoints.length; n++) {
-            _aEdgesDepth.push({x: aFrontPoints[n].x, y: aFrontPoints[n].y});
-        }
-        for (var p = aFrontPoints.length - 1; p >= 0; p--) {
-            _aEdgesDepth.push({x: aFrontPoints[p].x, y: aFrontPoints[p].y + STACK_DEPTH_SIZE});
-        }
+        // Closed six-point prism face: top boundary, then matching depth edge.
+        _aEdgesDepth.push({x: oLeft.getX(), y: oLeft.getY()});
+        _aEdgesDepth.push({x: oBottom.getX(), y: oBottom.getY()});
+        _aEdgesDepth.push({x: oRight.getX(), y: oRight.getY()});
+        _aEdgesDepth.push({x: oRight.getX(), y: oRight.getY() + STACK_DEPTH_SIZE});
+        _aEdgesDepth.push({x: oBottom.getX(), y: oBottom.getY() + STACK_DEPTH_SIZE});
+        _aEdgesDepth.push({x: oLeft.getX(), y: oLeft.getY() + STACK_DEPTH_SIZE});
     };
     this.updateDepthEffect = function(aEdge, oColor, bLuminance) {
 
@@ -317,24 +289,42 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
     };
 
     this.setEdges = function(aEdges, oOffset) {
-        _aLocalEdge = new Array();
-        _aEdges = new Array();
-        _aEdgesLDRU = new Array();
-        _aEdgesLURD = new Array();
+        _aLocalEdge = [];
+        _aEdges = [];
+        _aEdgesLDRU = [];
+        _aEdgesLURD = [];
+
         for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
-            // A cut block no longer has the original edge layout. Classify each
-            // edge by its actual slope so later collision checks use the correct pair.
             var fDeltaX = aEdges[i].getPointB().getX() - aEdges[i].getPointA().getX();
             var fDeltaY = aEdges[i].getPointB().getY() - aEdges[i].getPointA().getY();
-            var iEdgeType = (fDeltaX * fDeltaY >= 0) ?
-                (fDeltaX >= 0 ? EDGE_RIGHT_UP : EDGE_LEFT_DOWN) :
-                (fDeltaX >= 0 ? EDGE_LEFT_UP : EDGE_RIGHT_DOWN);
-            _aLocalEdge[i] = new CEdge(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(), aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(),
-                iEdgeType);
-            var oEdge = new CEdge(aEdges[i].getPointA().getX() + oOffset.x, aEdges[i].getPointA().getY() + oOffset.y,
-                aEdges[i].getPointB().getX() + oOffset.x, aEdges[i].getPointB().getY() + oOffset.y, iEdgeType);
+            var iEdgeType;
 
-            if (iEdgeType === EDGE_RIGHT_UP || iEdgeType === EDGE_LEFT_DOWN) {
+            // Match edge types to their actual screen-space slope.
+            if (fDeltaX >= 0 && fDeltaY >= 0) {
+                iEdgeType = EDGE_RIGHT_DOWN;
+            } else if (fDeltaX < 0 && fDeltaY >= 0) {
+                iEdgeType = EDGE_LEFT_DOWN;
+            } else if (fDeltaX < 0 && fDeltaY < 0) {
+                iEdgeType = EDGE_LEFT_UP;
+            } else {
+                iEdgeType = EDGE_RIGHT_UP;
+            }
+
+            _aLocalEdge[i] = new CEdge(
+                aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(),
+                aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(),
+                iEdgeType
+            );
+
+            var oEdge = new CEdge(
+                aEdges[i].getPointA().getX() + oOffset.x,
+                aEdges[i].getPointA().getY() + oOffset.y,
+                aEdges[i].getPointB().getX() + oOffset.x,
+                aEdges[i].getPointB().getY() + oOffset.y,
+                iEdgeType
+            );
+
+            if (iEdgeType === EDGE_LEFT_DOWN || iEdgeType === EDGE_RIGHT_UP) {
                 _aEdgesLDRU.push(oEdge);
             } else {
                 _aEdgesLURD.push(oEdge);
@@ -342,7 +332,6 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
             _aEdges.push(oEdge);
         }
     };
-
     this.edgesToString = function(szText) {
         console.log("------------" + szText + "-------------");
         for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
