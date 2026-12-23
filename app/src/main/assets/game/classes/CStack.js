@@ -295,8 +295,15 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
         _aEdgesLDRU = new Array();
         _aEdgesLURD = new Array();
         for (var i = 0; i < NUM_OF_EDGES_FOR_STACK; i++) {
+            // A cut block no longer has the original edge layout. Classify each
+            // edge by its actual slope so later collision checks use the correct pair.
+            var fDeltaX = aEdges[i].getPointB().getX() - aEdges[i].getPointA().getX();
+            var fDeltaY = aEdges[i].getPointB().getY() - aEdges[i].getPointA().getY();
+            var iEdgeType = (fDeltaX * fDeltaY >= 0) ?
+                (fDeltaX >= 0 ? EDGE_RIGHT_UP : EDGE_LEFT_DOWN) :
+                (fDeltaX >= 0 ? EDGE_LEFT_UP : EDGE_RIGHT_DOWN);
             _aLocalEdge[i] = new CEdge(aEdges[i].getPointA().getX(), aEdges[i].getPointA().getY(), aEdges[i].getPointB().getX(), aEdges[i].getPointB().getY(),
-                START_EDGES_POSITION[i].type);
+                iEdgeType);
             var oEdge = new CEdge(aEdges[i].getPointA().getX() + oOffset.x, aEdges[i].getPointA().getY() + oOffset.y,
                 aEdges[i].getPointB().getX() + oOffset.x, aEdges[i].getPointB().getY() + oOffset.y, START_EDGES_POSITION[i].type);
 
