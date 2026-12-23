@@ -320,6 +320,28 @@ function CGame(oData) {
         var iCutDimRightPointBY = aCurrentStackEdges[0].getPointB().getY() - oResultRight.vec2.getY();
         var iCutDimLeftPointBY = aCurrentStackEdges[1].getPointB().getY() - oResultLeft.vec2.getY();
 
+        // Remove floating-point noise before deciding whether edges overlap.
+        var fGeometryEpsilon = 0.001;
+        var aDeltas = [
+            "iCutDimRightPointAX", "iCutDimLeftPointAX",
+            "iCutDimRightPointAY", "iCutDimLeftPointAY",
+            "iCutDimRightPointBX", "iCutDimLeftPointBX",
+            "iCutDimRightPointBY", "iCutDimLeftPointBY"
+        ];
+        for (var iDelta = 0; iDelta < aDeltas.length; iDelta++) {
+            var szDelta = aDeltas[iDelta];
+            if (Math.abs(eval(szDelta)) < fGeometryEpsilon) {
+                if (szDelta === "iCutDimRightPointAX") iCutDimRightPointAX = 0;
+                else if (szDelta === "iCutDimLeftPointAX") iCutDimLeftPointAX = 0;
+                else if (szDelta === "iCutDimRightPointAY") iCutDimRightPointAY = 0;
+                else if (szDelta === "iCutDimLeftPointAY") iCutDimLeftPointAY = 0;
+                else if (szDelta === "iCutDimRightPointBX") iCutDimRightPointBX = 0;
+                else if (szDelta === "iCutDimLeftPointBX") iCutDimLeftPointBX = 0;
+                else if (szDelta === "iCutDimRightPointBY") iCutDimRightPointBY = 0;
+                else if (szDelta === "iCutDimLeftPointBY") iCutDimLeftPointBY = 0;
+            }
+        }
+
         var oPointOffset = {
             x: 0,
             y: 0
@@ -446,6 +468,36 @@ function CGame(oData) {
             this.cutStack(oStartCut, oPointCut, oPointOffset, bRightEdgeCollision);
         }
 
+
+        // For accepted placements, use the mean displacement of both matching
+        // edge endpoints. This removes one-sided drift while keeping cut offsets intact.
+        if (!bCut) {
+            if (iSidesEdges === 0) {
+                if (iCutDimRightPointAX !== 0 && iCutDimLeftPointBX !== 0) {
+                    oPointOffset = {
+                        x: (iCutDimRightPointAX + iCutDimLeftPointBX) * 0.5,
+                        y: (iCutDimRightPointAY + iCutDimLeftPointBY) * 0.5
+                    };
+                } else if (iCutDimRightPointBX !== 0 && iCutDimLeftPointAX !== 0) {
+                    oPointOffset = {
+                        x: (iCutDimRightPointBX + iCutDimLeftPointAX) * 0.5,
+                        y: (iCutDimRightPointBY + iCutDimLeftPointAY) * 0.5
+                    };
+                }
+            } else {
+                if (iCutDimRightPointAX !== 0 && iCutDimLeftPointBX !== 0) {
+                    oPointOffset = {
+                        x: (iCutDimRightPointAX + iCutDimLeftPointBX) * 0.5,
+                        y: (iCutDimRightPointAY + iCutDimLeftPointBY) * 0.5
+                    };
+                } else if (iCutDimRightPointBX !== 0 && iCutDimLeftPointAX !== 0) {
+                    oPointOffset = {
+                        x: (iCutDimRightPointBX + iCutDimLeftPointAX) * 0.5,
+                        y: (iCutDimRightPointBY + iCutDimLeftPointAY) * 0.5
+                    };
+                }
+            }
+        }
 
         return {
             result: true,
