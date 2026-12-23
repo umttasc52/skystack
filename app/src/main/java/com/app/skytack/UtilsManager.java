@@ -11,13 +11,14 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.util.Log;
 import android.view.View;
-import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import com.app.skytack.R;
 
 public class UtilsManager extends UtilsAdmob {
     private CountDownTimer splashTimer;
+    private static final String SCORE_PREFS = "skystack_game_progress";
+    private static final String BEST_SCORE = "box_best_score";
 
     public UtilsManager(MainActivity activity) {
         setContext(activity);
@@ -32,6 +33,25 @@ public class UtilsManager extends UtilsAdmob {
         String[] parts = query.split("\\|", 2);
         String command = parts[0].trim();
         switch (command) {
+            case "get_best_score":
+                return String.valueOf(activity.getSharedPreferences(SCORE_PREFS, Context.MODE_PRIVATE)
+                        .getInt(BEST_SCORE, 0));
+            case "save_best_score":
+                if (parts.length != 2) return "error";
+                try {
+                    long candidate = Long.parseLong(parts[1].trim());
+                    if (candidate < 0 || candidate > Integer.MAX_VALUE) return "error";
+                    android.content.SharedPreferences prefs = activity.getSharedPreferences(SCORE_PREFS, Context.MODE_PRIVATE);
+                    synchronized (UtilsManager.class) {
+                        int previous = prefs.getInt(BEST_SCORE, 0);
+                        if (candidate > previous && !prefs.edit().putInt(BEST_SCORE, (int) candidate).commit()) {
+                            return "error";
+                        }
+                    }
+                    return "ok";
+                } catch (NumberFormatException error) {
+                    return "error";
+                }
             case "show_splash":
                 splash(true);
                 return "ok";
@@ -99,7 +119,7 @@ public class UtilsManager extends UtilsAdmob {
         intent.putExtra(Intent.EXTRA_TEXT,
                 activity.getString(R.string.app_name) + "\n"
                         + activity.getString(R.string.share_description) + "\n"
-                        + "https://play.google.com/store/apps/details?id=" + activity.getPackageName());
+                        + "https://<scrubbed-url-domain>/store/apps/details?id=" + activity.getPackageName());
         try {
             activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.app_name)));
         } catch (ActivityNotFoundException e) {
@@ -120,33 +140,27 @@ public class UtilsManager extends UtilsAdmob {
         } catch (ActivityNotFoundException e) {
             try {
                 activity.startActivity(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://play.google.com/store/apps/details?id=" + activity.getPackageName())));
+                        Uri.parse("https://<scrubbed-url-domain>/store/apps/details?id=" + activity.getPackageName())));
             } catch (ActivityNotFoundException webException) {
                 showToast("Google Play is unavailable on this device.", activity);
             }
         }
     }
-public void splash(Boolean visible) {
+
+    public void splash(Boolean visible) {
         if (activity == null || activity.isFinishing()) return;
         activity.runOnUiThread(() -> {
             View splashOverlay = activity.findViewById(R.id.splashOverlay);
             if (splashOverlay == null || activity.isFinishing()) return;
-
             splashOverlay.animate().cancel();
             if (Boolean.TRUE.equals(visible)) {
                 splashOverlay.setAlpha(1f);
                 splashOverlay.setVisibility(View.VISIBLE);
             } else if (splashOverlay.getVisibility() == View.VISIBLE) {
-                // Fade the persistent splash away only after the game menu is ready.
-                splashOverlay.animate()
-                        .alpha(0f)
-                        .setDuration(500L)
+                splashOverlay.animate().alpha(0f).setDuration(500L)
                         .withEndAction(() -> {
-                            if (!activity.isFinishing()) {
-                                splashOverlay.setVisibility(View.GONE);
-                            }
-                        })
-                        .start();
+                            if (!activity.isFinishing()) splashOverlay.setVisibility(View.GONE);
+                        }).start();
             }
         });
     }
