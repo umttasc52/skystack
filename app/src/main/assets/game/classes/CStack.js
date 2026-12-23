@@ -115,34 +115,61 @@ function CStack(oInfo, oColor, aEdge, oParentContainer) {
     };
 
     this.createDepthEdge = function() {
-        _aEdgesDepth = new Array();
+        _aEdgesDepth = [];
 
-        _aEdgesDepth.push({
-            x: _aEdges[1].getPointA().getX(),
-            y: _aEdges[1].getPointA().getY()
-        }); //RIGHTDOWN
-        _aEdgesDepth.push({
-            x: _aEdges[1].getPointB().getX(),
-            y: _aEdges[1].getPointB().getY()
-        }); //CENTER
-        _aEdgesDepth.push({
-            x: _aEdges[2].getPointB().getX(),
-            y: _aEdges[2].getPointB().getY()
-        }); //LEFTDOWN
-        _aEdgesDepth.push({
-            x: _aEdges[2].getPointB().getX(),
-            y: _aEdges[2].getPointB().getY() + STACK_DEPTH_SIZE
-        }); //LEFTDOWN ISOMETRIC
-        _aEdgesDepth.push({
-            x: _aEdges[1].getPointB().getX(),
-            y: _aEdges[1].getPointB().getY() + STACK_DEPTH_SIZE
-        }); //CENTER ISOMETRIC
-        _aEdgesDepth.push({
-            x: _aEdges[1].getPointA().getX(),
-            y: _aEdges[1].getPointA().getY() + STACK_DEPTH_SIZE
-        }); //RIGHTDOWN ISOMETRIC
+        // Build the visible vertical face from the actual polygon. A cut changes
+        // the edge order and shape, so fixed edge indexes produce stray triangles.
+        var fCenterY = 0;
+        for (var i = 0; i < _aEdges.length; i++) {
+            fCenterY += _aEdges[i].getPointA().getY();
+        }
+        fCenterY /= _aEdges.length;
+
+        var aFrontEdges = [];
+        for (var j = 0; j < _aEdges.length; j++) {
+            var fMidY = (_aEdges[j].getPointA().getY() + _aEdges[j].getPointB().getY()) * 0.5;
+            if (fMidY > fCenterY) {
+                aFrontEdges.push(j);
+            }
+        }
+
+        if (aFrontEdges.length === 0) {
+            return;
+        }
+
+        // Keep the selected front edges in polygon order and join their endpoints.
+        var aFrontPoints = [];
+        var iFirstEdge = aFrontEdges[0];
+        aFrontPoints.push({
+            x: _aEdges[iFirstEdge].getPointA().getX(),
+            y: _aEdges[iFirstEdge].getPointA().getY()
+        });
+        for (var k = 0; k < aFrontEdges.length; k++) {
+            var oEnd = _aEdges[aFrontEdges[k]].getPointB();
+            aFrontPoints.push({x: oEnd.getX(), y: oEnd.getY()});
+        }
+
+        // A wrapped run (last edge + first edge) must be kept contiguous.
+        if (aFrontEdges.length > 1 && aFrontEdges[0] === 0 &&
+            aFrontEdges[aFrontEdges.length - 1] === _aEdges.length - 1) {
+            var aWrapped = [];
+            var iLast = aFrontEdges[aFrontEdges.length - 1];
+            aWrapped.push({x: _aEdges[iLast].getPointA().getX(), y: _aEdges[iLast].getPointA().getY()});
+            aWrapped.push({x: _aEdges[iLast].getPointB().getX(), y: _aEdges[iLast].getPointB().getY()});
+            for (var m = 0; m < aFrontEdges.length - 1; m++) {
+                var oWrappedEnd = _aEdges[aFrontEdges[m]].getPointB();
+                aWrapped.push({x: oWrappedEnd.getX(), y: oWrappedEnd.getY()});
+            }
+            aFrontPoints = aWrapped;
+        }
+
+        for (var n = 0; n < aFrontPoints.length; n++) {
+            _aEdgesDepth.push({x: aFrontPoints[n].x, y: aFrontPoints[n].y});
+        }
+        for (var p = aFrontPoints.length - 1; p >= 0; p--) {
+            _aEdgesDepth.push({x: aFrontPoints[p].x, y: aFrontPoints[p].y + STACK_DEPTH_SIZE});
+        }
     };
-
     this.updateDepthEffect = function(aEdge, oColor, bLuminance) {
 
         if (bLuminance) {
